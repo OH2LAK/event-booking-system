@@ -16,7 +16,7 @@
     "import-locales": "node scripts/locales.js import",
     "openapi": "node scripts/openapi.js > docs/openapi.json",
     "admin-user": "node scripts/admin-user.js",
-    "test:unit": "node tests/currency.test.js && node tests/sms.test.js && node tests/webhooks.test.js"
+    "test:unit": "node tests/currency.test.js && node tests/sms.test.js && node tests/webhooks.test.js && node tests/countries.test.js"
   },
   "dependencies": {
     "@simplewebauthn/server": "^14.1.0",

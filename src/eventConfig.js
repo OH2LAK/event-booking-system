@@ -5,9 +5,13 @@ const { CONFIG } = require('./config');
 const db = require('./db');
 const I18N = require('./i18n');
 const M = require('./modules');
+const COUNTRIES = require('./countries');
 
 // type: text | textarea | url | email | color | date | number
 const FIELDS = [
+  { group: 'Country and currency', key: 'COUNTRY', label: 'Country', type: 'country', max: 5, help: 'Where the event takes place. Choosing a country suggests the native currency, the default language and some extra currencies for guests; you can change all of them.' },
+  { group: 'Country and currency', key: 'CURRENCY', label: 'Native currency (ISO code)', type: 'currency', max: 3, help: 'The currency of all prices and of the payment, e.g. EUR, SEK, NOK, DKK, ISK, PLN. Enter the room, meal and fee prices in this currency. Changing it does not convert existing prices.' },
+  { group: 'Country and currency', key: 'CURRENCIES', label: 'Extra currencies for guests (optional)', type: 'currencies', max: 60, help: 'Comma-separated ISO codes, e.g. USD, GBP, SEK. Guests can pick one to see an approximate conversion; payment is always in the native currency. Set the rates in the "Currencies" card below.' },
   { group: 'Event', key: 'EVENT_NAME', label: 'Event name (full)', type: 'text', max: 120, help: 'Shown in page titles, headings and emails.' },
   { group: 'Event', key: 'EVENT_SHORT', label: 'Event name (short)', type: 'text', max: 60, help: 'Used in email subjects, e.g. "[Short name] Booking confirmation".' },
   { group: 'Event', key: 'ORGANIZER', label: 'Organizer (full)', type: 'text', max: 150 },
@@ -25,8 +29,6 @@ const FIELDS = [
   { group: 'Languages', key: 'LANGUAGES', label: 'Enabled languages', type: 'langs', max: 60, help: 'Comma-separated codes: en, fi, sv, no, da, is, et, lv, lt, pl, de. Guests can switch between them on the booking pages.' },
   { group: 'Languages', key: 'DEFAULT_LANGUAGE', label: 'Default language', type: 'text', max: 2, help: 'One of the enabled codes. Event texts you enter in this panel (event name, announcement, ...) are in this language; translate them in "Translations".' },
   { group: 'Payments', key: 'PAYMENT_INFO', label: 'How guests pay', type: 'textarea', max: 300, help: 'Shown on the booking page and in the confirmation email, e.g. "Pay at the door by card or cash." Online payment is not available yet; mark bookings as paid in the booking list.' },
-  { group: 'Currency', key: 'CURRENCY', label: 'Native currency (ISO code)', type: 'currency', max: 3, help: 'The currency of all prices and of the payment, e.g. EUR, SEK, NOK, DKK, ISK, PLN. Enter the room, meal and fee prices in this currency. Changing it does not convert existing prices.' },
-  { group: 'Currency', key: 'CURRENCIES', label: 'Extra currencies for guests (optional)', type: 'currencies', max: 60, help: 'Comma-separated ISO codes, e.g. USD, GBP, SEK. Guests can pick one to see an approximate conversion; payment is always in the native currency. Set the rates in the "Currencies" card below.' },
   { group: 'Contact and email', key: 'REPLY_TO_EMAIL', label: 'Organizer email', type: 'email', max: 150, help: 'Reply-To address; organizer notifications are sent here.' },
   { group: 'Contact and email', key: 'EMAIL_SENDER_NAME', label: 'Email sender name', type: 'text', max: 80 },
   { group: 'Privacy and data retention', key: 'CONTROLLER_NAME', label: 'Data controller (name)', type: 'text', max: 150, help: 'Who is responsible for the personal data collected here. Empty = organizer name.' },
@@ -111,6 +113,10 @@ function validate(input) {
       v = v || (f.options.some(o => o[0] === BASE[f.key]) ? BASE[f.key] : f.options[0][0]);
       if (!f.options.some(o => o[0] === v)) return { error: `${f.label}: choose one of the listed values` };
     }
+    if (f.type === 'country') {
+      v = v.toUpperCase();
+      if (v && !COUNTRIES.byCode(v)) return { error: `${f.label}: choose a country from the list` };
+    }
     if (f.type === 'currency') {
       v = v.toUpperCase() || 'EUR';
       if (!/^[A-Z]{3}$/.test(v)) return { error: `${f.label} must be a three-letter code like EUR` };
@@ -152,4 +158,4 @@ async function save(input) {
   return { success: true };
 }
 
-module.exports = { FIELDS, PROFILES: M.PROFILES, load, save, current, isConfigured: () => configured };
+module.exports = { COUNTRIES: COUNTRIES.LIST, QUICK_CURRENCIES: COUNTRIES.QUICK_CURRENCIES, FIELDS, PROFILES: M.PROFILES, load, save, current, isConfigured: () => configured };

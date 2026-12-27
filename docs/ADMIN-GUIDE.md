@@ -54,7 +54,13 @@ The log is emptied at event shutdown.
 
 ## 1b. Event setup (setup page, first thing to do)
 
-The **Event setup** card at the top of the setup page (`/?setup=1`) holds everything that identifies your event: name, short name,
+The setup page (`/?setup=1`) is a **tree of sections**: pick a section in the list on the left (on a phone it is a drop-down) and only that
+section is shown. The sections are *Event* (What and where, When, Prices and payment, Languages), *Accommodation* (Room types, Room prices
+and inventory, Camping), *Extras and vendors*, *Communication and privacy* (Contact and email, Privacy and data retention, Branding) and
+*People and integrations* (Administrators, API and webhooks). A section about a module that is switched off (for example Camping) is greyed out.
+
+Start with **Event -> What and where**: the **country** comes first and suggests the native currency, the default language and extra
+currencies for guests. The event fields in that section identify your event: name, short name,
 organizer, location, dates text, check-in/out texts, contact email and sender name,
 logo URLs, accent color and home link. The values are stored in the database (`event_config` table) and used on the booking
 page, emails, report tool and CSV file names.
@@ -157,7 +163,7 @@ meeting fee, plus the meal package if chosen. Each extra night costs the room pr
 
 ## 4b. Currencies (setup page)
 
-The event has one **native currency** (**Event setup -> Currency**, default EUR). Enter all prices in it; it is what guests
+The event has one **native currency** (**Event setup -> What and where -> Country and currency**: pick the country and the currency follows; default EUR). Enter all prices in it; it is what guests
 pay and what appears in emails, the report and the CSV export. Existing prices are **not** converted when you change it.
 
 To help guests from other countries, add **extra currencies** (for example `USD, GBP`) in the same group. A guest can then

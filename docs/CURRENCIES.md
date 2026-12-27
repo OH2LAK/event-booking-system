@@ -3,10 +3,16 @@
 The event has **one native currency**. Everything that is paid is in it. Guests can additionally look at an
 **approximate** conversion in another currency; that is a display aid only.
 
-## Settings (Event setup -> Currency)
+## Settings (Event setup -> Event -> What and where -> Country and currency)
+
+Choose the **country** first. It suggests the native currency, the default language and a few extra currencies for guests
+(for Finland: EUR, language Finnish, extras USD, GBP, SEK). You can change every one of them afterwards: the currency has
+quick buttons (EUR, USD, GBP, SEK, DKK, NOK, ISK, PLN, CHF, CZK, HUF, RON, CAD, AUD) and the extra currencies are toggled
+with the buttons underneath. On an event that has already been saved, changing the currency asks for a confirmation first.
 
 | Setting | Meaning |
 |---|---|
+| Country | Where the event is. Only a starting point for the three settings below; it is not shown to guests. |
 | Native currency | ISO 4217 code, default `EUR`. Prices (rooms, meals, fees, camper, tent), totals, emails, the report and CSV are in it. |
 | Extra currencies | Optional comma-separated codes, e.g. `USD, GBP, SEK`. At most 8. The native currency is removed from the list automatically. |
 

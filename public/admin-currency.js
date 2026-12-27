@@ -11,9 +11,9 @@
       + '<summary style="cursor:pointer;font-weight:700;font-size:1rem">💱 Currencies</summary>'
       + '<p style="margin:0.75rem 0;font-size:0.88rem;color:var(--muted,#57606a)">Native currency: <strong>' + esc(d.native) + '</strong> (' + esc(d.nativeName) + '). '
       + 'All prices, totals and payments are in the native currency. Guests can pick one of the extra currencies below to see an <em>approximate</em> conversion (marked with ≈); '
-      + 'the amount actually paid is always in ' + esc(d.native) + '. Change the native currency and the list of extra currencies under <strong>Event setup → Currency</strong> and reload this page.</p>';
+      + 'the amount actually paid is always in ' + esc(d.native) + '. Change the native currency and the list of extra currencies under <strong>Event → What and where → Country and currency</strong> and reload this page.</p>';
     if (!d.rates.length) {
-      html += '<p style="font-size:0.9rem">No extra currencies are enabled. Add codes such as USD, GBP or SEK in Event setup → Currency → Extra currencies.</p>';
+      html += '<p style="font-size:0.9rem">No extra currencies are enabled. Add codes such as USD, GBP or SEK in Event → What and where → Country and currency → Extra currencies.</p>';
     } else {
       html += '<table style="border-collapse:collapse;font-size:0.9rem;width:100%;max-width:640px"><thead><tr style="text-align:left">'
         + '<th style="padding:0.3rem">Currency</th><th style="padding:0.3rem">1 ' + esc(d.native) + ' =</th><th style="padding:0.3rem" title="A rate you typed in by hand is kept when fetching ECB rates">Keep (manual)</th><th style="padding:0.3rem">Updated</th></tr></thead><tbody>';

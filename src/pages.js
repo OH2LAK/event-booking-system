@@ -5,6 +5,7 @@ const privacy = require('./privacy');
 const i18n = require('./i18n');
 const currency = require('./currency');
 const modules = require('./modules');
+const setupTree = require('./setupTree');
 const addons = require('./addons');
 
 const esc = v => String(v === undefined || v === null ? '' : v)
@@ -1421,84 +1422,127 @@ function getAdminConfigJson_(settings) {
   };
 }
 
+// Blocks of controls on the setup page (saved with savePricing / saveRoomCounts in the page script)
+const SETUP_BLOCKS = {
+  fees: () => `
+    <div class="setup-block"><h3>Meals and fees</h3>
+      <div class="sb-grid">
+        <div class="setting-item">
+          <div class="setting-label">Full board meal package (${currency.symbol(currency.native())}/person)</div>
+          <input type="number" class="setting-input" id="s-fullboard-price" min="0" style="width:90px">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Meeting fee — full event (${currency.symbol(currency.native())})</div>
+          <input type="number" class="setting-input" id="s-meeting-fee-weekend" min="0" style="width:90px">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Meeting fee — single day (${currency.symbol(currency.native())})</div>
+          <input type="number" class="setting-input" id="s-meeting-fee-day" min="0" style="width:90px">
+        </div>
+      </div>
+      <div class="sb-save"><button class="btn-settings-save" onclick="savePricing()">Save prices</button><span class="settings-msg" data-msg="pricing"></span></div>
+    </div>`,
+  'room-prices': () => `
+    <div class="setup-block"><h3>Room prices</h3>
+      <div id="room-prices-grid" class="sb-grid"></div>
+      <div class="sb-save"><button class="btn-settings-save" onclick="savePricing()">Save prices</button><span class="settings-msg" data-msg="pricing"></span></div>
+    </div>`,
+  'single-bed': () => `
+    <div class="setup-block"><h3>Single beds</h3>
+      <div class="sb-grid">
+        <div class="setting-item">
+          <div class="setting-label">Single bed, organizer-assigned (${currency.symbol(currency.native())})</div>
+          <input type="number" class="setting-input" id="s-singlebed-price" min="0" style="width:90px">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Single bed slots available
+            <div class="hint">How many single bed bookings to offer (0 = disabled)</div>
+          </div>
+          <input type="number" class="setting-input" id="s-singlebed-slots" min="0" style="width:90px">
+        </div>
+      </div>
+      <div class="sb-save"><button class="btn-settings-save" onclick="savePricing()">Save prices</button><span class="settings-msg" data-msg="pricing"></span></div>
+    </div>`,
+  'room-counts': () => `
+    <div class="setup-block"><h3>Room inventory</h3>
+      <div id="room-counts-grid" class="sb-grid"></div>
+      <div class="sb-save"><button class="btn-settings-save" onclick="saveRoomCounts()">Save inventory</button><span class="settings-msg" data-msg="room-counts"></span></div>
+    </div>`,
+  camping: () => `
+    <div class="setup-block"><h3>Camping prices</h3>
+      <div class="sb-grid">
+        <div class="setting-item">
+          <div class="setting-label">Camper van spot (${currency.symbol(currency.native())}/night)</div>
+          <input type="number" class="setting-input" id="s-camper-price" min="0" style="width:90px">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Tent spot, whole event (${currency.symbol(currency.native())})</div>
+          <input type="number" class="setting-input" id="s-tent-price" min="0" style="width:90px">
+        </div>
+      </div>
+      <div class="sb-save"><button class="btn-settings-save" onclick="savePricing()">Save prices</button><span class="settings-msg" data-msg="pricing"></span></div>
+    </div>
+    <div class="setup-block"><h3>Camping inventory</h3>
+      <div class="sb-grid">
+        <div class="setting-item">
+          <div class="setting-label">Camper van spots</div>
+          <input type="number" class="setting-input" id="rc-camper" min="0" max="99" style="width:70px;text-align:center">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Tent spots</div>
+          <input type="number" class="setting-input" id="rc-tent" min="0" max="99" style="width:70px;text-align:center">
+        </div>
+      </div>
+      <div class="sb-save"><button class="btn-settings-save" onclick="saveRoomCounts()">Save inventory</button><span class="settings-msg" data-msg="room-counts"></span></div>
+    </div>`,
+  recalc: () => `
+    <div class="setup-block">
+      <button class="export-btn" style="float:none;margin:0" id="recalc-btn" onclick="recalcAllPrices()" title="Recalculate prices for all bookings">🔄 Recalculate prices</button>
+      <span style="font-size:0.75rem;color:var(--muted);font-family:var(--mono);margin-left:0.5rem">Use after changing prices: recalculates every active booking.</span>
+    </div>`,
+};
+
+function setupPaneHtml(leaf) {
+  const inner = leaf.items.map(it => {
+    if (it.group) return `<div class="ev-groups" data-groups="${esc(it.group)}"></div>`;
+    if (it.host) return `<div id="${it.host}" class="card-host"></div>`;
+    return SETUP_BLOCKS[it.block]();
+  }).join('\n');
+  return `<section class="sp" id="pane-${leaf.id}" data-pane="${leaf.id}"${leaf.module ? ` data-module="${leaf.module}"` : ''} hidden>
+    <h2>${esc(leaf.title)}<span class="sp-off" hidden> — module is off</span></h2>
+    ${leaf.lead ? `<p class="sp-lead">${esc(leaf.lead)}</p>` : ''}
+    <div class="sp-off-note" hidden>This module is switched off for the event, so guests do not see these options. Switch it on under <a href="#basics">What and where → Event profile and modules</a>.</div>
+    ${inner}
+  </section>`;
+}
+
 function getSetupPanelHtml() {
+  const tree = setupTree.TREE;
+  const nav = tree.map(s => `<div class="st-sec"><div class="st-sec-title">${s.icon} ${esc(s.title)}</div>`
+    + s.children.map(c => `<a href="#${c.id}" class="st-leaf" data-leaf="${c.id}"${c.module ? ` data-module="${c.module}"` : ''}><span class="st-dot"></span>${esc(c.title)}</a>`).join('')
+    + '</div>').join('');
+  const select = '<select id="st-select" aria-label="Setup section">' + tree.map(s => `<optgroup label="${esc(s.title)}">`
+    + s.children.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('') + '</optgroup>').join('') + '</select>';
   return `
 <div id="setup-panel">
   <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:0.25rem">
     ${logos('height:60px;width:auto;', 'height:50px;width:auto;')}
     <div style="flex:1">
       <h1>${esc(CONFIG.EVENT_SHORT)} — Event Setup</h1>
-      <div class="sub" style="margin-bottom:0">Event configuration, currencies, structure, room types, prices, translations and data protection.</div>
+      <div class="sub" style="margin-bottom:0">Everything about the event in one tree: pick a section on the left.</div>
     </div>
     <div style="text-align:right;flex-shrink:0">
       <a href="/?admin=1" style="font-size:0.8rem;color:var(--accent2);font-family:var(--mono);text-decoration:none">&larr; Booking admin</a><br>
       <button onclick="fetch('/api/admin/logout',{method:'POST'}).then(function(){location.reload()})" style="margin-top:0.4rem;background:none;border:none;font-size:0.72rem;color:var(--muted);cursor:pointer;font-family:var(--mono)" title="Log out">🔒 Log out</button>
     </div>
   </div>
-  <div class="sub"></div>
-
-  <div class="settings-panel">
-    <h3 style="font-size:0.85rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.9rem">💶 Pricing</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.6rem;margin-bottom:1rem" id="pricing-grid">
-      <div class="setting-item">
-        <div class="setting-label">Full board meal package (${currency.symbol(currency.native())}/person)</div>
-        <input type="number" class="setting-input" id="s-fullboard-price" min="0" style="width:90px">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Camper van spot (${currency.symbol(currency.native())}/night)</div>
-        <input type="number" class="setting-input" id="s-camper-price" min="0" style="width:90px">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Tent spot, whole event (${currency.symbol(currency.native())})</div>
-        <input type="number" class="setting-input" id="s-tent-price" min="0" style="width:90px">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Single bed, organizer-assigned (${currency.symbol(currency.native())})</div>
-        <input type="number" class="setting-input" id="s-singlebed-price" min="0" style="width:90px">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Single bed slots available
-          <div class="hint">How many single bed bookings to offer (0 = disabled)</div>
-        </div>
-        <input type="number" class="setting-input" id="s-singlebed-slots" min="0" style="width:90px">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Meeting fee — full event (${currency.symbol(currency.native())})</div>
-        <input type="number" class="setting-input" id="s-meeting-fee-weekend" min="0" style="width:90px">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Meeting fee — single day (${currency.symbol(currency.native())})</div>
-        <input type="number" class="setting-input" id="s-meeting-fee-day" min="0" style="width:90px">
-      </div>
+  <div id="event-setup"></div>
+  <div id="setup-layout">
+    <nav id="setup-tree" aria-label="Setup sections">${nav}</nav>
+    <div id="setup-mobile-nav">${select}</div>
+    <div id="setup-content">
+${setupTree.leaves().map(setupPaneHtml).join('\n')}
     </div>
-    <div id="room-prices-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.6rem;margin-bottom:1rem"></div>
-    <div style="display:flex;align-items:center">
-      <button class="btn-settings-save" onclick="savePricing()">Save pricing</button>
-      <span class="settings-msg" id="pricing-msg"></span>
-    </div>
-
-    <hr class="divider" style="margin-top:1.5rem">
-    <h3 style="font-size:0.85rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.9rem">🏨 Room Inventory</h3>
-    <div id="room-counts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0.6rem;margin-bottom:0.6rem"></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0.6rem;margin-bottom:1rem">
-      <div class="setting-item">
-        <div class="setting-label">Camper van spots</div>
-        <input type="number" class="setting-input" id="rc-camper" min="0" max="99" style="width:70px;text-align:center">
-      </div>
-      <div class="setting-item">
-        <div class="setting-label">Tent spots</div>
-        <input type="number" class="setting-input" id="rc-tent" min="0" max="99" style="width:70px;text-align:center">
-      </div>
-    </div>
-    <div style="display:flex;align-items:center">
-      <button class="btn-settings-save" onclick="saveRoomCounts()">Save inventory</button>
-      <span class="settings-msg" id="room-counts-msg"></span>
-    </div>
-  </div>
-
-  <div style="margin:1rem 0 1.5rem 0">
-    <button class="export-btn" style="float:none;margin:0" id="recalc-btn" onclick="recalcAllPrices()" title="Recalculate prices for all bookings">🔄 Recalculate prices</button>
-    <span style="font-size:0.75rem;color:var(--muted);font-family:var(--mono);margin-left:0.5rem">Use after changing prices: recalculates every active booking.</span>
   </div>
 </div>`;
 }
@@ -1838,6 +1882,7 @@ function buildAdminPage(settings, mode) {
 <script src="/rpc-shim.js"></script>
 <script>window.CUR = ${i18n.safeJson(currency.publicInfo())};</script>
 <script src="/admin-event.js"></script>
+<script src="/admin-tree.js"></script>
 <script src="/admin-currency.js"></script>
 <script src="/admin-rooms.js"></script>
 <script src="/admin-addons.js"></script>
@@ -1898,6 +1943,40 @@ function buildAdminPage(settings, mode) {
   .err{color:var(--danger);padding:1rem}
   .table-wrap{overflow-x:auto}
   .settings-panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.5rem;margin-bottom:2rem}
+  #setup-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1.5rem;align-items:start;margin-top:1rem}
+  #setup-tree{position:sticky;top:0.75rem;max-height:calc(100vh - 1.5rem);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.6rem}
+  .st-sec-title{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin:0.9rem 0.4rem 0.3rem}
+  .st-sec:first-child .st-sec-title{margin-top:0.2rem}
+  .st-leaf{display:flex;align-items:center;gap:0.55rem;padding:0.42rem 0.6rem;border-radius:4px;color:var(--text);text-decoration:none;font-size:0.92rem}
+  .st-leaf:hover{background:rgba(128,128,128,0.15)}
+  .st-leaf.active{background:var(--accent);color:#111;font-weight:700}
+  .st-leaf.off{opacity:0.55}
+  .st-dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--border);flex:none}
+  .st-leaf.todo .st-dot{background:#f85149;border-color:#f85149}
+  .st-leaf.ok .st-dot{background:#3fb950;border-color:#3fb950}
+  .st-leaf.off .st-dot{background:#8b949e;border-color:#8b949e}
+  #setup-mobile-nav{display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.4rem}
+  .chip{padding:0.25rem 0.6rem;border:1.5px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-family:var(--mono);font-size:0.8rem;cursor:pointer}
+  .chip:hover{border-color:var(--accent)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
+  .chip:disabled{opacity:0.35;cursor:not-allowed}
+  .ev-warn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:4px;padding:0.7rem 0.9rem;font-size:0.85rem;margin:0.6rem 0}
+  .ev-warn button{margin:0.5rem 0.5rem 0 0;padding:0.35rem 0.9rem;border-radius:4px;border:1.5px solid #92400e;background:#fff;color:#92400e;font-weight:600;cursor:pointer}
+  .ev-warn button.yes{background:#92400e;color:#fff}
+  #setup-mobile-nav select{width:100%;font-size:1rem;padding:0.6rem;border:1.5px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)}
+  .sp[hidden]{display:none}
+  .sp h2{font-size:1.35rem;margin:0 0 0.25rem}
+  .sp h2 .sp-off{font-size:0.85rem;color:var(--muted);font-weight:400}
+  .sp-lead{color:var(--muted);font-size:0.92rem;margin:0 0 1rem}
+  .sp-off-note{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:4px;padding:0.6rem 0.85rem;font-size:0.85rem;margin-bottom:1rem}
+  .sp-off-note a{color:#92400e;font-weight:600}
+  .setup-block{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem 1.25rem;margin-bottom:1.25rem}
+  .setup-block h3{font-family:var(--mono);font-size:0.85rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.9rem}
+  .sb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.6rem;margin-bottom:1rem}
+  .sb-save{display:flex;align-items:center}
+  .ev-groups fieldset{background:var(--surface)}
+  @media (max-width:800px){#setup-layout{grid-template-columns:minmax(0,1fr)}#setup-tree{display:none}#setup-mobile-nav{display:block}}
   .settings-panel h3{font-family:var(--mono);font-size:0.85rem;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.25rem}
   .settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.25rem}
   .setting-item{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.6rem 0.75rem;background:var(--bg);border:1px solid var(--border);border-radius:4px}
@@ -2274,6 +2353,7 @@ function loadPanel() {
       document.body.innerHTML = html;
       if (window.initAccount) window.initAccount();
       if (PAGE_MODE === 'setup') {
+        if (window.initSetupTree) window.initSetupTree();
         loadSettings();
         if (window.initEventSetup) window.initEventSetup();
         if (window.initCurrencies) window.initCurrencies();
@@ -2887,8 +2967,17 @@ function renderRoomPricesGrid(prices) {
   });
 }
 
+// The setup page has save buttons in several sections; their status texts share a data-msg name
+function msgProxy(kind) {
+  var els = document.querySelectorAll('[data-msg="' + kind + '"]');
+  var proxy = { style: {} };
+  Object.defineProperty(proxy, 'textContent', { set: function(v) { Array.prototype.forEach.call(els, function(e) { e.textContent = v; }); } });
+  Object.defineProperty(proxy.style, 'color', { set: function(v) { Array.prototype.forEach.call(els, function(e) { e.style.color = v; }); } });
+  return proxy;
+}
+
 function savePricing() {
-  var msg = document.getElementById('pricing-msg');
+  var msg = msgProxy('pricing');
   msg.textContent = 'Saving...';
   msg.style.color = 'var(--muted)';
   var roomPrices = {};
@@ -2954,7 +3043,7 @@ function saveRoomCounts() {
   });
   var camperEl = document.getElementById('rc-camper');
   var tentEl = document.getElementById('rc-tent');
-  var msg = document.getElementById('room-counts-msg');
+  var msg = msgProxy('room-counts');
   msg.textContent = 'Saving...';
   msg.style.color = 'var(--muted)';
   rpc.run
