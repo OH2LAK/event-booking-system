@@ -94,6 +94,23 @@ an id (letters, digits and "-"), a name, a description, a price (0 = free), a ma
 booking when it is made, so later price changes do not alter existing bookings until you use *Recalculate all prices*. Names and
 descriptions can be translated in the translations card. Cancelled bookings free their capacity.
 
+## 1c. Front page (setup page)
+
+The address of your event (`<site>/`) shows a **front page**, not the booking form: the event name in large type, dates and venue, a welcome text, a main picture, highlight cards, a photo gallery, exhibitors and partner logos. Booking is one button away at `<site>/book`.
+
+Set it up in **Front page** on the setup page:
+
+* **Welcome and main picture**: a tagline (for example "Welcome to the best event in the world!"), a longer welcome text (blank line = new paragraph), the main picture behind the event name, and whether vendors who agreed to be listed are shown as exhibitors. **Open the front page** shows the result in a new tab. Translate the texts in *Languages and translations*.
+* **Highlights**: cards with a picture, title, optional time and a short text: the magician, the bearded lady, the flea market. Order with the arrow buttons; untick *Shown* to hide a card without deleting it.
+* **Gallery**: pictures in a grid. Clicking one opens it large.
+* **Partners and ads**: sponsors and partner logos at the bottom of the page, grouped as Gold (large), Silver (medium) and Standard (small).
+
+**Pictures.** PNG, JPEG or WebP only (SVG is refused). The browser shrinks the picture before upload; the server accepts at most 1.5 MB per picture and checks the real file content. Pictures are stored in the database and served from `/media/<id>`. An uploaded picture that is not saved anywhere is removed after an hour. Only use pictures you may publish, and take care with recognisable people.
+
+**Selling advertising.** Under *Extras and vendors → Vendor spaces* add a space of type **Advertising slot** (the Vendor spaces module must be on). When a vendor books it, the confirmation page and email contain a private link `<site>/partner/<token>`. There the vendor fills in name, link, a short text and a logo. Nothing is shown until you approve it under *Partners and ads* (choose the tier, set *Shown*). If the vendor edits an approved ad it goes back to *Waiting for approval*. Ads of cancelled bookings are hidden, and erasing a booking removes its ad. You can also add partners yourself without any booking.
+
+**Links.** Old links keep working: `/?join=…`, `/?bypass=…` and `/?public=1` redirect to `/book` with the same parameters, so emails already sent are fine. `/?admin=1`, `/?setup=1`, `/report` and `/privacy` are unchanged.
+
 ## 5c. Vendor spaces (setup page)
 
 For hamfests and fairs the **Vendor spaces** card lists spaces that sellers and exhibitors can reserve: a flea market table, a trunk sale
@@ -145,7 +162,7 @@ Change the values and press **Save settings**. Changes take effect immediately.
 | Price disclaimer | Shown under prices and in emails. Empty = hidden. |
 | Tent spots enabled | Hide/disable tent bookings. |
 
-Join links (`<site>/?join=<booking ref>`) always work, also when registration is closed, so roommates can still join
+Join links (`<site>/book?join=<booking ref>`; older `/?join=` links redirect there) always work, also when registration is closed, so roommates can still join
 an existing booking.
 
 ## 4. Pricing (setup page)

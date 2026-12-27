@@ -5,7 +5,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var cell = 'padding:0.3rem;border:1.5px solid #d1d5db;border-radius:3px;box-sizing:border-box;width:100%';
   var lab = 'display:block;font-size:0.72rem;font-weight:600;margin-bottom:0.15rem';
-  var TYPES = [['table', 'Table'], ['trunk', 'Trunk sale'], ['booth', 'Booth'], ['other', 'Other']];
+  var TYPES = [['table', 'Table'], ['trunk', 'Trunk sale'], ['booth', 'Booth'], ['other', 'Other'], ['advert', 'Advertising slot (shown on the front page)']];
   var PRICINGS = [['item', 'Per item (price x quantity)'], ['metre', 'Per metre (quantity = metres)'], ['day', 'Per day (price x quantity x event days)']];
 
   function sel(name, options, value) {

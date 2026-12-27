@@ -16,6 +16,13 @@ const TREE = [
     { id: 'languages', title: 'Languages', lead: 'Which languages guests can use, and your own translations of the event texts.',
       items: [{ group: 'Languages' }, { host: 'translations' }] },
   ] },
+  { id: 'frontpage', title: 'Front page', icon: '🏠', children: [
+    { id: 'hero', title: 'Welcome and main picture', lead: 'The first page visitors see at the address of your event: the name, a welcome line and text, and a big picture. Booking is one button away.',
+      items: [{ block: 'fp-link' }, { group: 'Front page' }] },
+    { id: 'highlights', title: 'Highlights', lead: 'What is going on: attractions, shows, talks, the flea market.', items: [{ host: 'fp-highlights' }] },
+    { id: 'gallery', title: 'Gallery', lead: 'Pictures from earlier years or of the venue.', items: [{ host: 'fp-gallery' }] },
+    { id: 'partners', title: 'Partners and ads', lead: 'Sponsors, partners and the advertisements vendors have booked.', items: [{ host: 'fp-partners' }] },
+  ] },
   { id: 'accommodation', title: 'Accommodation', icon: '🏨', children: [
     { id: 'rooms', title: 'Room types', module: 'ROOMS', lead: 'The kinds of rooms guests can book.', items: [{ host: 'room-catalog' }] },
     { id: 'room-prices', title: 'Room prices and inventory', module: 'ROOMS', lead: 'What each room type costs and how many rooms there are, plus single beds.',

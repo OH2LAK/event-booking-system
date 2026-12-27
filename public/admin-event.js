@@ -13,6 +13,10 @@
   function list(s) { return String(s || '').toUpperCase().split(/[\s,;]+/).filter(Boolean); }
   function countryOf(code) { return ((state.data && state.data.countries) || []).filter(function (c) { return c.code === code; })[0] || null; }
 
+  function imgPreview(v) {
+    return v ? '<img src="/media/' + esc(v) + '" alt="" style="max-width:100%;max-height:9rem;border-radius:6px;display:block">' : '<span style="font-size:0.8rem;color:var(--muted,#57606a)">No picture: the page uses colourful shapes instead.</span>';
+  }
+
   function fieldHtml(f, v, data) {
     var id = 'ev-' + f.key;
     var input;
@@ -21,6 +25,10 @@
     else if (f.type === 'country') {
       input = '<select id="' + id + '" style="' + INPUT + '"><option value="">Choose the country…</option>'
         + (data.countries || []).map(function (c) { return '<option value="' + esc(c.code) + '"' + (c.code === v ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>';
+    } else if (f.type === 'image') {
+      input = '<input type="hidden" id="' + id + '" value="' + esc(v) + '"><div id="ev-img-' + f.key + '" style="margin-bottom:0.4rem">' + imgPreview(v) + '</div>'
+        + '<button type="button" class="ev-img-pick" data-key="' + f.key + '" style="padding:0.35rem 0.9rem;border:0;border-radius:4px;background:var(--accent2,#1d6fa5);color:#fff;font-weight:600;cursor:pointer">Choose picture…</button> '
+        + '<button type="button" class="ev-img-clear" data-key="' + f.key + '" style="background:none;border:0;color:#f85149;cursor:pointer">Remove</button> <span class="ev-img-msg" style="font-size:0.8rem"></span>';
     } else if (f.type === 'color') input = '<input type="color" id="' + id + '" value="' + esc(v) + '" style="height:2.2rem;width:4rem;padding:0;border:1.5px solid #d1d5db;border-radius:3px">';
     else input = '<input type="' + ({ email: 'email', date: 'date', number: 'number' }[f.type] || 'text') + '"' + (f.type === 'number' ? ' min="0" max="365"' : '') + ' id="' + id + '" maxlength="' + f.max + '" value="' + esc(v) + '" style="' + INPUT + '">';
     if (f.type === 'currency') input += '<div class="chips" id="ev-quick-CURRENCY">' + (data.quickCurrencies || []).map(function (c) { return '<button type="button" class="chip" data-code="' + c + '">' + c + '</button>'; }).join('') + '</div>';
@@ -62,8 +70,29 @@
     });
     all('.ev-save').forEach(function (b) { b.addEventListener('click', function () { save(data.fields, b); }); });
     wireProfiles(data.profiles || {});
+    wireImages();
     wireCurrency();
     if (window.setupTreeRefresh) window.setupTreeRefresh({ configured: data.configured });
+  }
+
+  // ---- picture fields: the id of the uploaded picture is kept in a hidden input and saved with the other fields ----
+  function wireImages() {
+    function show(key) { var box = document.getElementById('ev-img-' + key); if (box) box.innerHTML = imgPreview(val(key)); }
+    all('.ev-img-pick').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-key'), msg = b.parentNode.querySelector('.ev-img-msg');
+        var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/png,image/jpeg,image/webp';
+        f.onchange = function () {
+          msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Uploading...';
+          window.EbsMedia.upload(f.files[0], { maxW: 1920, maxH: 1080 }, function (err, id) {
+            if (err) { msg.style.color = '#f85149'; msg.textContent = err; return; }
+            setVal(key, String(id)); show(key); msg.style.color = '#3fb950'; msg.textContent = 'Uploaded. Press Save to keep it.';
+          });
+        };
+        f.click();
+      });
+    });
+    all('.ev-img-clear').forEach(function (b) { b.addEventListener('click', function () { var key = b.getAttribute('data-key'); setVal(key, ''); show(key); }); });
   }
 
   // ---- country and currency ----

@@ -61,7 +61,7 @@ const book = async o => (await rpc('submitBooking', person(o))).body.result;
   check('wrong kind for the list is refused', r && !r.success, r);
 
   // ---- booking page ----
-  const home = await (await fetch(BASE + '/')).text();
+  const home = await (await fetch(BASE + '/book')).text();
   check('booking page offers vendor registration and hides accommodation', home.includes('id="card-vendor"') && !/id="card-vendor"[^>]*display:none/.test(home) && /id="card-new"[^>]*display:none/.test(home), home.length);
   const scripts = [...home.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   let parsed = 0; for (const s of scripts) { try { new Function(s); parsed++; } catch (e) { console.log(e.message); } }

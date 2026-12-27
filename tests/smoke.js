@@ -78,7 +78,7 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
   check('structure saved', stv.success, stv);
   const gs = (await rpc('getStructure')).body.result.structure;
   check('structure keys generated', gs.days.map(d => d.key).join() === 'd1,d2' && gs.extraNights[0].key === 'x1', gs);
-  for (const [p, needle] of [['/', 'Smoke Test Event 2027'], ['/?public=1', 'Who'], ['/?admin=1', 'admin']]) {
+  for (const [p, needle] of [['/book', 'Smoke Test Event 2027'], ['/book?public=1', 'Who'], ['/?admin=1', 'admin']]) {
     const r = await fetch(BASE + p); const t = await r.text();
     check(`GET ${p}`, r.status === 200 && t.toLowerCase().includes(needle.toLowerCase()), r.status);
   }
@@ -89,7 +89,7 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     while ((m = re.exec(html))) { new vm.Script(m[1]); n++; }
     return n;
   };
-  for (const p of ['/', '/?admin=1', '/?public=1']) {
+  for (const p of ['/book', '/?admin=1', '/book?public=1']) {
     let ok = true; let n = 0;
     try { n = scriptsOk(await (await fetch(BASE + p)).text()); } catch (e) { ok = false; console.log(e.message); }
     check(`inline scripts of ${p} parse`, ok && n > 0, n);
@@ -248,9 +248,9 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
   const pnt = await pn.text();
   check('privacy notice page served without login', pn.status === 200 && pnt.includes('Smoke Club ry') && pnt.includes('2020-02-01') && pnt.includes('privacy@example.com'), pn.status);
   check('privacy notice states purpose limitation and rights', /only<\/strong> to register/.test(pnt) && /right to access/.test(pnt) && /complain/.test(pnt), null);
-  const bp = await (await fetch(BASE + '/')).text();
+  const bp = await (await fetch(BASE + '/book')).text();
   check('booking form carries notice, controller and required acknowledgement', bp.includes('id="privacy-ack"') && bp.includes('Smoke Club ry') && bp.includes('/privacy') && bp.includes('2020-02-01'), null);
-  check('no-store header on pages', (await fetch(BASE + '/')).headers.get('cache-control') === 'no-store', null);
+  check('no-store header on pages', (await fetch(BASE + '/book')).headers.get('cache-control') === 'no-store', null);
   const adminHdr = await fetch(BASE + '/?admin=1');
   check('admin page cannot be framed', adminHdr.headers.get('x-frame-options') === 'DENY', null);
 
@@ -297,14 +297,14 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
       no: ['Type overnatting', 'Personvernerklæring'], da: ['Overnatningstype', 'Privatlivspolitik'], et: ['Majutuse tüüp', 'Privaatsusteade'],
       lv: ['Naktsmītnes veids', 'Privātuma paziņojums'], lt: ['Apgyvendinimo tipas', 'Privatumo pranešimas'], pl: ['Rodzaj zakwaterowania', 'Informacja o ochronie danych'], en: ['Accommodation type', 'Privacy notice'] };
     for (const l of Object.keys(expectPage)) {
-      const home = await page('/?lang=' + l), priv = await page('/privacy?lang=' + l);
+      const home = await page('/book?lang=' + l), priv = await page('/privacy?lang=' + l);
       check(`booking page and privacy notice in ${l}`, home.includes(`<html lang="${l}"`) && home.includes(expectPage[l][0]) && priv.includes(expectPage[l][1]) && !/\{\w+\}/.test(priv), l);
     }
-    const sw = await page('/?lang=fi');
+    const sw = await page('/book?lang=fi');
     check('language switcher links to every enabled language', ALL_LANGS.split(',').every(l => sw.includes('lang=' + l)));
-    check('Accept-Language picks the language when no ?lang is given', (await page('/', { 'accept-language': 'sv-SE,sv;q=0.9' })).includes('<html lang="sv"'));
-    check('Norwegian browser tags (nb) map to no', (await page('/', { 'accept-language': 'nb-NO,nb;q=0.9,en;q=0.5' })).includes('<html lang="no"'));
-    check('unknown ?lang falls back to the default language', (await page('/?lang=xx')).includes('<html lang="en"'));
+    check('Accept-Language picks the language when no ?lang is given', (await page('/book', { 'accept-language': 'sv-SE,sv;q=0.9' })).includes('<html lang="sv"'));
+    check('Norwegian browser tags (nb) map to no', (await page('/book', { 'accept-language': 'nb-NO,nb;q=0.9,en;q=0.5' })).includes('<html lang="no"'));
+    check('unknown ?lang falls back to the default language', (await page('/book?lang=xx')).includes('<html lang="en"'));
 
     r = (await rpc('submitBooking', booking({ callsign: 'TESTL1', type: 'dayvisitor', visitorDays: ['d1'], language: 'fi' }))).body.result;
     check('price breakdown is returned in the guest\'s language', r.success && /Osallistumismaksu/.test(r.price.breakdown), r);
@@ -323,13 +323,13 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     check('translation editor rejects an unknown language', !tr.success, tr);
     r = (await rpc('saveTranslations', 'fi', { 'form.confirm': 'Vahvista varaus TESTI', 'form.back': '<b>Takaisin</b>' })).body.result;
     check('translation override is saved', r.success, r);
-    let fi = await page('/?lang=fi');
+    let fi = await page('/book?lang=fi');
     check('override shows on the page and < > are stripped', fi.includes('Vahvista varaus TESTI') && !fi.includes('<b>Takaisin</b>') && fi.includes('bTakaisin/b'), 'override');
     r = (await rpc('saveTranslations', 'fi', { 'form.confirm': '', 'form.back': '' })).body.result;
-    fi = await page('/?lang=fi');
+    fi = await page('/book?lang=fi');
     check('emptying an override restores the built-in text', r.success && !fi.includes('Vahvista varaus TESTI') && fi.includes('Vahvista varaus'), r);
     r = (await rpc('saveTranslations', 'de', { 'content.event.EVENT_NAME': 'Testveranstaltung 2027' })).body.result;
-    check('event content can be translated per language', r.success && (await page('/?lang=de')).includes('Testveranstaltung 2027') && (await page('/?lang=en')).includes('Smoke Test Event 2027'), r);
+    check('event content can be translated per language', r.success && (await page('/book?lang=de')).includes('Testveranstaltung 2027') && (await page('/book?lang=en')).includes('Smoke Test Event 2027'), r);
     await rpc('saveTranslations', 'de', { 'content.event.EVENT_NAME': '' });
     r = (await rpc('saveTranslations', 'xx', { 'form.confirm': 'x' })).body.result;
     check('saving for an unknown language fails', !r.success, r);
@@ -355,9 +355,9 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     const { toPiqad, isKlingon } = require('../public/piqad.js');
     check('pIqaD skips non-Klingon text', isKlingon('tlhIngan Hol') && isKlingon('ghItlh SoQ: 2') && !isKlingon('Explorer Radio Camp') && !isKlingon('Suomi') && !isKlingon('Visa, Mastercard'));
     check('pIqaD transliteration maps tlhIngan Hol', toPiqad('tlhIngan Hol') === '\uF8E4\uF8D7\uF8DC\uF8D0\uF8DB \uF8D6\uF8DD\uF8D9' && pj.length > 500);
-    check('piqad.js only on tlh pages', (await page('/?lang=tlh')).includes('/piqad.js') && !(await page('/?lang=fkv')).includes('/piqad.js'));
+    check('piqad.js only on tlh pages', (await page('/book?lang=tlh')).includes('/piqad.js') && !(await page('/book?lang=fkv')).includes('/piqad.js'));
     for (const l of partial) {
-      const pg = await page('/?lang=' + l);
+      const pg = await page('/book?lang=' + l);
       check('page renders in ' + l, pg.includes('lang="' + l + '"') && pg.includes(require('../src/locales/' + l + '.json')['form.registration']));
       const pv = await page('/privacy?lang=' + l);
       check('privacy notice for ' + l + ' falls back to English', pv.includes(require('../src/locales/en.json')['priv.title']));
@@ -383,7 +383,7 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     let cv = (await rpc('getCurrencies')).body.result;
     check('currency admin view lists the extras without rates', cv.success && cv.native === 'SEK' && cv.rates.length === 2 && cv.rates.every(x => x.rate === null), cv);
 
-    let home = await (await fetch(BASE + '/')).text();
+    let home = await (await fetch(BASE + '/book')).text();
     check('booking page uses the native currency instead of the euro sign', /Includes electricity · \d+ SEK/.test(home) && !/Includes electricity · €/.test(home), (home.match(/Includes electricity[^<]*/) || [])[0]);
     check('no extra currencies offered while there are no rates', home.includes('"extras":[]'), null);
     r2 = (await rpc('submitBooking', booking({ callsign: 'CUR0', type: 'tent', displayCurrency: 'USD' }))).body.result;
@@ -400,7 +400,7 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     check('a manual rate survives the ECB fetch', (await rpc('getCurrencies')).body.result.rates.find(x => x.code === 'USD').rate === 0.0935, null);
     check('admin-only: currency rates need login', (await fetch(`${BASE}/api/rpc/saveCurrencyRates`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args: [[]] }) })).status === 401, null);
 
-    home = await (await fetch(BASE + '/')).text();
+    home = await (await fetch(BASE + '/book')).text();
     check('booking page offers the currency that has a rate', home.includes('"code":"USD"') && !home.includes('"code":"GBP"'), null);
     r2 = (await rpc('submitBooking', booking({ callsign: 'CUR1', type: 'tent', displayCurrency: 'usd' }))).body.result;
     const tentPrice = r2.price && r2.price.total;
@@ -413,7 +413,7 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     check('display currency without a rate is not stored', r2.success && !(b2.DisplayCurrency || b2.display_currency), b2);
     check('admin page shows the native currency', (await (await fetch(BASE + '/?admin=1')).text()).length > 0, null);
     await rpc('saveEventConfig', { ...base, CURRENCY: 'EUR', CURRENCIES: '' });
-    home = await (await fetch(BASE + '/')).text();
+    home = await (await fetch(BASE + '/book')).text();
     check('back to EUR: euro signs again', /Includes electricity · €\d+/.test(home), (home.match(/Includes electricity[^<]*/) || [])[0]);
   }
 
@@ -481,7 +481,7 @@ const booking = (o) => ({ name: 'Test Person', email: 'test@example.com', countr
     check('day mode: accommodation types rejected', !r.success, r);
     r = (await rpc('submitBooking', booking({ callsign: 'TESTD2', type: 'dayvisitor', visitorDays: [], addons: [{ id: 'tour', qty: 1 }] }))).body.result;
     check('day mode: attendee registers without choosing days', r.success, r);
-    const homeD = await (await fetch(BASE + '/')).text();
+    const homeD = await (await fetch(BASE + '/book')).text();
     check('day mode: booking page shows the extras and payment info', homeD.includes('Station tour') && homeD.includes('Pay at the door'), homeD.length);
     const scripts = [...homeD.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
     let parsed = 0; for (const s of scripts) { try { new Function(s); parsed++; } catch (e) { console.log(e.message); } }

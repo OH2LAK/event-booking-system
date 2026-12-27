@@ -135,7 +135,7 @@ async function sendConfirmationEmail(data, bookingRef, price, webAppUrl, setting
     const blocks = [];
     if (data.type === 'camper' && s.CAMPER_INFO) blocks.push(s.CAMPER_INFO);
     if (data.type === 'tent' && s.TENT_INFO) blocks.push(s.TENT_INFO);
-    const url = `${webAppUrl}?join=${encodeURIComponent(bookingRef)}` + (i18n.enabledCodes().length > 1 ? '&lang=' + lang : '');
+    const url = `${String(webAppUrl).replace(/\/+$/, '')}/book?join=${encodeURIComponent(bookingRef)}` + (i18n.enabledCodes().length > 1 ? '&lang=' + lang : '');
     if (data.isPrimaryBooker && data.type === 'room') {
       rows.push([t('mail.lRoomRef'), bookingRef]);
       blocks.push(`${t('mail.shareRoomTitle')}\n${t('mail.shareRoomBody', { ref: bookingRef, url })}`);
@@ -154,6 +154,7 @@ async function sendConfirmationEmail(data, bookingRef, price, webAppUrl, setting
     parts.push(sec(t('mail.secAccommodation')) + '\n' + kv(rows) + (blocks.length ? '\n\n' + blocks.join('\n\n') : ''));
   }
 
+  if (data.partnerLink) parts.push(t('mail.adLink', { url: data.partnerLink + (i18n.enabledCodes().length > 1 ? '?lang=' + lang : '') }));
   const vl = vendorLines(data, H);
   if (vl.count) {
     parts.push((data.type === 'vendor' ? '' : sec(t('mail.secVendor')) + '\n') + vl.spaces

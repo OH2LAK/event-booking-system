@@ -8,7 +8,7 @@ const i18n = require('./i18n');
 const modules = require('./modules');
 const S = require('./structure');
 
-const SPACE_TYPES = ['table', 'trunk', 'booth', 'other'];
+const SPACE_TYPES = ['table', 'trunk', 'booth', 'other', 'advert'];
 const PRICINGS = ['item', 'metre', 'day'];
 const MAX_NOTE = 300;
 

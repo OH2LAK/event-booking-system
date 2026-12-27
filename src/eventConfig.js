@@ -18,6 +18,10 @@ const FIELDS = [
   { group: 'Event', key: 'ORGANIZER_SHORT', label: 'Organizer (short)', type: 'text', max: 40 },
   { group: 'Event', key: 'LOCATION', label: 'Venue (full)', type: 'text', max: 150, help: 'e.g. venue, city, country.' },
   { group: 'Event', key: 'LOCATION_SHORT', label: 'Venue (short)', type: 'text', max: 60, help: 'Usually the city.' },
+  { group: 'Front page', key: 'TAGLINE', label: 'Welcome line', type: 'text', max: 160, help: 'The big line under the event name, e.g. "Welcome to the best event in the world!".' },
+  { group: 'Front page', key: 'WELCOME_TEXT', label: 'Welcome text', type: 'textarea', max: 2000, help: 'Shown on the front page under the title. A blank line starts a new paragraph.' },
+  { group: 'Front page', key: 'HERO_IMAGE', label: 'Main picture', type: 'image', max: 10, help: 'Shown behind the event name. A wide picture works best; it is shrunk in your browser before it is uploaded.' },
+  { group: 'Front page', key: 'FP_SHOW_EXHIBITORS', label: 'List of exhibitors', type: 'select', max: 3, options: [['yes', 'Show vendors who agreed to be listed'], ['no', 'Do not show']], help: 'Only vendors who ticked the publish consent are listed, with the first name and what they said they will sell.' },
   { group: 'Event profile and modules', key: 'EVENT_PROFILE', label: 'Event profile', type: 'select', max: 12, options: Object.keys(M.PROFILES).map(k => [k, M.PROFILES[k].label]), help: 'A profile is only a starting point: it sets the switches below. You can change any switch afterwards, so mixed events (for example a hamfest with camping) work too.' },
   { group: 'Event profile and modules', key: 'MOD_ROOMS', label: 'Rooms and single beds', type: 'select', max: 3, options: [['yes', 'On'], ['no', 'Off']], help: 'Hotel rooms, joining a room and single-bed bookings.' },
   { group: 'Event profile and modules', key: 'MOD_CAMPING', label: 'Camping', type: 'select', max: 3, options: [['yes', 'On'], ['no', 'Off']], help: 'Camper van and tent spots.' },
@@ -112,6 +116,9 @@ function validate(input) {
     if (f.type === 'select') {
       v = v || (f.options.some(o => o[0] === BASE[f.key]) ? BASE[f.key] : f.options[0][0]);
       if (!f.options.some(o => o[0] === v)) return { error: `${f.label}: choose one of the listed values` };
+    }
+    if (f.type === 'image') {
+      if (v && !/^\d{1,9}$/.test(v)) return { error: `${f.label}: invalid picture` };
     }
     if (f.type === 'country') {
       v = v.toUpperCase();

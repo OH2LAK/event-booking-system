@@ -8,6 +8,9 @@ const authRoutes = require('./authRoutes');
 const adminUsers = require('./adminUsers');
 const service = require('./service');
 const pages = require('./pages');
+const frontpage = require('./frontpage');
+const frontpageRoutes = require('./frontpageRoutes');
+const frontPage = require('./frontpagePage');
 const reportRoutes = require('./reportRoutes');
 const { getSettings } = require('./settings');
 const eventConfig = require('./eventConfig');
@@ -35,11 +38,13 @@ app.use((req, res, next) => {
 });
 app.use(demo.middleware);
 app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(frontpageRoutes.media);
 // Everything below serves personal data or admin functions: never cache it in browsers or shared proxies
 app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 // Admin sign-in: looks up the session cookie, then the /api/auth routes (password, second factor, invitations)
 app.use(auth.attach);
 app.use(authRoutes.router);
+app.use(frontpageRoutes.router);
 
 const secureCookies = (process.env.PUBLIC_URL || '').startsWith('https://');
 
@@ -52,19 +57,41 @@ function notConfiguredPage() {
 }
 
 // ---- pages ----
+// "/" is the event front page. Admin and setup stay on "/?admin=1" and "/?setup=1". The booking tool is at "/book";
+// links made before the front page existed (/?join=, /?bypass=, /?public=1) are passed on to it unchanged.
 app.get('/', async (req, res, next) => {
   try {
+    const staff = req.query.admin === '1' || req.query.setup === '1';
+    if (!staff && (req.query.join !== undefined || req.query.bypass !== undefined || req.query.public !== undefined)) {
+      const i = req.originalUrl.indexOf('?');
+      return res.redirect(302, '/book' + (i >= 0 ? req.originalUrl.slice(i) : ''));
+    }
     const settings = await getSettings();
     const lang = i18n.pickLang(req);
     let html;
-    const staff = req.query.admin === '1' || req.query.setup === '1';
     if (!staff && !eventConfig.isConfigured()) return res.type('html').send(notConfiguredPage());
-    if (staff) { res.set('X-Frame-Options', 'DENY'); html = pages.buildAdminPage(settings, req.query.setup === '1' ? 'setup' : 'admin'); }
-    else if (req.query.public === '1') html = pages.buildPublicPage(lang, i18n.switcher(lang, req));
+    if (staff) {
+      res.set('X-Frame-Options', 'DENY');
+      html = pages.buildAdminPage(settings, req.query.setup === '1' ? 'setup' : 'admin');
+      html = html.replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR);
+    } else {
+      html = frontPage.buildFrontPage(lang, i18n.switcher(lang, req), settings, await frontpage.publicData(lang));
+      if (lang === 'tlh') html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
+    }
+    res.type('html').send(html);
+  } catch (e) { next(e); }
+});
+app.get('/book', async (req, res, next) => {
+  try {
+    const settings = await getSettings();
+    const lang = i18n.pickLang(req);
+    if (!eventConfig.isConfigured()) return res.type('html').send(notConfiguredPage());
+    let html;
+    if (req.query.public === '1') html = pages.buildPublicPage(lang, i18n.switcher(lang, req));
     else html = pages.buildBookingPage(String(req.query.join || ''), String(req.query.bypass || ''), settings, lang, i18n.switcher(lang, req));
     html = html.replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR);
     // Hidden easter egg: optional pIqaD script toggle for Klingon (needs public/fonts/piqad.woff2)
-    if (lang === 'tlh' && !staff) html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
+    if (lang === 'tlh') html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
     res.type('html').send(html);
   } catch (e) { next(e); }
 });
@@ -93,7 +120,7 @@ const PUBLIC = {
 // Admin methods: a leading unused first argument is ignored; the session cookie is the credential.
 // Methods that need the setup role (they change how the event is configured or can destroy data).
 // Everything else in ADMIN is available to both roles.
-const SETUP_ONLY = new Set(['getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
+const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
   'saveRoomCatalog', 'saveStructure', 'getAddons', 'saveAddons', 'getTranslations', 'saveTranslations', 'getShutdownPreview', 'shutdownEvent', 'recalcAllPrices',
   'getApiOverview', 'createApiKey', 'revokeApiKey', 'createWebhook', 'updateWebhook', 'deleteWebhook', 'testWebhook', 'getWebhookDeliveries']);
 // Registration settings that the admin role may change; every other setting (prices, inventory) needs the setup role.
@@ -118,6 +145,11 @@ const ADMIN = {
   saveRoomCatalog: list => rooms.save(list),
   getAddons: () => ({ success: true, addons: CONFIG.ADDONS, days: CONFIG.STRUCTURE.days, modules: require('./modules').flags() }),
   saveAddons: (list, kind) => addons.save(list, kind),
+  getFrontPage: () => frontpage.overview(),
+  saveHighlights: list => frontpage.saveItems('highlight', list),
+  saveGallery: list => frontpage.saveItems('gallery', list),
+  savePartner: p => frontpage.savePartner(p),
+  deletePartner: id => frontpage.deletePartner(id),
   getStructure: () => ({ success: true, structure: CONFIG.STRUCTURE }),
   saveStructure: input => structure.save(input),
   getApiOverview: async () => Object.assign(await apiKeys.list(), { scopes: apiKeys.SCOPES, baseUrl: CONFIG.FRIENDLY_URL.replace(/\/+$/, '') + '/api/v1' }, { webhooks: await webhooks.list() }),
@@ -206,6 +238,7 @@ app.use((err, req, res, _next) => {
     const code = status === 413 ? 'too_large' : (status === 400 ? 'invalid_json' : 'server_error');
     return res.status(status).json({ error: { code, message: status === 413 ? 'The request is too large.' : (status === 400 ? 'The request body is not valid JSON.' : 'Server error') } });
   }
+  if (err.status === 413 && (req.path === '/api/media' || req.path.startsWith('/partner/'))) return res.status(413).json({ success: false, error: 'The picture is too large' });
   console.error(err); res.status(500).send('Server error');
 });
 
@@ -226,6 +259,7 @@ async function main() {
   await rooms.load();
   await structure.load();
   await addons.load();
+  await frontpage.load();
   await demo.start();
   if (demo.enabled) await adminUsers.ensureDemoUsers();
   webhooks.start();

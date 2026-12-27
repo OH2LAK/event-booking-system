@@ -273,7 +273,8 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
     </div>
     <div class="sub">${EV('ORGANIZER')}<br>${EV('LOCATION')}</div>
     ${settings.REGISTRATION_CLOSES ? '<div style="margin-top:0.75rem;font-family:var(--mono);font-size:0.78rem;color:var(--muted)">' + te('form.registrationCloses', {date: settings.REGISTRATION_CLOSES}) + '</div>' : ''}
-    <div style="margin-top:0.9rem"><a href="${esc(CONFIG.HOME_URL)}" style="${homeStyle()}font-size:0.85rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border)">← ${EV('HOME_LABEL')}</a></div>
+    <div style="margin-top:0.9rem"><a href="${esc('/' + (i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : ''))}" style="font-size:0.85rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border)">← ${te('fp.home')}</a></div>
+    <div style="margin-top:0.5rem"><a href="${esc(CONFIG.HOME_URL)}" style="${homeStyle()}font-size:0.85rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border)">← ${EV('HOME_LABEL')}</a></div>
   </div>
 
   ${settings.ANNOUNCEMENT ? '<div id="announcement-banner" style="background:#fffbeb;border:1.5px solid var(--accent);border-radius:6px;padding:0.85rem 1.1rem;margin-bottom:1.5rem;font-size:0.95rem;color:var(--text);white-space:pre-line">' + settings.ANNOUNCEMENT + '</div>' : ''}
@@ -526,6 +527,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
     <p style="color:var(--muted);margin-bottom:1rem">${te('form.successMsg')}</p>
     <div class="success-ref" id="success-ref"></div>
     <div id="success-join-link" style="display:none;margin-top:1.25rem"></div>
+    <div id="success-ad-link" style="display:none;margin-top:1.25rem"></div>
     <div id="success-details" style="margin-top:1.5rem;text-align:left"></div>
     <button onclick="this.textContent=T('js.loading'); this.disabled=true; this.style.opacity='0.6'; hardRefresh();" style="margin-top:2rem;padding:0.8rem 2.5rem;background:var(--accent);color:#fff;border:none;border-radius:4px;font-size:1rem;font-family:var(--sans);font-weight:600;cursor:pointer;letter-spacing:0.05em">${te('form.ready')}</button>
   </div>
@@ -626,7 +628,7 @@ function openPublicPage() {
 
 function hardRefresh() {
   var base = CONFIG_CLIENT.FRIENDLY_URL || CONFIG_CLIENT.WEBAPP_URL;
-  window.location.replace(base + '?t=' + Date.now() + (CONFIG_CLIENT.LANG_QS ? '&' + CONFIG_CLIENT.LANG_QS : ''));
+  window.location.replace(base.replace(/\\/+$/, '') + '/book?t=' + Date.now() + (CONFIG_CLIENT.LANG_QS ? '&' + CONFIG_CLIENT.LANG_QS : ''));
 }
 
 function goBack() {
@@ -1157,12 +1159,19 @@ function submitForm() {
         document.getElementById('success-ref').textContent = result.bookingRef;
         if (data.type === 'room' && !data.joinExisting) {
           const base = CONFIG_CLIENT.FRIENDLY_URL || CONFIG_CLIENT.WEBAPP_URL;
-          const joinUrl = base + '?join=' + encodeURIComponent(result.bookingRef) + (CONFIG_CLIENT.LANG_QS ? '&' + CONFIG_CLIENT.LANG_QS : '');
+          const joinUrl = base.replace(/\\/+$/, '') + '/book?join=' + encodeURIComponent(result.bookingRef) + (CONFIG_CLIENT.LANG_QS ? '&' + CONFIG_CLIENT.LANG_QS : '');
           document.getElementById('success-join-link').style.display = 'block';
           document.getElementById('success-join-link').innerHTML =
             '<div class="info-box" style="text-align:left"><strong>' + T('js.shareLink') + '</strong><br>'
             + '<a href="' + joinUrl + '" style="font-family:var(--mono);font-size:.85rem;word-break:break-all;color:var(--accent2)">' + joinUrl + '</a><br>'
             + '<span style="font-size:.82rem;color:var(--muted)">' + T('js.opensForm') + '</span></div>';
+        }
+        if (result.partnerLink) {
+          const adUrl = result.partnerLink;
+          const adBox = document.getElementById('success-ad-link');
+          adBox.style.display = 'block';
+          adBox.innerHTML = '<div class="info-box" style="text-align:left"><strong>' + T('js.adLink') + '</strong><br>'
+            + '<a href="' + adUrl + (CONFIG_CLIENT.LANG_QS ? '?' + CONFIG_CLIENT.LANG_QS : '') + '" style="font-family:var(--mono);font-size:.85rem;word-break:break-all;color:var(--accent2)">' + window.location.origin + adUrl + '</a></div>';
         }
         if (result.price) {
           let html = '<div class="price-box">';
@@ -1337,7 +1346,7 @@ function buildPublicPage(lang, sw) {
     <button class="refresh-btn" onclick="loadGuests()">&#8635; ${te('pub.refresh')}</button>
     <div class="updated" id="updated-time"></div>
     <div style="margin-top:0.75rem">
-      <a href="${esc('/' + (i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : ''))}" style="font-family:var(--sans);font-size:0.85rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border)">${te('pub.back')}</a>
+      <a href="${esc('/book' + (i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : ''))}" style="font-family:var(--sans);font-size:0.85rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border)">${te('pub.back')}</a>
     </div>
   </div>
 
@@ -1495,6 +1504,9 @@ const SETUP_BLOCKS = {
       </div>
       <div class="sb-save"><button class="btn-settings-save" onclick="saveRoomCounts()">Save inventory</button><span class="settings-msg" data-msg="room-counts"></span></div>
     </div>`,
+  'fp-link': () => `
+    <div class="setup-block"><a class="export-btn" style="float:none;text-decoration:none;display:inline-block" href="/" target="_blank" rel="noopener">👁️ Open the front page</a>
+      <span style="font-size:0.8rem;color:var(--muted);margin-left:0.5rem">Opens in a new tab. Save first to see your changes.</span></div>`,
   recalc: () => `
     <div class="setup-block">
       <button class="export-btn" style="float:none;margin:0" id="recalc-btn" onclick="recalcAllPrices()" title="Recalculate prices for all bookings">🔄 Recalculate prices</button>
@@ -1883,6 +1895,8 @@ function buildAdminPage(settings, mode) {
 <script>window.CUR = ${i18n.safeJson(currency.publicInfo())};</script>
 <script src="/admin-event.js"></script>
 <script src="/admin-tree.js"></script>
+<script src="/admin-media.js"></script>
+<script src="/admin-frontpage.js"></script>
 <script src="/admin-currency.js"></script>
 <script src="/admin-rooms.js"></script>
 <script src="/admin-addons.js"></script>
@@ -2129,7 +2143,7 @@ function updateBypassLinkDisplay() {
   if (t) {
     var base = (typeof CONFIG_CLIENT !== 'undefined' && CONFIG_CLIENT.FRIENDLY_URL) ? CONFIG_CLIENT.FRIENDLY_URL : window.location.href.split('?')[0];
     d.style.display = 'block';
-    d.textContent = base + '?bypass=' + t;
+    d.textContent = base.replace(/\\/+$/, '') + '/book?bypass=' + t;
   } else { d.style.display = 'none'; }
 }
 window.isDeadlinePassed        = isDeadlinePassed;
@@ -2356,6 +2370,7 @@ function loadPanel() {
         if (window.initSetupTree) window.initSetupTree();
         loadSettings();
         if (window.initEventSetup) window.initEventSetup();
+        if (window.initFrontPage) window.initFrontPage();
         if (window.initCurrencies) window.initCurrencies();
         if (window.initStructure) window.initStructure();
         if (window.initRoomCatalog) window.initRoomCatalog();

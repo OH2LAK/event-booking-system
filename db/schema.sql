@@ -286,3 +286,45 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   expires_at  TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS admin_sessions_user_idx ON admin_sessions (user_id);
+
+-- ---- Front page (event home page) ----
+-- Uploaded pictures (hero, highlights, gallery, partner logos). Stored in the database so they are part of every backup.
+CREATE TABLE IF NOT EXISTS site_images (
+  id         SERIAL PRIMARY KEY,
+  mime       TEXT NOT NULL CHECK (mime IN ('image/png','image/jpeg','image/webp')),
+  data       BYTEA NOT NULL,
+  bytes      INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Highlight cards ("magician, bearded lady ...") and gallery pictures, in the order shown.
+CREATE TABLE IF NOT EXISTS frontpage_items (
+  id         SERIAL PRIMARY KEY,
+  kind       TEXT NOT NULL CHECK (kind IN ('highlight','gallery')),
+  sort       INTEGER NOT NULL DEFAULT 0,
+  title      TEXT NOT NULL DEFAULT '',
+  body       TEXT NOT NULL DEFAULT '',
+  when_text  TEXT NOT NULL DEFAULT '',
+  image_id   INTEGER REFERENCES site_images(id) ON DELETE SET NULL,
+  enabled    BOOLEAN NOT NULL DEFAULT true
+);
+
+-- Partners, sponsors and advertisers shown at the bottom of the front page.
+-- source 'organizer': added by the organizer. source 'booking': created when a vendor books an advertising slot; the vendor fills in
+-- name, link, text and logo on a private page (token) and the organizer approves before anything is shown.
+CREATE TABLE IF NOT EXISTS partners (
+  id         SERIAL PRIMARY KEY,
+  sort       INTEGER NOT NULL DEFAULT 0,
+  tier       TEXT NOT NULL DEFAULT 'standard' CHECK (tier IN ('gold','silver','standard')),
+  name       TEXT NOT NULL DEFAULT '',
+  url        TEXT NOT NULL DEFAULT '',
+  blurb      TEXT NOT NULL DEFAULT '',
+  image_id   INTEGER REFERENCES site_images(id) ON DELETE SET NULL,
+  status     TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  source     TEXT NOT NULL DEFAULT 'organizer' CHECK (source IN ('organizer','booking')),
+  booking_id INTEGER REFERENCES bookings(id) ON DELETE CASCADE,
+  token      TEXT UNIQUE,
+  submitted  BOOLEAN NOT NULL DEFAULT false,
+  uploads    INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

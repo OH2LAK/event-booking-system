@@ -10,6 +10,7 @@ const i18n = require('./i18n');
 const currency = require('./currency');
 const sms = require('./sms');
 const addons = require('./addons');
+const frontpage = require('./frontpage');
 const webhooks = require('./webhooks');
 
 const TYPES = ['room', 'camper', 'tent', 'singlebed', 'dayvisitor', 'vendor'];
@@ -196,6 +197,7 @@ async function submitBooking(input, opts) {
   const disp = currency.pickDisplay(input.displayCurrency); // indicative display currency only; payment is always in the native currency
   data.displayCurrency = disp.code; data.displayRate = disp.rate;
 
+  let adToken = '';
   const outcome = await db.withBookingLock(async client => {
     const settings = await getSettings(client);
     const rows = await repo.all(client);
@@ -317,13 +319,14 @@ async function submitBooking(input, opts) {
         PAYMENT_STATUSES.includes(opts.paymentStatus) ? opts.paymentStatus : (price.total > 0 ? 'UNPAID' : 'WAIVED')]
     ).then(async ins => {
       await addons.replaceForBooking(client, ins.rows[0].id, ad.items);
+      adToken = await frontpage.syncAdSlot(client, ins.rows[0].id, ad.items);
       if (tickets.length) await addons.replaceTickets(client, ins.rows[0].id, tickets);
       if (opts.paymentStatus === 'PAID') await client.query('UPDATE bookings SET paid_at = now() WHERE id = $1', [ins.rows[0].id]);
     });
 
     const existingJoiners = data.joinExisting && primaryRow
       ? bookings.filter(b => b.roomRef === data.roomRef && b.isPrimaryBooker !== 'YES') : [];
-    return { success: true, bookingRef, price, priceGuest, settings, primaryRow, existingJoiners, isPrimary, roomId };
+    return { success: true, bookingRef, price, priceGuest, settings, primaryRow, existingJoiners, isPrimary, roomId, adToken };
   });
 
   if (!outcome.success) return outcome;
@@ -333,6 +336,7 @@ async function submitBooking(input, opts) {
   const mailData = Object.assign({}, data, {
     roomId: outcome.roomId, isPrimaryBooker: outcome.isPrimary,
     roomRef: data.joinExisting && primaryRow ? data.roomRef : bookingRef,
+    partnerLink: outcome.adToken ? frontpage.portalUrl(outcome.adToken) : '',
   });
   if (!opts.skipNotifications) {
   await safeEmail(callsign, () => emails.sendConfirmationEmail(mailData, bookingRef, priceGuest, CONFIG.FRIENDLY_URL, settings, primaryRow));
@@ -354,7 +358,7 @@ async function submitBooking(input, opts) {
 
   db.logEvent('OK', 'booking_confirmed', callsign, `ref=${bookingRef} type=${data.type} price=${currency.fmt(price.total)}${opts.source ? ' via ' + opts.source : ''}`);
   await webhooks.emit('booking.created', bookingRef);
-  return { success: true, bookingRef, price: priceGuest };
+  return { success: true, bookingRef, price: priceGuest, partnerLink: outcome.adToken ? '/partner/' + outcome.adToken : '' };
 }
 
 // ----------------------------------------------------------------------------
@@ -399,7 +403,7 @@ async function recalcAllPrices() {
     const rows = repo.active(await repo.all(client));
     for (const r of rows) {
       const items = addons.refreshPrices(await addons.forBooking(client, r.id));
-      if (items.length) await addons.replaceForBooking(client, r.id, items);
+      if (items.length) { await addons.replaceForBooking(client, r.id, items); await frontpage.syncAdSlot(client, r.id, items); }
       const p = calculatePrice(priceInput(repo.toObj(r), items), settings);
       await client.query('UPDATE bookings SET total_price=$1, price_breakdown=$2 WHERE id=$3', [p.total, p.breakdown, r.id]);
     }
@@ -445,6 +449,7 @@ async function updateBooking(bookingRef, fields, sendEmail) {
         items.push({ id: sel.id, name: a ? a.name : prev.name, qty, unit_price: prev ? prev.unit_price : addons.unitPrice(a), note });
       }
       await addons.replaceForBooking(client, row.id, items);
+      await frontpage.syncAdSlot(client, row.id, items);
       addonChange = true;
     }
     if (Object.prototype.hasOwnProperty.call(fields, 'Tickets')) await addons.replaceTickets(client, row.id, addons.cleanTickets(fields.Tickets).slice(0, addons.MAX_TICKETS));

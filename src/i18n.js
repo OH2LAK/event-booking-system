@@ -93,7 +93,7 @@ function content(lang, key, original) {
   const o = overrides[lang] && overrides[lang]['content.' + key];
   return o !== undefined && o !== '' ? o : original;
 }
-const EVENT_KEYS = ['EVENT_NAME', 'ORGANIZER', 'LOCATION', 'DATES_TEXT', 'CHECKIN_TIME', 'CHECKOUT_TIME', 'HOME_LABEL', 'PAYMENT_INFO'];
+const EVENT_KEYS = ['TAGLINE', 'WELCOME_TEXT', 'EVENT_NAME', 'ORGANIZER', 'LOCATION', 'DATES_TEXT', 'CHECKIN_TIME', 'CHECKOUT_TIME', 'HOME_LABEL', 'PAYMENT_INFO'];
 const ev = (lang, key) => content(lang, 'event.' + key, CONFIG[key]);
 const SETTING_KEYS = ['ANNOUNCEMENT', 'CLOSED_MESSAGE', 'CAMPER_INFO', 'TENT_INFO', 'PRICE_DISCLAIMER'];
 
@@ -129,6 +129,11 @@ function contentItems(settings) {
     add('structure.package.sub', 'Meal package: short description', CONFIG.STRUCTURE.package.sub);
     (CONFIG.STRUCTURE.package.includes || []).forEach((s, i) => add(`structure.package.includes.${i}`, `Meal package: includes #${i + 1}`, s));
   }
+  (CONFIG.FP_ITEMS || []).forEach(x => {
+    const n = x.kind === 'highlight' ? 'Highlight' : 'Gallery';
+    add(`fp.${x.id}.title`, `${n} #${x.id}: ${x.kind === 'highlight' ? 'title' : 'caption'}`, x.title);
+    if (x.kind === 'highlight') { add(`fp.${x.id}.when`, `${n} #${x.id}: when`, x.when); add(`fp.${x.id}.body`, `${n} #${x.id}: text`, x.body); }
+  });
   CONFIG.ROOMS.forEach(r => add(`room.${r.id}.note`, `Room type ${r.id}`, r.note_en));
   (CONFIG.ADDONS || []).forEach(a => { add(`addon.${a.id}.name`, `Extra ${a.id}: name`, a.name); add(`addon.${a.id}.desc`, `Extra ${a.id}: description`, a.description); if (a.prompt) add(`addon.${a.id}.prompt`, `Extra ${a.id}: question to the booker`, a.prompt); });
   return items;
@@ -226,5 +231,5 @@ async function saveTranslations(lang, map) {
   return { success: true, saved, removed };
 }
 
-module.exports = { pickCode, roomNote, nightLabel, LANGS, CODES, load, t, dict, safeJson, content, ev, EVENT_KEYS, localizedSettings, localizedStructure, localizedRooms,
+module.exports = { FIT_SCRIPT, pickCode, roomNote, nightLabel, LANGS, CODES, load, t, dict, safeJson, content, ev, EVENT_KEYS, localizedSettings, localizedStructure, localizedRooms,
   enabledCodes, defaultLang, pickLang, switcher, qsLang, getTranslations, saveTranslations, catalogs };

@@ -87,6 +87,7 @@ async function eraseBooking(ref, opts) {
     const cur = await client.query('SELECT * FROM bookings WHERE booking_ref = $1', [ref]);
     if (!cur.rows.length) return { success: false, error: 'Booking was already erased' };
     await client.query('DELETE FROM bookings WHERE booking_ref = $1', [ref]);
+    await client.query("DELETE FROM site_images WHERE id NOT IN (SELECT image_id FROM partners WHERE image_id IS NOT NULL UNION SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL)");
     const logRows = await scrubLog(client, cur.rows[0]);
     return { success: true, logRows };
   });
@@ -96,7 +97,7 @@ async function eraseBooking(ref, opts) {
   // Other systems must forget this person too: drop queued notifications about the booking, then announce the erasure (reference only)
   await webhooks.purge(ref);
   await webhooks.emit('booking.erased', ref);
-  await vacuum(['bookings', 'event_log']);
+  await vacuum(['bookings', 'event_log', 'site_images', 'partners']);
   return { success: true, ref, notice, logRowsRemoved: done.logRows };
 }
 
@@ -147,7 +148,8 @@ async function shutdownErase(opts) {
   }
 
   await db.withBookingLock(async client => {
-    await client.query('DELETE FROM bookings');
+    await client.query('DELETE FROM bookings'); // advertising partners of bookings go with them
+    await client.query("DELETE FROM site_images WHERE id NOT IN (SELECT image_id FROM partners WHERE image_id IS NOT NULL UNION SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL)");
     await client.query('DELETE FROM event_log');
     // Integrations end with the event: no queued personal data, no working keys, no active webhooks
     await client.query('DELETE FROM webhook_deliveries');
@@ -157,7 +159,7 @@ async function shutdownErase(opts) {
   });
   await setKey('REGISTRATION_OPEN', 'false');
   await setKey('BYPASS_TOKEN', '');
-  const vacuumed = await vacuum(['bookings', 'event_log']);
+  const vacuumed = await vacuum(['bookings', 'event_log', 'site_images', 'partners']);
 
   const after = await counts();
   const reg = await db.query(`SELECT value FROM settings WHERE key = 'REGISTRATION_OPEN'`);

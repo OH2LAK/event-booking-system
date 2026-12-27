@@ -89,7 +89,8 @@ The code for both is in this repository: `DEMO_MODE=1` ([demo/](demo/README.md),
 
 | Part | Address | For | Sign-in |
 |---|---|---|---|
-| Guest pages | `/`, `/?public=1` | Participants | none |
+| Event front page | `/` | Everyone | none |
+| Booking and guest pages | `/book`, `/book?public=1` | Participants | none |
 | Booking admin | `/?admin=1` | Everyone who handles bookings | admin account + 2FA |
 | Event setup | `/?setup=1` | The one or two people who configure the event | setup account + 2FA |
 | Report and check-in | `/report` | The team at the venue | admin account + 2FA |
