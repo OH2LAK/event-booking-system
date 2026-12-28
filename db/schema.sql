@@ -365,3 +365,27 @@ CREATE TABLE IF NOT EXISTS partners (
   uploads    INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Online payments with the organizer's own accounts (see src/payments/). API keys in `config` are encrypted.
+CREATE TABLE IF NOT EXISTS payment_settings (
+  id         SMALLINT PRIMARY KEY CHECK (id = 1),
+  config     JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- One row per payment attempt. No card or account data: only the provider's own identifiers.
+CREATE TABLE IF NOT EXISTS payments (
+  id           SERIAL PRIMARY KEY,
+  booking_id   INTEGER REFERENCES bookings(id) ON DELETE CASCADE, -- NULL = the organizer's test payment
+  provider     TEXT NOT NULL,
+  provider_ref TEXT,                               -- Stripe checkout session id / PayPal order id
+  capture_ref  TEXT NOT NULL DEFAULT '',           -- Stripe payment intent / PayPal capture id (for refunds)
+  amount       NUMERIC(10,2) NOT NULL,
+  refunded     NUMERIC(10,2) NOT NULL DEFAULT 0,
+  currency     TEXT NOT NULL,
+  test         BOOLEAN NOT NULL DEFAULT false,
+  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','failed')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paid_at      TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS payments_ref_uq ON payments (provider, provider_ref) WHERE provider_ref IS NOT NULL;
+CREATE INDEX IF NOT EXISTS payments_booking_idx ON payments (booking_id);

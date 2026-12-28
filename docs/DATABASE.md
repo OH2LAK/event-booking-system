@@ -63,7 +63,7 @@ One row per **person**, not per room. A room with three occupants is three rows 
 | `is_organizer` | boolean | `false` | Staff/organizer; shows a badge on the public list. |
 | `free_text` | text | `''` | "Additional information" written by the booker. |
 | `currency` | text | `'EUR'` | Native currency of the event when the booking was made (ISO 4217). `total_price` and `price_breakdown` are in it. |
-| `payment_status` | text | `'UNPAID'` | `UNPAID`, `PAID` or `WAIVED` (total is 0). Set by the organizer in the booking list; no online payment yet. |
+| `payment_status` | text | `'UNPAID'` | `UNPAID`, `PAID` or `WAIVED` (total is 0). Set by the organizer in the booking list, or automatically by an online payment (see [PAYMENTS.md](PAYMENTS.md)). |
 | `paid_at` | timestamptz | null | When the booking was marked `PAID`. |
 | `display_currency` | text | `''` | Extra currency the guest picked for an indicative conversion, or empty. Never used for payment. |
 | `display_rate` | numeric(18,8) | null | Units of `display_currency` per 1 native unit, fixed when the guest booked. Used for the approximate amount in emails. |
@@ -359,3 +359,7 @@ docker compose exec -T db psql -U vushf -d vushf < backups/vushf-YYYYMMDD-HHMM.s
 Edit `db/schema.sql` and keep it idempotent. For existing databases add an `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`
 statement: the app re-applies the whole file on every start, so new statements run automatically. Update `src/repo.js`
 (column mapping) and this document at the same time.
+
+## Payments
+
+`payment_settings` (one row) holds the organizer's payment methods; API keys and webhook secrets are encrypted with a key derived from `SESSION_SECRET`. `payments` has one row per online payment attempt: `booking_id` (NULL for a test payment), `provider`, the provider's identifiers, `amount`, `refunded`, `currency`, `test`, `status` (`pending`, `paid`, `failed`) and timestamps. No card or bank account data of guests is stored. Rows are deleted with their booking; both tables are emptied at event shutdown. `bookings.paid_total` is the amount received so far.

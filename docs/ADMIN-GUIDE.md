@@ -88,7 +88,7 @@ is hidden and the meeting fee is the only base price (set it to 0 for a free eve
 *overnight* turns rooms, camping and day attendance on, *day* turns day attendance on.
 
 **Payment info.** *How guests pay* is a short text shown on
-the booking page and in the confirmation email, for example "Pay at the door by card or cash". There is no online payment yet.
+the booking page and in the confirmation email, for example "Pay at the door by card or cash". To take payments, use the **Online payments** card in the same section; it guides you step by step (see [PAYMENTS.md](PAYMENTS.md)).
 
 **Extras (setup page).** The **Extras** card lists optional things guests can add: a dinner, an excursion, a workshop. Each extra has
 an id (letters, digits and "-"), a name, a description, a price (0 = free), a maximum quantity per booking, an optional capacity

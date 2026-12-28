@@ -12,6 +12,7 @@ const sms = require('./sms');
 const addons = require('./addons');
 const frontpage = require('./frontpage');
 const webhooks = require('./webhooks');
+const payments = require('./payments');
 
 const TYPES = ['room', 'camper', 'tent', 'singlebed', 'dayvisitor', 'vendor'];
 const modules = require('./modules');
@@ -358,7 +359,12 @@ async function submitBooking(input, opts) {
 
   db.logEvent('OK', 'booking_confirmed', callsign, `ref=${bookingRef} type=${data.type} price=${currency.fmt(price.total)}${opts.source ? ' via ' + opts.source : ''}`);
   await webhooks.emit('booking.created', bookingRef);
-  return { success: true, bookingRef, price: priceGuest, partnerLink: outcome.adToken ? '/partner/' + outcome.adToken : '' };
+  let payUrl = '';
+  if (priceGuest.total > 0 && payments.anyForGuests()) {
+    const row = (await db.query('SELECT id, booking_ref, created_at FROM bookings WHERE booking_ref = $1', [bookingRef])).rows[0];
+    if (row) payUrl = payments.linkFor(row).replace(payments.baseUrl(), '');
+  }
+  return { success: true, bookingRef, payUrl, price: priceGuest, partnerLink: outcome.adToken ? '/partner/' + outcome.adToken : '' };
 }
 
 // ----------------------------------------------------------------------------

@@ -4,6 +4,7 @@ const theme = require('./theme');
 const { CONFIG, VERSION } = require('./config');
 const privacy = require('./privacy');
 const i18n = require('./i18n');
+const payments = require('./payments');
 const currency = require('./currency');
 const modules = require('./modules');
 const setupTree = require('./setupTree');
@@ -522,7 +523,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
     <div id="submit-section" class="section">
       <div id="form-msg" class="msg"></div>
       <button class="submit-btn" id="submit-btn" onclick="submitForm()">${te('form.confirm')}</button>
-      <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:0.75rem">${te('form.payment')}</p>
+      <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:0.75rem">${payments.anyForGuests() ? te('form.paymentLink') : te('form.payment')}</p>
     </div>
   </div>
 
@@ -532,6 +533,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
     <p style="color:var(--muted);margin-bottom:1rem">${te('form.successMsg')}</p>
     <div class="success-ref" id="success-ref"></div>
     <div id="success-join-link" style="display:none;margin-top:1.25rem"></div>
+    <div id="success-pay-link" style="display:none;margin-top:1.25rem"></div>
     <div id="success-ad-link" style="display:none;margin-top:1.25rem"></div>
     <div id="success-details" style="margin-top:1.5rem;text-align:left"></div>
     <button onclick="this.textContent=T('js.loading'); this.disabled=true; this.style.opacity='0.6'; hardRefresh();" style="margin-top:2rem;padding:0.8rem 2.5rem;background:var(--accent);color:#fff;border:none;border-radius:4px;font-size:1rem;font-family:var(--sans);font-weight:600;cursor:pointer;letter-spacing:0.05em">${te('form.ready')}</button>
@@ -1170,6 +1172,14 @@ function submitForm() {
             '<div class="info-box" style="text-align:left"><strong>' + T('js.shareLink') + '</strong><br>'
             + '<a href="' + joinUrl + '" style="font-family:var(--mono);font-size:.85rem;word-break:break-all;color:var(--accent2)">' + joinUrl + '</a><br>'
             + '<span style="font-size:.82rem;color:var(--muted)">' + T('js.opensForm') + '</span></div>';
+        }
+        if (result.payUrl) {
+          const pay = document.getElementById('success-pay-link');
+          pay.textContent = '';
+          const a = document.createElement('a');
+          a.href = result.payUrl; a.textContent = T('js.payNow'); a.className = 'btn-primary';
+          a.style.cssText = 'display:inline-block;padding:.75rem 1.4rem;border-radius:4px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none';
+          pay.appendChild(a); pay.style.display = 'block';
         }
         if (result.partnerLink) {
           const adUrl = result.partnerLink;
@@ -1918,6 +1928,7 @@ d.setAttribute('data-theme',t);try{localStorage.setItem('adminTheme',t)}catch(e)
 <script src="/admin-addons.js"></script>
 <script src="/admin-vendors.js"></script>
 <script src="/admin-api.js"></script>
+<script src="/admin-payments.js"></script>
 <script src="/admin-auth.js"></script>
 <script src="/admin-users.js"></script>
 <script src="/admin-structure.js"></script>
@@ -2417,6 +2428,7 @@ function loadPanel() {
         if (window.initAddons) window.initAddons();
         if (window.initVendors) window.initVendors();
         if (window.initApi) window.initApi();
+        if (window.initPayments) window.initPayments();
         if (window.initUsers) window.initUsers();
         if (window.initPrivacy) window.initPrivacy();
         if (window.initTranslations) window.initTranslations();

@@ -32,11 +32,15 @@ const clientIp = require('./clientIp');
 const api = require('./api');
 const apiKeys = require('./apiKeys');
 const webhooks = require('./webhooks');
+const payments = require('./payments');
+const payRoutes = require('./payRoutes');
 const { CONFIG } = require('./config');
 
 const app = express();
 clientIp(app);
 app.disable('x-powered-by');
+// Payment providers' webhooks need the raw request body for the signature check, so they come before the JSON parser
+app.use(payRoutes.webhooks);
 app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
@@ -205,6 +209,7 @@ app.get('/healthz', async (req, res) => {
 });
 
 app.use(reportRoutes);
+app.use(payRoutes.router);
 // Public REST API for other systems (needs an API key; see docs/API.md)
 app.use('/api/v1', api.router);
 
@@ -222,6 +227,7 @@ const PUBLIC = {
 // Everything else in ADMIN is available to both roles.
 const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'getSchedule', 'saveSchedule', 'inviteToProgramme', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
   'saveRoomCatalog', 'saveStructure', 'getAddons', 'saveAddons', 'getTranslations', 'saveTranslations', 'getShutdownPreview', 'shutdownEvent', 'recalcAllPrices',
+  'getPaymentOverview', 'acceptPaymentResponsibility', 'savePaymentMethods', 'connectPaymentProvider', 'setPaymentProviderEnabled', 'disconnectPaymentProvider',
   'getApiOverview', 'createApiKey', 'revokeApiKey', 'createWebhook', 'updateWebhook', 'deleteWebhook', 'testWebhook', 'getWebhookDeliveries']);
 // Registration settings that the admin role may change; every other setting (prices, inventory) needs the setup role.
 const ADMIN_SETTING_KEYS = new Set(['REGISTRATION_OPEN', 'REGISTRATION_CLOSES', 'ALLOW_SOLO_DOUBLE', 'ALLOW_SINGLE_BED_BOOKING', 'TENT_ENABLED',
@@ -234,6 +240,10 @@ const USERS = {
   updateAdminUser: (actor, id, patch) => authRoutes.users.update(actor, id, patch),
   resetAdminTwoFactor: (actor, id) => authRoutes.users.resetTwoFactor(actor, id),
   deleteAdminUser: (actor, id) => authRoutes.users.remove(actor, id),
+};
+// Setup methods that record who did it: the first argument is the signed-in setup user
+const AS_ACTOR = {
+  acceptPaymentResponsibility: (actor, yes) => payments.accept(actor.email, yes),
 };
 const ADMIN = {
   getEventConfig: () => ({ success: true, configured: eventConfig.isConfigured(), fields: eventConfig.FIELDS, values: eventConfig.current(), profiles: eventConfig.PROFILES, countries: eventConfig.COUNTRIES, quickCurrencies: eventConfig.QUICK_CURRENCIES, languages: i18n.LANGS.map(l => ({ code: l.code, name: l.name })) }),
@@ -255,6 +265,11 @@ const ADMIN = {
   deletePartner: id => frontpage.deletePartner(id),
   getStructure: () => ({ success: true, structure: CONFIG.STRUCTURE }),
   saveStructure: input => structure.save(input),
+  getPaymentOverview: () => payments.overview(),
+  savePaymentMethods: input => payments.saveManual(input),
+  connectPaymentProvider: (provider, input) => payments.connect(provider, input),
+  setPaymentProviderEnabled: (provider, on) => payments.setEnabled(provider, on),
+  disconnectPaymentProvider: provider => payments.disconnect(provider),
   getApiOverview: async () => Object.assign(await apiKeys.list(), { scopes: apiKeys.SCOPES, baseUrl: CONFIG.FRIENDLY_URL.replace(/\/+$/, '') + '/api/v1' }, { webhooks: await webhooks.list() }),
   createApiKey: (name, scopes, days) => apiKeys.create(name, scopes, days),
   revokeApiKey: id => apiKeys.revoke(id),
@@ -312,6 +327,10 @@ app.post('/api/rpc/:method', async (req, res) => {
       if (demo.enabled) return res.json({ result: { success: false, error: 'Account management is switched off in the demo.' } });
       return res.json({ result: await USERS[method](req.admin, ...args) });
     }
+    if (Object.prototype.hasOwnProperty.call(AS_ACTOR, method)) {
+      if (!auth.isSetup(req)) return res.status(403).json({ error: 'An event setup account is required for this' });
+      return res.json({ result: await AS_ACTOR[method](req.admin, ...args) });
+    }
     if (Object.prototype.hasOwnProperty.call(ADMIN, method)) {
       if (!auth.isAdmin(req)) return res.status(401).json({ error: 'Not logged in' });
       const setupOnly = SETUP_ONLY.has(method) || (method === 'getAdminPanelHtml' && args[1] === 'setup');
@@ -364,6 +383,7 @@ async function main() {
   await addons.load();
   await frontpage.load();
   await schedule.load();
+  await payments.load();
   await demo.start();
   if (demo.enabled) await adminUsers.ensureDemoUsers();
   webhooks.start();

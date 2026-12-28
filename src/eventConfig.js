@@ -44,7 +44,7 @@ const FIELDS = [
   { group: 'Dates and times', key: 'CHECKOUT_TIME', label: 'Check-out text', type: 'text', max: 100 },
   { group: 'Languages', key: 'LANGUAGES', label: 'Enabled languages', type: 'langs', max: 60, help: 'Comma-separated codes: en, fi, sv, no, da, is, et, lv, lt, pl, de. Guests can switch between them on the booking pages.' },
   { group: 'Languages', key: 'DEFAULT_LANGUAGE', label: 'Default language', type: 'text', max: 2, help: 'One of the enabled codes. Event texts you enter in this panel (event name, announcement, ...) are in this language; translate them in "Translations".' },
-  { group: 'Payments', key: 'PAYMENT_INFO', label: 'How guests pay', type: 'textarea', max: 300, help: 'Shown on the booking page and in the confirmation email, e.g. "Pay at the door by card or cash." Online payment is not available yet; mark bookings as paid in the booking list.' },
+  { group: 'Payments', key: 'PAYMENT_INFO', label: 'How guests pay', type: 'textarea', max: 300, help: 'Shown on the booking page and in the confirmation email, e.g. "Pay at the door by card or cash." Payment methods with your own accounts (bank transfer, MobilePay, Stripe, PayPal ...) are set up in the "Online payments" card.' },
   { group: 'Contact and email', key: 'REPLY_TO_EMAIL', label: 'Organizer email', type: 'email', max: 150, help: 'Reply-To address; organizer notifications are sent here.' },
   { group: 'Contact and email', key: 'EMAIL_SENDER_NAME', label: 'Email sender name', type: 'text', max: 80 },
   { group: 'Privacy and data retention', key: 'CONTROLLER_NAME', label: 'Data controller (name)', type: 'text', max: 150, help: 'Who is responsible for the personal data collected here. Empty = organizer name.' },

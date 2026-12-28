@@ -83,6 +83,23 @@ function helpers(lang) {
     },
   };
 }
+// The personal payment link of a booking, or '' when the organizer has set up no payment method
+async function payBlock(t, bookingRef, lang) {
+  const payments = require('./payments');
+  if (!payments.anyForGuests()) return '';
+  const row = (await require('./db').query('SELECT id, booking_ref, created_at FROM bookings WHERE booking_ref = $1', [bookingRef])).rows[0];
+  if (!row) return '';
+  return t('mail.payLink') + '\n' + payments.linkFor(row) + (i18n.enabledCodes().length > 1 ? '?lang=' + lang : '');
+}
+// Sent when an online payment has arrived
+async function sendPaymentReceipt(row, amount) {
+  if (!row.email) return;
+  const lang = langOf(row.language);
+  const t = helpers(lang).t;
+  const parts = [head([`${i18n.ev(lang, 'EVENT_NAME').toUpperCase()}`]), t('mail.dear', { name: row.name }),
+    t('mail.receiptBody', { n: currency.fmt(amount), ref: row.booking_ref }), `${t('mail.questions')}\n${CONFIG.REPLY_TO_EMAIL}\n\n${signoff()}`];
+  await sendMail(row.email, `[${CONFIG.EVENT_SHORT}] ${t('mail.receiptSubject', { ref: row.booking_ref })}`, parts.join('\n\n'), mailOpts(lang));
+}
 const signoff = () => `73,\n${CONFIG.EMAIL_SENDER_NAME}`;
 const mailOpts = (lang, extra) => Object.assign({ name: CONFIG.EMAIL_SENDER_NAME, replyTo: CONFIG.REPLY_TO_EMAIL, lang }, extra || {});
 
@@ -169,7 +186,8 @@ async function sendConfirmationEmail(data, bookingRef, price, webAppUrl, setting
   parts.push(sec(t('mail.secServices')) + '\n' + String(price.breakdown).split(' | ').join('\n') + '\n\n' + extraLines.join('\n\n'));
   parts.push(SGL + '\n' + t('mail.total', { n: price.total }) + approxLine(t, price.total, data.displayCurrency, data.displayRate) + (s.PRICE_DISCLAIMER ? `\n\n* ${s.PRICE_DISCLAIMER}` : ''));
   // Nothing to pay: no payment section. The organizer's own payment text replaces the built-in one when set.
-  if (price.total > 0) parts.push(sec(t('mail.secPayment')) + '\n' + (ev('PAYMENT_INFO') || t('mail.payBody'))
+  const link = price.total > 0 ? await payBlock(t, bookingRef, lang) : '';
+  if (price.total > 0) parts.push(sec(t('mail.secPayment')) + '\n' + (link ? (ev('PAYMENT_INFO') ? ev('PAYMENT_INFO') + '\n\n' : '') + link : (ev('PAYMENT_INFO') || t('mail.payBody')))
     + (data.isPrimaryBooker && data.type === 'room' && roomCfg ? '\n\n' + t('mail.roomBookerNote', { n: livePrice(settings, roomCfg) }) : ''));
   if (CONFIG.EVENT_MODE !== 'day' && data.type !== 'vendor') parts.push(`${SGL}\n\n${t('mail.checkin', { v: ev('CHECKIN_TIME') })}\n${t('mail.checkout', { v: ev('CHECKOUT_TIME') })}`);
   parts.push(`${SGL}\n${t('mail.questions')}\n${CONFIG.REPLY_TO_EMAIL}\n\n${signoff()}\n${DBL}`);
@@ -191,7 +209,7 @@ async function sendRoomJoinNotification(primary, joiner, joinerRef, settings) {
     parts.push(sec(t('mail.secRoomCosts')) + '\n' + kv([[t('mail.roomTotal'), currency.fmt(total)], [t('mail.perPersonN', { n: roomCfg.persons }), currency.fmt(Math.round(total / roomCfg.persons))]]));
   }
   parts.push(t('mail.settle'));
-  parts.push(sec(t('mail.secPayment')) + '\n' + t('mail.payShort'));
+  parts.push(sec(t('mail.secPayment')) + '\n' + (await payBlock(t, primary.bookingRef, lang) || t('mail.payShort')));
   parts.push(`${SGL}\n\n${t('mail.questionsInline', { mail: CONFIG.REPLY_TO_EMAIL })}\n\n${signoff()}\n${DBL}`);
   await sendMail(primary.email, `[${CONFIG.EVENT_SHORT}] ${t('mail.joinSubject', { cs: jc, ref: primary.bookingRef })}`, parts.join('\n\n'), mailOpts(lang));
 }
@@ -227,7 +245,7 @@ async function sendAccommodationChangeEmail_(booking, oldType, oldRoomCfg, newTy
       [t('mail.lPrevious'), H.typeLabel(oldType, oldRoomCfg && oldRoomCfg.id)], [t('mail.lNew'), H.typeLabel(newType, newRoomCfg && newRoomCfg.id)]])
       + '\n\n' + kv([[t('mail.lPrevTotal'), currency.fmt(oldPrice.total)], [t('mail.lNewTotal'), currency.fmt(newPrice.total)], [t('mail.lDiff'), diffStr]]) + approxLine(t, newPrice.total, booking.displayCurrency, booking.displayRate),
     sec(t('mail.secNewBreakdown')) + '\n' + String(newPrice.breakdown).split(' | ').join('\n') + (s.PRICE_DISCLAIMER ? `\n\n* ${s.PRICE_DISCLAIMER}` : ''),
-    sec(t('mail.secPayment')) + '\n' + t('mail.payChange'),
+    sec(t('mail.secPayment')) + '\n' + (await payBlock(t, booking.bookingRef, lang) || t('mail.payChange')),
     `${SGL}\n${t('mail.questions')}\n${CONFIG.REPLY_TO_EMAIL}\n\n${signoff()}\n${DBL}`,
   ];
   await sendMail(booking.email, `[${CONFIG.EVENT_SHORT}] ${t('mail.changeSubject', { ref: booking.bookingRef })}`, parts.join('\n\n'), mailOpts(lang, { bcc: CONFIG.REPLY_TO_EMAIL }));
@@ -331,6 +349,7 @@ module.exports = {
   sendMail,
   isEnabled: () => !!process.env.SMTP_HOST,
   sendConfirmationEmail,
+  sendPaymentReceipt,
   sendRoomJoinNotification,
   sendRoomFullNotification,
   sendOrganizerNotification,

@@ -49,6 +49,7 @@ async function exportBooking(ref) {
       event: CONFIG.EVENT_NAME,
       booking: row,
       extras: (await db.query('SELECT addon_id, name, qty, unit_price, note FROM booking_addons WHERE booking_id = $1 ORDER BY addon_id', [row.id])).rows,
+      payments: (await db.query('SELECT provider, provider_ref, amount, refunded, currency, status, created_at, paid_at FROM payments WHERE booking_id = $1 ORDER BY id', [row.id])).rows,
       entry_ticket_names: (await db.query('SELECT name FROM booking_tickets WHERE booking_id = $1 ORDER BY sort', [row.id])).rows.map(r => r.name),
       logEntries: log.rows,
     },
@@ -154,9 +155,12 @@ async function shutdownErase(opts) {
     // Integrations end with the event: no queued personal data, no working keys, no active webhooks
     await client.query('DELETE FROM webhook_deliveries');
     await client.query('DELETE FROM api_idempotency');
+    await client.query('DELETE FROM payments');
+    await client.query('DELETE FROM payment_settings'); // the organizer's provider keys
     await client.query('UPDATE api_keys SET revoked_at = now() WHERE revoked_at IS NULL');
     await client.query('UPDATE webhooks SET enabled = false');
   });
+  await require('./payments').load();
   await setKey('REGISTRATION_OPEN', 'false');
   await setKey('BYPASS_TOKEN', '');
   const vacuumed = await vacuum(['bookings', 'event_log', 'site_images', 'partners']);

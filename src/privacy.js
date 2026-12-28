@@ -88,6 +88,7 @@ function noticeBody(lang) {
     H('priv.h.basis'),
     '<ul>' + ['priv.basis1', 'priv.basis2', 'priv.basis3', 'priv.basis4'].map(k => '<li>' + rich(lang, k) + '</li>').join('') + '</ul>',
     H('priv.h.who'), P('priv.who'),
+    ...(require('./payments').anyForGuests() ? [H('priv.h.payments'), P('priv.payments')] : []),
     H('priv.h.keep'), '<p>' + esc(retentionSentence(lang)) + '</p>', P('priv.keepExtra'),
     H('priv.h.rights'),
     P('priv.rights1', { contact: '\u0002' }).replace('\u0002', mail ? rich(lang, 'priv.rightsContactMail', {}, { mail: link }) : esc(i18n.t(lang, 'priv.rightsContactNone'))),
