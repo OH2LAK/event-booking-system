@@ -36,7 +36,7 @@ curl -H "Authorization: Bearer $KEY" $BASE/stats
 **Errors** always look like this, with an HTTP status that says what kind of problem it is:
 
 ```json
-{ "error": { "code": "exists", "message": "A booking for OH2ABC already exists." } }
+{ "error": { "code": "exists", "message": "A booking for N0CALL already exists." } }
 ```
 
 | Status | Meaning |
@@ -83,14 +83,14 @@ curl -H "Authorization: Bearer $KEY" "$BASE/bookings?paymentStatus=UNPAID&active
 
 ```json
 {
-  "ref": "OH2ABC-7", "createdAt": "2027-03-01T09:12:44.000Z",
-  "callsign": "OH2ABC", "name": "Matti Meikäläinen", "email": "matti@example.com", "phone": "", "country": "FI",
-  "type": "room", "roomId": "2S-W", "roomRef": "OH2ABC-7", "isPrimary": true, "soloRoom": false,
+  "ref": "N0CALL-7", "createdAt": "2027-03-01T09:12:44.000Z",
+  "callsign": "N0CALL", "name": "Alex Example", "email": "alex@example.com", "phone": "", "country": "GB",
+  "type": "room", "roomId": "2S-W", "roomRef": "N0CALL-7", "isPrimary": true, "soloRoom": false,
   "extraNights": [], "nights": [], "visitorDays": [],
   "fullBoard": true, "dietary": "", "shirtSize": "L",
   "totalPrice": 183, "currency": "EUR", "priceBreakdown": "…",
   "status": "CONFIRMED", "paymentStatus": "UNPAID", "paidAt": null,
-  "roomNumber": "", "orgComment": "", "publishConsent": true, "isOrganizer": false, "freeText": "", "language": "fi",
+  "roomNumber": "", "orgComment": "", "publishConsent": true, "isOrganizer": false, "freeText": "", "language": "en",
   "extras": [ { "id": "dinner", "name": "Saturday dinner", "qty": 2, "unitPrice": 25, "note": "" } ],
   "tickets": []
 }
@@ -121,10 +121,10 @@ curl -X POST $BASE/bookings \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -H "Idempotency-Key: shop-order-1001" \
   -d '{
-    "callsign": "OH2ABC", "name": "Matti Meikäläinen", "email": "matti@example.com", "country": "FI",
+    "callsign": "N0CALL", "name": "Alex Example", "email": "alex@example.com", "country": "GB",
     "type": "room", "roomId": "2S-W", "fullBoard": true,
     "extras": [ { "id": "dinner", "qty": 2 } ],
-    "language": "fi", "publishConsent": true, "privacyAck": true
+    "language": "en", "publishConsent": true, "privacyAck": true
   }'
 ```
 
@@ -155,10 +155,10 @@ Only the types of the switched-on event modules are accepted: for example a one-
 
 ```bash
 # mark as paid
-curl -X PATCH $BASE/bookings/OH2ABC-7 -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+curl -X PATCH $BASE/bookings/N0CALL-7 -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{ "paymentStatus": "PAID" }'
 # change the extras
-curl -X PATCH $BASE/bookings/OH2ABC-7 -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+curl -X PATCH $BASE/bookings/N0CALL-7 -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{ "extras": [ { "id": "dinner", "qty": 1 } ] }'
 ```
 
@@ -184,7 +184,7 @@ There is also `webhook.test`, sent by the *Send test* button.
   "type": "booking.paid",
   "createdAt": "2027-03-02T10:00:03.120Z",
   "event": { "name": "Example Meet", "url": "https://your-event.example.com" },
-  "data": { "booking": { "ref": "OH2ABC-7", "…": "same fields as GET /bookings/{ref}" }, "changed": ["paymentStatus"] }
+  "data": { "booking": { "ref": "N0CALL-7", "…": "same fields as GET /bookings/{ref}" }, "changed": ["paymentStatus"] }
 }
 ```
 

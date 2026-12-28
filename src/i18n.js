@@ -87,9 +87,9 @@ function dict(lang, prefix) {
 }
 const safeJson = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-// ---- event content that admins write themselves (translated per language, default language = the stored value) ----
+// ---- event content that admins write themselves (a translation for the language if one is saved, otherwise the stored value) ----
 function content(lang, key, original) {
-  if (!lang || lang === defaultLang()) return original;
+  if (!lang) return original;
   const o = overrides[lang] && overrides[lang]['content.' + key];
   return o !== undefined && o !== '' ? o : original;
 }
@@ -114,8 +114,7 @@ function localizedStructure(lang) {
 }
 function localizedRooms(lang) {
   return CONFIG.ROOMS.map(r => {
-    const base = lang === 'fi' && r.note_fi ? r.note_fi : r.note_en;
-    return Object.assign({}, r, { note_en: content(lang, `room.${r.id}.note`, base) });
+    return Object.assign({}, r, { note_en: content(lang, `room.${r.id}.note`, r.note_en) });
   });
 }
 function contentItems(settings) {

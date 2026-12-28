@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS room_types (
   count      INTEGER NOT NULL DEFAULT 0 CHECK (count >= 0),
   price_eur  NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price_eur >= 0),
   note_en    TEXT NOT NULL,
-  note_fi    TEXT NOT NULL DEFAULT ''
+  note_fi    TEXT NOT NULL DEFAULT ''  -- no longer used (see translations)
 );
 
 -- Event structure (days, extra nights, meal package), edited in the admin panel.
@@ -94,6 +94,12 @@ CREATE TABLE IF NOT EXISTS translations (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (lang, key)
 );
+
+-- Room types used to have a separate Finnish description; it is now an ordinary translation like every other event text.
+INSERT INTO translations (lang, key, value)
+  SELECT 'fi', 'content.room.' || id || '.note', note_fi FROM room_types WHERE note_fi <> ''
+  ON CONFLICT (lang, key) DO NOTHING;
+UPDATE room_types SET note_fi = '' WHERE note_fi <> '';
 
 -- Exchange rates for the extra display currencies (event_config.CURRENCIES). The event has one native currency
 -- (event_config.CURRENCY, default EUR). rate = units of `code` per 1 unit of `base` (the native currency when saved).

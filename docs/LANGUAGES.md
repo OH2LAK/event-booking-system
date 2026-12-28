@@ -34,8 +34,9 @@ Links such as `https://booking.example.org/?lang=fi` can be shared or printed.
 | Server error messages shown on the form (for example "Callsign already has a booking") | Built-in texts, editable |
 | Event content you typed yourself (event name, location, dates, check-in text, announcement, day labels, extra nights, meal package texts, room type names, camper/tent information, price disclaimer) | Entered per language in **Translations -> Event content** |
 
-Not translated: the admin panel and the `/report` tool (organizers), and emails sent to the organizer. They stay in English
-(the report keeps its Finnish/English hotel labels).
+Not translated: the admin panel, and emails sent to the organizer. They stay in English. The report and check-in tool
+(`/report`) opens in English and can be switched to any enabled language; its printed confirmation is in English plus the
+chosen language or the guest's own.
 
 ## Translations card (setup page)
 

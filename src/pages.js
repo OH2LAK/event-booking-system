@@ -401,7 +401,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
       <div class="row2">
         <div class="field">
           <label id="callsign-label">${te('form.callsign')}</label>
-          <input type="text" id="callsign" placeholder="OH2LAK" autocomplete="off" style="text-transform:uppercase">
+          <input type="text" id="callsign" placeholder="N0CALL" autocomplete="off" style="text-transform:uppercase">
         </div>
         <div class="field">
           <label>${te('form.name')}</label>
@@ -415,7 +415,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
         </div>
         <div class="field">
           <label>${te('form.phone')}</label>
-          <input type="tel" id="phone" placeholder="+358 40 123 4567">
+          <input type="tel" id="phone" placeholder="+1 555 0100">
         </div>
       </div>
       <div class="field">

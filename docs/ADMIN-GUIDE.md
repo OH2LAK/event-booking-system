@@ -234,9 +234,10 @@ Individually priced meals are not supported; use the meal package.
 ## 5a. Room types (setup page)
 
 The **Room types** card (top of the panel, below Event setup) defines the accommodation you offer. Each row has an **Id**
-(short code such as `2S`; fixed after saving), an English description, an optional Finnish description (used in the report
-tool), **Persons** per room, **Count** of rooms and **Price** per room. Use **+ Add room type**, the arrows to reorder and
-the cross to delete, then press **Save room types**; the page reloads.
+(short code such as `2S`; fixed after saving), a **Description**, **Persons** per room, **Count** of rooms and **Price** per
+room. Write the description in English; other languages are added in **Translations -> Event content**, like all other
+event texts. Use **+ Add room type**, the arrows to reorder and the cross to delete, then press **Save room types**; the
+page reloads.
 
 Rules: a room type that already has bookings cannot be deleted (set its count to 0) and its capacity cannot be changed.
 Single-person types drive the "single bed" rule and two-person types can allow solo use.
@@ -313,15 +314,19 @@ Everything the other system may do, with examples, is in [API.md](API.md). The A
 
 ## 7. Report and check-in tool (`/report`)
 
-Sign in with your admin account (the same one as on the admin page). Top buttons:
+Sign in with your admin account (the same one as on the admin page). The views open in English. When the event has more
+than one language enabled, the language list in the top bar shows them in any of those languages. Top buttons:
 
 | Button | Use |
 | --- | --- |
-| Hotellilista (hotel list) | Guests grouped by room, with room numbers, extra nights and meals. Print or save as PDF for the hotel before the event. |
-| Sisäänkirjautuminen (check-in) | Search a guest by callsign/name/booking reference and open a printable confirmation slip with what they owe at arrival. The button **Tee sisäänkirjaus ja tulosta vahvistus** (check in and print) sets the status to `CHECKED_IN` and opens the slip; **Tulosta vahvistus** only prints the slip without checking in. |
-| Yhteenveto (summary) | Totals and meal counts for catering. |
+| Hotel list | Guests grouped by room, with room numbers, extra nights and meals. Print or save as PDF for the hotel before the event. |
+| Check-in | Search a guest by callsign/name/booking reference and open a printable confirmation slip with what they owe at arrival. **Check in and print confirmation** sets the status to `CHECKED_IN` and opens the slip; **Print confirmation** only prints the slip without checking in. |
+| Summary | Totals and meal counts for catering. |
 | CSV | Download of the guest list (spreadsheet formulas are neutralized). |
 | PDF | Opens the browser's print dialog; choose **Save as PDF**. |
+
+The printed confirmation is in English, followed by the language chosen in the list or, when English is chosen, the
+language the guest booked in (if it is enabled).
 
 Payment is taken at the venue (cash, Visa, Mastercard).
 

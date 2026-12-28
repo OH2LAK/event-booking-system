@@ -8,7 +8,7 @@
     var out = [];
     host.querySelectorAll('tr[data-row]').forEach(function (tr) {
       var g = function (n) { return tr.querySelector('[name=' + n + ']').value; };
-      out.push({ id: g('id'), note_en: g('note_en'), note_fi: g('note_fi'), persons: g('persons'), count: g('count'), price_eur: g('price_eur') });
+      out.push({ id: g('id'), note_en: g('note_en'), persons: g('persons'), count: g('count'), price_eur: g('price_eur') });
     });
     return out;
   }
@@ -20,12 +20,11 @@
       + '<strong>Persons</strong> is the capacity of one room. Room types that already have bookings cannot be deleted (set the count to 0) and their capacity cannot be changed. '
       + 'Single-person types are used for the "single bed" rule; two-person types can allow solo use.</p>'
       + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.85rem"><thead><tr style="text-align:left">'
-      + '<th>Id</th><th>Description (English)</th><th>Description (Finnish, optional)</th><th>Persons</th><th>Count</th><th>Price (' + esc((window.CUR && CUR.native) || 'EUR') + ') / room</th><th></th></tr></thead><tbody>';
+      + '<th>Id</th><th>Description</th><th>Persons</th><th>Count</th><th>Price (' + esc((window.CUR && CUR.native) || 'EUR') + ') / room</th><th></th></tr></thead><tbody>';
     rows.forEach(function (r, i) {
       html += '<tr data-row="' + i + '">'
         + '<td style="width:7rem"><input name="id" value="' + esc(r.id) + '" maxlength="12" style="' + cell + '"' + (r._existing ? ' readonly' : '') + '></td>'
         + '<td><input name="note_en" value="' + esc(r.note_en) + '" maxlength="80" style="' + cell + '"></td>'
-        + '<td><input name="note_fi" value="' + esc(r.note_fi) + '" maxlength="80" style="' + cell + '"></td>'
         + '<td style="width:5rem"><input name="persons" type="number" min="1" max="20" value="' + esc(r.persons) + '" style="' + cell + '"></td>'
         + '<td style="width:5rem"><input name="count" type="number" min="0" max="999" value="' + esc(r.count) + '" style="' + cell + '"></td>'
         + '<td style="width:6rem"><input name="price_eur" type="number" min="0" step="0.01" value="' + esc(r.price_eur) + '" style="' + cell + '"></td>'
@@ -38,7 +37,7 @@
     host.innerHTML = html;
     host.querySelector('#rc-add').onclick = function () {
       rows = readForm().map(function (r, i) { r._existing = !!(rows[i] && rows[i]._existing); return r; });
-      rows.push({ id: '', note_en: '', note_fi: '', persons: 2, count: 1, price_eur: 0 });
+      rows.push({ id: '', note_en: '', persons: 2, count: 1, price_eur: 0 });
       render(); host.querySelector('details').open = true;
     };
     host.querySelectorAll('[data-del]').forEach(function (b) {
@@ -73,7 +72,7 @@
     rpc.run
       .withSuccessHandler(function (d) {
         if (!d || !d.success) return;
-        rows = d.rooms.map(function (r) { return { id: r.id, note_en: r.note_en, note_fi: r.note_fi || '', persons: r.persons, count: r.count, price_eur: r.price_eur, _existing: true }; });
+        rows = d.rooms.map(function (r) { return { id: r.id, note_en: r.note_en, persons: r.persons, count: r.count, price_eur: r.price_eur, _existing: true }; });
         render();
       })
       .withFailureHandler(function (e) { host.textContent = 'Could not load room types: ' + e.message; })

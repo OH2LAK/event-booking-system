@@ -30,7 +30,7 @@ function toReportRow(row, addonMap) {
     isPrimary: o.isPrimaryBooker === 'YES', extraNights: S.keys(o.extraNights), nights: S.pickNights(o.nights), fullBoard: o.fullBoard === 'YES',
     dietary: o.dietary, shirtSize: o.shirtSize, totalPrice: o.totalPrice, status: o.status,
     roomNumber: o.roomNumber, isOrganizer: o.isOrganizer === 'YES', visitorDays: S.keys(o.visitorDays),
-    soloRoom: o.soloRoom === 'YES', freeText: o.freeText, orgComment: o.orgComment, checkedIn: o.status === 'CHECKED_IN',
+    language: o.language, soloRoom: o.soloRoom === 'YES', freeText: o.freeText, orgComment: o.orgComment, checkedIn: o.status === 'CHECKED_IN',
   };
 }
 
@@ -40,7 +40,7 @@ router.get('/report', async (req, res, next) => {
     res.set('X-Frame-Options', 'DENY');
     if (!auth.isAdmin(req)) return res.type('html').send(loginPage(view));
     const settings = await getSettings();
-    report.setRC(settings);
+    report.setRC(settings, req.query.lang);
     const addonMap = {};
     (await db.query('SELECT booking_id, name, qty, unit_price, note FROM booking_addons ORDER BY addon_id')).rows.forEach(a => { (addonMap[a.booking_id] = addonMap[a.booking_id] || []).push({ name: a.name, qty: Number(a.qty), unitPrice: Number(a.unit_price), note: a.note || '' }); });
     const ticketMap = {};
@@ -63,7 +63,7 @@ router.get('/report', async (req, res, next) => {
 });
 
 router.post('/report/checkin', async (req, res) => {
-  if (!auth.isAdmin(req)) return res.status(401).json({ ok: false, error: 'Istunto vanhentunut, kirjaudu uudelleen' });
+  if (!auth.isAdmin(req)) return res.status(401).json({ ok: false, error: 'Session expired, sign in again' });
   const ref = String((req.body && req.body.ref) || '');
   const r = await db.query(`UPDATE bookings SET status = 'CHECKED_IN' WHERE booking_ref = $1 AND status <> 'CANCELLED'`, [ref]);
   if (!r.rowCount) return res.json({ ok: false, error: 'Booking not found: ' + ref });

@@ -1,19 +1,37 @@
 'use strict';
 // Report & check-in tool (hotel list, check-in desk, summary, printable slips, CSV).
-// Reads the same PostgreSQL database
-// and shares the admin session cookie with the booking admin panel.
+// English is the base language. The views can be shown in any language enabled for the event (?lang=xx), and the
+// confirmation slip is printed in English plus the chosen language, or else the language the guest booked in.
+// Reads the same PostgreSQL database and shares the admin session cookie with the booking admin panel.
 const { CONFIG, VERSION } = require('./config');
 const cur = require('./currency');
+const i18n = require('./i18n');
+
+const esc_ = s => String(s === null || s === undefined ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// English is always offered, then the languages enabled for the event
+const languages = () => Array.from(new Set(['en'].concat(i18n.enabledCodes())));
+const pickLang = x => { const l = String(x || '').toLowerCase(); return languages().includes(l) ? l : 'en'; };
 
 let RC = null;
+// Event texts (room descriptions, day labels, meals ...) in one language
+function texts_(lang) {
+  const st = i18n.localizedStructure(lang);
+  return {
+    lang,
+    location: i18n.ev(lang, 'LOCATION'), dates: i18n.ev(lang, 'DATES_TEXT'), eventName: i18n.ev(lang, 'EVENT_NAME'),
+    checkin: i18n.ev(lang, 'CHECKIN_TIME'), checkout: i18n.ev(lang, 'CHECKOUT_TIME'), organizer: i18n.ev(lang, 'ORGANIZER'),
+    days: st.days, extras: st.extraNights, meals: (st.package && st.package.includes) || [],
+    rooms: i18n.localizedRooms(lang).reduce((o, r) => { o[r.id] = String(r.note_en || r.id).replace(/ \(stairs only\)/, ''); return o; }, {}),
+  };
+}
 // Rebuild the view configuration from the current settings (call right before rendering).
-function setRC(settings) {
+function setRC(settings, lang) {
+  const L = pickLang(lang);
   RC = {
-    EVENT_NAME: CONFIG.EVENT_NAME, ORGANIZER: CONFIG.ORGANIZER, LOCATION: CONFIG.LOCATION,
-    DATES_EN: CONFIG.DATES_TEXT, DATES_FI: CONFIG.DATES_TEXT,
-    CHECKIN_EN: CONFIG.CHECKIN_TIME, CHECKIN_FI: CONFIG.CHECKIN_TIME,
-    CHECKOUT_EN: CONFIG.CHECKOUT_TIME, CHECKOUT_FI: CONFIG.CHECKOUT_TIME,
-    ROOMS: CONFIG.ROOMS.map(r => ({ id: r.id, note_en: r.note_en.replace(/ \(stairs only\)/, ''), note_fi: r.note_fi || r.note_en, persons: r.persons, price: settings.ROOM_PRICES[r.id] })),
+    lang: L, X: texts_(L),
+    ROOMS: CONFIG.ROOMS.map(r => ({ id: r.id, persons: r.persons, price: settings.ROOM_PRICES[r.id] })),
     FULL_BOARD_PRICE: settings.FULL_BOARD_PRICE,
     MEETING_FEE_WEEKEND: settings.MEETING_FEE_WEEKEND,
     MEETING_FEE_DAY: settings.MEETING_FEE_DAY,
@@ -24,10 +42,12 @@ function setRC(settings) {
     DAYS: CONFIG.STRUCTURE.days,
     EXTRAS: CONFIG.STRUCTURE.extraNights,
     PACKAGE: CONFIG.STRUCTURE.package.enabled,
-    MEALS_EN: CONFIG.STRUCTURE.package.includes,
-    MEALS_FI: CONFIG.STRUCTURE.package.includes,
   };
 }
+
+// Interface text in the language of the view, HTML-escaped
+const T = (key, vars) => esc_(i18n.t(RC.lang, 'rep.' + key, vars));
+const js_ = v => JSON.stringify(v).replace(/</g, '\\u003c').replace(/"/g, '&quot;');
 
 function fmtNow_(pattern) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
@@ -37,9 +57,6 @@ function fmtNow_(pattern) {
   return pattern.replace('yyyy', parts.year).replace('MM', parts.month).replace('dd', parts.day)
     .replace('HH', parts.hour).replace('mm', parts.minute);
 }
-
-const esc_ = s => String(s === null || s === undefined ? '' : s)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 var BASE_CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
@@ -101,472 +118,305 @@ function calcPrices_(r) {
   return { accommodation: acc, meals: meals, hotelTotal: acc + meals, meetingFee: fee, extras: extras, total: acc + meals + fee + extras };
 }
 
-function nav_(active) {
-  var u = '/report?x=1';
-  function t(v, lbl) {
-    return '<a href="' + u + '&view=' + v + '" target="_top" class="btn' + (v===active?' btn-active':'') + '">' + lbl + '</a>';
-  }
+const url_ = q => '/report?lang=' + RC.lang + q;
+
+function nav_(active, extra) {
+  const tab = (v, lbl) => '<a href="' + url_('&view=' + v) + '" target="_top" class="btn' + (v === active ? ' btn-active' : '') + '">' + lbl + '</a>';
+  const langs = languages();
+  const picker = langs.length < 2 ? '' : '<select class="btn" aria-label="' + T('language') + '" onchange="location.href=\'/report?view=' + active + (extra || '') + '&lang=\'+this.value">'
+    + langs.map(c => '<option value="' + c + '"' + (c === RC.lang ? ' selected' : '') + '>' + esc_((i18n.LANGS.find(x => x.code === c) || { name: c }).name) + '</option>').join('') + '</select>';
   return '<div class="toolbar">'
-    + t('hotel','🏨 Hotellilista') + t('checkin','✅ Sisäänkirjautuminen') + t('summary','📊 Yhteenveto')
-    + '<a href="' + u + '&fmt=csv" class="btn" target="_top" title="CSV — avautuu Excelissä">⬇ CSV</a>'
-    + '<button class="btn" onclick="printPdf()" title="Tulosta / Tallenna PDF:nä">🖨 PDF</button>'
-    + '<span class="ts">' + fmtNow_('dd.MM.yyyy HH:mm') + '</span>'
+    + tab('hotel', '🏨 ' + T('hotelList')) + tab('checkin', '✅ ' + T('checkin')) + tab('summary', '📊 ' + T('summary'))
+    + '<a href="' + url_('&fmt=csv') + '" class="btn" target="_top" title="' + T('csvTitle') + '">⬇ CSV</a>'
+    + '<button class="btn" onclick="printPdf()" title="' + T('printTitle') + '">🖨 PDF</button>'
+    + picker
+    + '<span class="ts">' + fmtNow_('yyyy-MM-dd HH:mm') + '</span>'
     + '<button class="btn" onclick="fetch(\'/api/admin/logout\',{method:\'POST\'}).then(function(){window.top.location=\'/report\'})" title="Log out" style="color:#9ca3af">🔒</button>'
     + '</div>';
 }
 
-function wrap_(title, body, active) {
-  return '<!DOCTYPE html><html><head><meta charset="UTF-8">'
+function wrap_(title, body, active, extra) {
+  return '<!DOCTYPE html><html lang="' + RC.lang + '"><head><meta charset="UTF-8">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<title>' + esc_(CONFIG.EVENT_SHORT) + ' — ' + title + '</title>'
     + '<style>' + BASE_CSS + '</style>'
     + '<script>console.log("%c ' + esc_(CONFIG.EVENT_SHORT) + ' Report & Check-in %c v' + VERSION + ' ","background:#0f766e;color:#fff;font-weight:bold","background:#e5e7eb;color:#374151");</script>'
     + '</head><body><div class="page">'
-    + '<h1>' + esc_(CONFIG.EVENT_NAME) + '</h1>'
-    + '<div class="meta">' + RC.LOCATION + ' · ' + RC.DATES_EN + '</div>'
-    + nav_(active) + body + '</div>'
+    + '<h1>' + esc_(RC.X.eventName) + '</h1>'
+    + '<div class="meta">' + esc_(RC.X.location) + ' · ' + esc_(RC.X.dates) + '</div>'
+    + nav_(active, extra) + body + '</div>'
     + '<script>function printPdf(){'
     + 'var tip=document.createElement("div");'
     + 'tip.style="position:fixed;bottom:1rem;right:1rem;background:#1d4ed8;color:#fff;padding:0.75rem 1rem;border-radius:6px;font-size:0.85rem;z-index:9999;max-width:260px";'
-    + 'tip.innerHTML="Valitse tulostimeksi <strong>Tallenna PDF:nä</strong> tai <strong>Save as PDF</strong>";'
+    + 'tip.textContent=' + JSON.stringify(i18n.t(RC.lang, 'rep.printTip')).replace(/</g, '\\u003c') + ';'
     + 'document.body.appendChild(tip);'
     + 'setTimeout(function(){window.print();document.body.removeChild(tip);},600);'
     + '}</script>'
     + '</body></html>';
 }
 
-function dayLabels_(keys, field) {
-  return RC.DAYS.filter(function(d){return keys.indexOf(d.key)>=0;}).map(function(d){return d[field||'short'];});
-}
-function nightsText_(r) {
+const dayLabels_ = (keys, X) => (X || RC.X).days.filter(d => keys.indexOf(d.key) >= 0).map(d => esc_(d.short));
+function nightsText_(r, X) {
   if (!RC.PER_NIGHT || !r.nights.length) return '';
-  return r.nights.map(function(k){ var d = RC.DAYS.find(function(x){return x.key===k;}); return d ? d.short : k; }).join(' + ');
+  return r.nights.map(k => { const d = (X || RC.X).days.find(x => x.key === k); return esc_(d ? d.short : k); }).join(' + ');
 }
-function extraLabels_(keys) {
-  return RC.EXTRAS.filter(function(x){return keys.indexOf(x.key)>=0;}).map(function(x){return x.label;});
-}
+const extraLabels_ = (keys, X) => (X || RC.X).extras.filter(x => keys.indexOf(x.key) >= 0).map(x => esc_(x.label));
+const mealLabel_ = r => r.fullBoard ? (RC.X.meals.map(l => '✓ ' + esc_(l)).join('<br>') || '✓') : '—';
+const diet_ = r => r.dietary ? '<span style="color:#b45309">⚠ ' + r.dietary + '</span>' : '—';
+const cs_ = c => '<strong style="font-family:monospace">' + c + '</strong>';
+const th_ = (...keys) => '<thead><tr>' + keys.map(k => '<th>' + T(k) + '</th>').join('') + '</tr></thead>';
+const person_ = r => '<td>' + r.name + '</td><td>' + r.country + '</td>';
+const tail_ = r => '<td>' + mealLabel_(r) + '</td><td>' + diet_(r) + '</td>';
 
-function mealLabel_(r) {
-  if (r.fullBoard) return RC.MEALS_FI.map(function(l){return '✓ '+l;}).join('<br>') || '✓';
-  return '—';
+// The other people in the same room or camper van
+function mates_(rows, r) {
+  if (r.type !== 'room' && r.type !== 'camper') return [];
+  if (r.isPrimary) return rows.filter(x => x.roomRef === r.bookingRef && x.bookingRef !== r.bookingRef);
+  const pri = rows.find(x => x.bookingRef === r.roomRef);
+  if (!pri) return [];
+  return [pri].concat(rows.filter(x => x.roomRef === r.roomRef && x.bookingRef !== r.bookingRef && x.bookingRef !== pri.bookingRef));
 }
 
 function hotelView_(rows) {
-  var body = '<h2>🏨 Hotellilista</h2>'
-    + '<div class="infobox">Hotellille ja ravintolalle toimitettava ennakkokoonti. '
-    + 'Pe–Su ja To–Su majoittujat eritelty omiin listoihinsa. '
-    + 'Erityisruokavaliot listattu lopussa.</div>';
+  let body = '<h2>🏨 ' + T('hotelList') + '</h2><div class="infobox">' + T('hotelInfo') + '</div>';
 
-  // Helper: build a room guest table for a given set of primaries
-  function roomTable(primaries, allRows) {
-    if (!primaries.length) return '';
-    // Group primaries by roomId, then sort within group by roomNumber then callsign
-    var byType = {};
-    primaries.forEach(function(p) {
-      if (!byType[p.roomId]) byType[p.roomId] = [];
-      byType[p.roomId].push(p);
-    });
-    // Sort each group by roomNumber then callsign
-    Object.keys(byType).forEach(function(id) {
-      byType[id].sort(function(a,b) {
-        var an = parseInt(a.roomNumber)||999, bn = parseInt(b.roomNumber)||999;
-        if (an !== bn) return an - bn;
-        return a.callsign.localeCompare(b.callsign);
-      });
-    });
-    // Output in ROOMS config order
-    var tRows = '';
-    RC.ROOMS.forEach(function(rc) {
-      var group = byType[rc.id];
-      if (!group || !group.length) return;
-      // Section header for room type
-      tRows += '<tr style="background:#e0e7ff"><td colspan="7" style="font-weight:700;font-size:0.8rem;color:#3730a3;padding:0.35rem 0.6rem">'
-        + '🏠 ' + rc.note_fi + ' (' + cur.fmt(rc.price) + '/huone · max ' + rc.persons + ' hlö/huone)</td></tr>';
-      group.forEach(function(p) {
-        var joiners = allRows.filter(function(r) { return r.roomRef===p.bookingRef && !r.isPrimary && r.type==='room'; });
-        [p].concat(joiners).forEach(function(r,i) {
-          var badges = (r.isOrganizer ? '<span class="badge badge-staff">👷</span>' : '')
-                     + (r.status==='NEEDS_ATTENTION' ? '<span class="badge badge-attn">⚠</span>' : '');
-          tRows += '<tr class="' + (i>0?'joiner':'') + (r.status==='NEEDS_ATTENTION'?' attention':'') + '">'
-            + '<td>' + (i>0?'↳ ':'') + '<strong style="font-family:monospace">' + r.callsign + '</strong>' + badges + '</td>'
-            + '<td>' + r.name + '</td>'
-            + '<td>' + r.country + '</td>'
-            + '<td class="num" style="font-weight:700">' + (i===0 ? (p.roomNumber||'<em style="color:#9ca3af">—</em>') : '') + '</td>'
-            + '<td>' + mealLabel_(r) + '</td>'
-            + '<td>' + (r.dietary?'<span style="color:#b45309">⚠ '+r.dietary+'</span>':'—') + '</td>'
-            + '</tr>';
+  function roomTable(primaries) {
+    let tRows = '';
+    RC.ROOMS.forEach(rc => {
+      const group = primaries.filter(p => p.roomId === rc.id).sort((a, b) => (parseInt(a.roomNumber) || 999) - (parseInt(b.roomNumber) || 999) || a.callsign.localeCompare(b.callsign));
+      if (!group.length) return;
+      tRows += '<tr style="background:#e0e7ff"><td colspan="6" style="font-weight:700;font-size:0.8rem;color:#3730a3;padding:0.35rem 0.6rem">'
+        + '🏠 ' + esc_(RC.X.rooms[rc.id]) + ' (' + T('perRoom', { price: cur.fmt(rc.price), n: rc.persons }) + ')</td></tr>';
+      group.forEach(p => {
+        const joiners = rows.filter(r => r.roomRef === p.bookingRef && !r.isPrimary && r.type === 'room');
+        [p].concat(joiners).forEach((r, i) => {
+          const badges = (r.isOrganizer ? '<span class="badge badge-staff">👷</span>' : '') + (r.status === 'NEEDS_ATTENTION' ? '<span class="badge badge-attn">⚠</span>' : '');
+          tRows += '<tr class="' + (i > 0 ? 'joiner' : '') + (r.status === 'NEEDS_ATTENTION' ? ' attention' : '') + '">'
+            + '<td>' + (i > 0 ? '↳ ' : '') + cs_(r.callsign) + badges + '</td>' + person_(r)
+            + '<td class="num" style="font-weight:700">' + (i === 0 ? (p.roomNumber || '<em style="color:#9ca3af">—</em>') : '') + '</td>'
+            + tail_(r) + '</tr>';
         });
       });
     });
-
-    return '<table><thead><tr>'
-      + '<th>Kutsu</th><th>Nimi</th><th>Maa</th><th class="num">Huone nro</th><th>Ruokailu</th><th>Erityisruokavalio</th>'
-      + '</tr></thead><tbody>' + tRows + '</tbody></table>';
+    return '<table>' + th_('callsign', 'name', 'country', 'roomNo', 'meals', 'dietary') + '<tbody>' + tRows + '</tbody></table>';
   }
 
-  // Group room primaries by their extra nights (guests with the same extra nights are listed together)
-  var roomPrimaries = rows.filter(function(r) { return r.type==='room' && r.isPrimary; });
-  var groups = {}; var order = [];
-  roomPrimaries.forEach(function(r) {
-    var sig = r.extraNights.join('+') + (RC.PER_NIGHT && r.nights.length ? '|' + r.nights.join('+') : '');
+  // Guests with the same extra nights are listed together
+  const groups = {}; const order = [];
+  rows.filter(r => r.type === 'room' && r.isPrimary).forEach(r => {
+    const sig = r.extraNights.join('+') + (RC.PER_NIGHT && r.nights.length ? '|' + r.nights.join('+') : '');
     if (!groups[sig]) { groups[sig] = []; order.push(sig); }
     groups[sig].push(r);
   });
-  order.sort(function(a, b) { return (a === '' ? 1 : 0) - (b === '' ? 1 : 0); });
-  order.forEach(function(sig) {
-    var list = groups[sig];
-    var parts = sig.split('|');
-    var ex = parts[0] ? parts[0].split('+') : [];
-    var nt = parts[1] ? parts[1].split('+') : [];
-    var title = ex.length ? '🌙 Lisäyö: ' + extraLabels_(ex).join(' + ') : '🏨 Majoittujat';
-    if (!sig && order.length > 1) title = '🏨 Majoittujat ilman lisäöitä';
-    if (nt.length) title += ' · Yöt: ' + dayLabels_(nt).join(' + ');
-    body += '<h2>' + title + ' (' + list.length + ' huonetta)</h2>';
-    body += roomTable(list, rows);
+  order.sort((a, b) => (a === '' ? 1 : 0) - (b === '' ? 1 : 0));
+  order.forEach(sig => {
+    const list = groups[sig], parts = sig.split('|');
+    const ex = parts[0] ? parts[0].split('+') : [], nt = parts[1] ? parts[1].split('+') : [];
+    let title = ex.length ? '🌙 ' + T('extraNight') + ': ' + extraLabels_(ex).join(' + ') : '🏨 ' + (!sig && order.length > 1 ? T('guestsNoExtra') : T('staying'));
+    if (nt.length) title += ' · ' + T('nights') + ': ' + dayLabels_(nt).join(' + ');
+    body += '<h2>' + title + ' (' + T('roomsN', { n: list.length }) + ')</h2>' + roomTable(list);
   });
 
-  // Campers
-  var camperPrimaries = rows.filter(function(r) { return r.type==='camper' && r.isPrimary; });
-  if (camperPrimaries.length) {
-    body += '<h2>🚐 Matkailuautopaikat (' + camperPrimaries.length + ' paikkaa)</h2>'
-      + '<table><thead><tr><th>Kutsu</th><th>Nimi</th><th>Maa</th><th>Varausviite</th><th>Ruokailu</th><th>Erityisruokavalio</th></tr></thead><tbody>';
-    camperPrimaries.forEach(function(p) {
-      var joiners = rows.filter(function(r) { return r.roomRef===p.bookingRef && !r.isPrimary && r.type==='camper'; });
-      [p].concat(joiners).forEach(function(r,i) {
-        body += '<tr class="' + (i>0?'joiner':'') + '">'
-          + '<td>' + (i>0?'↳ ':'🚐 ') + '<strong style="font-family:monospace">' + r.callsign + '</strong></td>'
-          + '<td>' + r.name + '</td><td>' + r.country + '</td>'
-          + '<td style="font-family:monospace;font-size:0.75rem">' + (i===0?p.bookingRef:'') + '</td>'
-          + '<td>' + mealLabel_(r) + '</td>'
-          + '<td>' + (r.dietary?'<span style="color:#b45309">⚠ '+r.dietary+'</span>':'—') + '</td></tr>';
+  const campers = rows.filter(r => r.type === 'camper' && r.isPrimary);
+  if (campers.length) {
+    body += '<h2>🚐 ' + T('camperSpots') + ' (' + campers.length + ')</h2><table>' + th_('callsign', 'name', 'country', 'bookingRef', 'meals', 'dietary') + '<tbody>';
+    campers.forEach(p => {
+      [p].concat(rows.filter(r => r.roomRef === p.bookingRef && !r.isPrimary && r.type === 'camper')).forEach((r, i) => {
+        body += '<tr class="' + (i > 0 ? 'joiner' : '') + '"><td>' + (i > 0 ? '↳ ' : '🚐 ') + cs_(r.callsign) + '</td>' + person_(r)
+          + '<td style="font-family:monospace;font-size:0.75rem">' + (i === 0 ? p.bookingRef : '') + '</td>' + tail_(r) + '</tr>';
       });
     });
     body += '</tbody></table>';
   }
 
-  // Tent
-  var tents = rows.filter(function(r) { return r.type==='tent'; });
+  const tents = rows.filter(r => r.type === 'tent');
   if (tents.length) {
-    body += '<h2>⛺ Telttavieraat (' + tents.length + ')</h2>'
-      + '<table><thead><tr><th>Kutsu</th><th>Nimi</th><th>Maa</th><th>Ruokailu</th><th>Erityisruokavalio</th></tr></thead><tbody>';
-    tents.forEach(function(r) {
-      body += '<tr><td><strong style="font-family:monospace">' + r.callsign + '</strong></td>'
-        + '<td>' + r.name + '</td><td>' + r.country + '</td>'
-        + '<td>' + mealLabel_(r) + '</td>'
-        + '<td>' + (r.dietary?'<span style="color:#b45309">⚠ '+r.dietary+'</span>':'—') + '</td></tr>';
-    });
-    body += '</tbody></table>';
+    body += '<h2>⛺ ' + T('tentGuests') + ' (' + tents.length + ')</h2><table>' + th_('callsign', 'name', 'country', 'meals', 'dietary') + '<tbody>'
+      + tents.map(r => '<tr><td>' + cs_(r.callsign) + '</td>' + person_(r) + tail_(r) + '</tr>').join('') + '</tbody></table>';
   }
 
   // Vendors: spaces with the vendor's own description, and the names that get an entry ticket (the vendor's information is authoritative)
-  var vds = rows.filter(function(r) { return r.type==='vendor' || (r.tickets && r.tickets.length); });
+  const vds = rows.filter(r => r.type === 'vendor' || (r.tickets && r.tickets.length));
   if (vds.length) {
-    body += '<h2>🛒 Myyjät ja myyntipaikat (' + vds.length + ')</h2>'
-      + '<table><thead><tr><th>Kutsu</th><th>Yhteyshenkilö</th><th>Paikat ja kuvaus</th><th>Sisäänpääsylippujen nimet</th></tr></thead><tbody>';
-    vds.forEach(function(r) {
-      var sp = (r.extras || []).map(function(a) { return esc_(a.name) + ' × ' + a.qty + (a.note ? ' (' + esc_(a.note) + ')' : ''); }).join('<br>');
-      body += '<tr><td><strong style="font-family:monospace">' + r.callsign + '</strong></td><td>' + r.name + '</td><td>' + sp + '</td><td>' + (r.tickets || []).join(', ') + '</td></tr>';
+    body += '<h2>🛒 ' + T('vendors') + ' (' + vds.length + ')</h2><table>' + th_('callsign', 'contactPerson', 'spaces', 'ticketNames') + '<tbody>';
+    vds.forEach(r => {
+      const sp = (r.extras || []).map(a => esc_(a.name) + ' × ' + a.qty + (a.note ? ' (' + esc_(a.note) + ')' : '')).join('<br>');
+      body += '<tr><td>' + cs_(r.callsign) + '</td><td>' + r.name + '</td><td>' + sp + '</td><td>' + (r.tickets || []).map(esc_).join(', ') + '</td></tr>';
     });
     body += '</tbody></table>';
   }
 
-  // Day visitors
-  var dvs = rows.filter(function(r) { return r.type==='dayvisitor'; });
+  const dvs = rows.filter(r => r.type === 'dayvisitor');
   if (dvs.length) {
-    body += '<h2>🎫 Päivävieraat (' + dvs.length + ')</h2>'
-      + '<table><thead><tr><th>Kutsu</th><th>Nimi</th><th>Maa</th><th>Päivät</th><th>Ruokailu</th><th>Erityisruokavalio</th></tr></thead><tbody>';
-    dvs.forEach(function(r) {
-      var days = dayLabels_(r.visitorDays).join(' + ');
-      body += '<tr><td><strong style="font-family:monospace">' + r.callsign + '</strong></td>'
-        + '<td>' + r.name + '</td><td>' + r.country + '</td><td>' + days + '</td>'
-        + '<td>' + mealLabel_(r) + '</td>'
-        + '<td>' + (r.dietary?'<span style="color:#b45309">⚠ '+r.dietary+'</span>':'—') + '</td></tr>';
-    });
-    body += '</tbody></table>';
+    body += '<h2>🎫 ' + T('dayVisitors') + ' (' + dvs.length + ')</h2><table>' + th_('callsign', 'name', 'country', 'days', 'meals', 'dietary') + '<tbody>'
+      + dvs.map(r => '<tr><td>' + cs_(r.callsign) + '</td>' + person_(r) + '<td>' + dayLabels_(r.visitorDays).join(' + ') + '</td>' + tail_(r) + '</tr>').join('') + '</tbody></table>';
   }
 
-  // Meal counts
-  var fb       = rows.filter(function(r){return r.fullBoard;}).length;
-  var extraRows = RC.EXTRAS.map(function(x){ return '<tr><td>Lisäyö: '+x.label+'</td><td class="num">'+rows.filter(function(r){return r.extraNights.indexOf(x.key)>=0;}).length+'</td></tr>'; }).join('');
-
-  body += '<h2>🍽 Ateriamäärät ravintolalle</h2>'
-    + '<table style="max-width:380px"><thead><tr><th>Ateria</th><th class="num">kpl</th></tr></thead><tbody>'
-    + '<tr><td>Täyshoitopaketit</td><td class="num bold">' + fb + '</td></tr>'
-    + extraRows
+  body += '<h2>🍽 ' + T('mealCounts') + '</h2><table style="max-width:380px">' + th_('meal', 'qty') + '<tbody>'
+    + '<tr><td>' + T('packages') + '</td><td class="num bold">' + rows.filter(r => r.fullBoard).length + '</td></tr>'
+    + RC.X.extras.map(x => '<tr><td>' + T('extraNight') + ': ' + esc_(x.label) + '</td><td class="num">' + rows.filter(r => r.extraNights.indexOf(x.key) >= 0).length + '</td></tr>').join('')
     + '</tbody></table>';
 
-  // Optional extras (meals, excursions ...): totals per extra
-  var extraTotals = {};
-  rows.forEach(function(r) { (r.extras || []).forEach(function(a) { extraTotals[a.name] = (extraTotals[a.name] || 0) + a.qty; }); });
-  if (Object.keys(extraTotals).length) {
-    body += '<h2>Lisäpalvelut</h2><table style="max-width:380px"><thead><tr><th>Lisä</th><th class="num">kpl</th></tr></thead><tbody>'
-      + Object.keys(extraTotals).map(function(n) { return '<tr><td>' + n + '</td><td class="num bold">' + extraTotals[n] + '</td></tr>'; }).join('')
-      + '</tbody></table>';
+  const totals = {};
+  rows.forEach(r => (r.extras || []).forEach(a => { totals[a.name] = (totals[a.name] || 0) + a.qty; }));
+  if (Object.keys(totals).length) {
+    body += '<h2>' + T('extras') + '</h2><table style="max-width:380px">' + th_('extra', 'qty') + '<tbody>'
+      + Object.keys(totals).map(n => '<tr><td>' + esc_(n) + '</td><td class="num bold">' + totals[n] + '</td></tr>').join('') + '</tbody></table>';
   }
 
-  // Dietary
-  var dietary = rows.filter(function(r) { return r.dietary; });
+  const dietary = rows.filter(r => r.dietary);
   if (dietary.length) {
-    body += '<h2>⚠ Erityisruokavaliot</h2><table style="max-width:600px">'
-      + '<thead><tr><th>Kutsu</th><th>Nimi</th><th>Erityisruokavalio</th></tr></thead><tbody>';
-    dietary.forEach(function(r) {
-      body += '<tr><td><strong style="font-family:monospace">' + r.callsign + '</strong></td>'
-        + '<td>' + r.name + '</td><td style="color:#b45309">' + r.dietary + '</td></tr>';
-    });
-    body += '</tbody></table>';
+    body += '<h2>⚠ ' + T('dietary') + '</h2><table style="max-width:600px">' + th_('callsign', 'name', 'dietary') + '<tbody>'
+      + dietary.map(r => '<tr><td>' + cs_(r.callsign) + '</td><td>' + r.name + '</td><td style="color:#b45309">' + r.dietary + '</td></tr>').join('') + '</tbody></table>';
   }
-
-  return wrap_('Hotellilista', body, 'hotel');
+  return wrap_(T('hotelList'), body, 'hotel');
 }
 
-function checkinView_(rows, preRef) {
-  var url = '/report?view=checkin';
-  var slipHtml = '';
-  if (preRef) {
-    var target = rows.find(function(r) { return r.bookingRef === preRef; });
-    slipHtml = target ? confirmationSlip_(rows, target, pw) : '<div style="color:red;padding:0.5rem">Varausta ei löydy: ' + preRef + '</div>';
-  }
+const roomOrType_ = r => (r.type === 'room' || r.type === 'singlebed') ? r.roomId + (r.roomNumber ? ' / ' + r.roomNumber : '')
+  : T({ camper: 'camper', tent: 'tent', dayvisitor: 'dayVisitor', vendor: 'vendor' }[r.type] || 'room');
 
-  var sorted = rows.slice().sort(function(a,b){ return a.callsign.localeCompare(b.callsign); });
-  var listRows = sorted.map(function(r) {
-    var icon = r.checkedIn?'✅':(r.type==='room'?(r.isPrimary?'🏠':'↳'):r.type==='camper'?'🚐':r.type==='tent'?'⛺':'🎫');
-    var room = r.roomId + (r.roomNumber?' / '+r.roomNumber:'');
-    var attn = r.status==='NEEDS_ATTENTION'?' <span class="badge badge-attn">⚠</span>':'';
-    return '<tr onclick="showRef(\'' + r.bookingRef + '\')" style="cursor:pointer">'
-      + '<td>' + icon + ' <strong style="font-family:monospace">' + r.callsign + '</strong>' + attn + '</td>'
-      + '<td>' + r.name + '</td><td>' + r.country + '</td>'
-      + '<td>' + (r.type==='room'||r.type==='singlebed'?room:r.type) + '</td>'
-      + '<td>' + (r.fullBoard?'✓ TB':'') + '</td>'
-      + '</tr>';
+function checkinView_(rows, preRef) {
+  let slipHtml = '';
+  if (preRef) {
+    const target = rows.find(r => r.bookingRef === preRef);
+    slipHtml = target ? confirmationSlip_(rows, target) : '<div style="color:red;padding:0.5rem">' + T('notFound') + ': ' + esc_(preRef) + '</div>';
+  }
+  const sorted = rows.slice().sort((a, b) => a.callsign.localeCompare(b.callsign));
+  const listRows = sorted.map(r => {
+    const icon = r.checkedIn ? '✅' : (r.type === 'room' ? (r.isPrimary ? '🏠' : '↳') : r.type === 'camper' ? '🚐' : r.type === 'tent' ? '⛺' : '🎫');
+    const attn = r.status === 'NEEDS_ATTENTION' ? ' <span class="badge badge-attn">⚠</span>' : '';
+    return '<tr onclick="showRef(' + js_(r.bookingRef) + ')" style="cursor:pointer"><td>' + icon + ' ' + cs_(r.callsign) + attn + '</td>' + person_(r)
+      + '<td>' + roomOrType_(r) + '</td><td>' + (r.fullBoard ? '✓' : '') + '</td></tr>';
   }).join('');
 
-  var body = '<h2>✅ Ilmoittautumistiski</h2>'
-    + '<div class="infobox no-print">Hae kutsumerkillä tai nimellä — klikkaa riviä avataksesi vahvistuksen.</div>'
+  const body = '<h2>✅ ' + T('desk') + '</h2>'
+    + '<div class="infobox no-print">' + T('searchHint') + '</div>'
     + '<div class="no-print" style="display:flex;gap:0.5rem;margin-bottom:0.75rem">'
-    + '<input id="srch" type="text" placeholder="Kutsu tai nimi..." oninput="doFilter()" autofocus '
+    + '<input id="srch" type="text" placeholder="' + T('searchPh') + '" oninput="doFilter()" autofocus '
     + 'style="flex:1;padding:0.45rem 0.7rem;border:1px solid #d1d5db;border-radius:4px;font-size:0.9rem">'
     + '<button class="btn" onclick="clearAll()">✕</button></div>'
-    + '<div id="list-wrap" class="no-print">'
-    + '<table><thead><tr><th>Kutsu</th><th>Nimi</th><th>Maa</th><th>Huone</th><th>Ruokailu</th></tr></thead>'
-    + '<tbody id="glist">' + listRows + '</tbody></table></div>'
+    + '<div id="list-wrap" class="no-print"><table>' + th_('callsign', 'name', 'country', 'room', 'meals') + '<tbody id="glist">' + listRows + '</tbody></table></div>'
     + '<div id="slip-wrap">' + slipHtml + '</div>'
-    // Printable full list (only visible when printing, no slip selected)
-    + '<div class="print-only" style="display:none">'
-    + '<h2>Ilmoittautumislista — ' + RC.EVENT_NAME + '</h2>'
-    + '<table><thead><tr><th>#</th><th>Kutsu</th><th>Nimi</th><th>Maa</th><th>Huone</th><th>Lisäyö</th><th>Ruokailu</th><th>✓</th></tr></thead>'
-    + '<tbody>' + sorted.map(function(r, i) {
-        var room = (r.type==='room'||r.type==='singlebed') ? r.roomId+(r.roomNumber?' / '+r.roomNumber:'') : r.type;
-        return '<tr>'
-          + '<td style="color:#9ca3af;font-size:0.75rem">'+(i+1)+'</td>'
-          + '<td><strong style="font-family:monospace">'+r.callsign+'</strong></td>'
-          + '<td>'+r.name+'</td>'
-          + '<td>'+r.country+'</td>'
-          + '<td>'+room+'</td>'
-          + '<td>'+[nightsText_(r)].concat(extraLabels_(r.extraNights)).filter(Boolean).join(', ')+'</td>'
-          + '<td>'+(r.fullBoard?'TB':'—')+'</td>'
-          + '<td style="width:2rem;border:1px solid #d1d5db">&nbsp;</td>'
-          + '</tr>';
-      }).join('')
+    // Printable full list (only visible when printing)
+    + '<div class="print-only" style="display:none"><h2>' + T('regList') + ' — ' + esc_(RC.X.eventName) + '</h2>'
+    + '<table><thead><tr><th>#</th>' + ['callsign', 'name', 'country', 'room', 'extraNight', 'meals'].map(k => '<th>' + T(k) + '</th>').join('') + '<th>✓</th></tr></thead><tbody>'
+    + sorted.map((r, i) => '<tr><td style="color:#9ca3af;font-size:0.75rem">' + (i + 1) + '</td><td>' + cs_(r.callsign) + '</td>' + person_(r)
+        + '<td>' + roomOrType_(r) + '</td><td>' + [nightsText_(r)].concat(extraLabels_(r.extraNights)).filter(Boolean).join(', ') + '</td>'
+        + '<td>' + (r.fullBoard ? '✓' : '—') + '</td><td style="width:2rem;border:1px solid #d1d5db">&nbsp;</td></tr>').join('')
     + '</tbody></table></div>'
     + '<script>'
     + 'function doFilter(){var q=document.getElementById("srch").value.toLowerCase();'
     + 'Array.from(document.getElementById("glist").rows).forEach(function(r){r.style.display=r.textContent.toLowerCase().includes(q)?"":"none";});}'
     + 'function clearAll(){document.getElementById("srch").value="";doFilter();'
     + 'document.getElementById("slip-wrap").innerHTML="";document.getElementById("list-wrap").style.display="";}'
-    + 'function showRef(ref){window.top.location="' + url + '&ref="+ref;}'
+    + 'function showRef(ref){window.top.location="' + url_('&view=checkin&ref=') + '"+encodeURIComponent(ref);}'
     + (preRef ? 'document.getElementById("list-wrap").style.display="none";' : '')
     + '</script>';
-
-  return wrap_('Sisäänkirjautuminen', body, 'checkin');
+  return wrap_(T('checkin'), body, 'checkin', preRef ? '&ref=' + encodeURIComponent(preRef) : '');
 }
 
-function confirmationSlip_(rows, r, pw) {
-  var p   = calcPrices_(r);
-  var rc  = RC.ROOMS.find(function(x){return x.id===r.roomId;})||{};
-  var backUrl = '/report?view=checkin';
-
-  // Roommates
-  var mates = [];
-  if ((r.type==='room'||r.type==='camper') && r.isPrimary) {
-    mates = rows.filter(function(x){return x.roomRef===r.bookingRef && x.bookingRef!==r.bookingRef;});
-  } else if (r.type==='room'||r.type==='camper') {
-    var pri = rows.find(function(x){return x.bookingRef===r.roomRef;});
-    if (pri) mates = [pri].concat(rows.filter(function(x){
-      return x.roomRef===r.roomRef && x.bookingRef!==r.bookingRef && x.bookingRef!==pri.bookingRef;
-    }));
+// Where the guest stays, in the language of X
+function accText_(r, X) {
+  const t = (k, v) => esc_(i18n.t(X.lang, 'rep.' + k, v));
+  if (r.type === 'room' || r.type === 'singlebed') {
+    let a = r.type === 'singlebed' && !r.roomId ? t('singleBed') : esc_(X.rooms[r.roomId] || r.roomId);
+    a += ' — ' + (r.roomNumber ? t('roomN', { n: r.roomNumber }) : t('roomTbd'));
+    if (nightsText_(r, X)) a += ' — ' + t('nights') + ': ' + nightsText_(r, X);
+    if (r.extraNights.length) a += ' + ' + t('extraNight') + ': ' + extraLabels_(r.extraNights, X).join(', ');
+    return a;
   }
+  if (r.type === 'camper') return t('camperSpot', { n: RC.CORE_NIGHTS }) + (r.isPrimary ? '' : ' — ' + t('joining', { ref: r.roomRef }));
+  if (r.type === 'tent') return t('tentPitch', { n: RC.CORE_NIGHTS });
+  if (r.type === 'dayvisitor') return t('dayVisitor') + ' (' + dayLabels_(r.visitorDays, X).join(' + ') + ')';
+  return t('vendorOnly');
+}
+const mealsText_ = (r, X) => esc_(r.fullBoard ? i18n.t(X.lang, 'rep.mealPackage') + (X.meals.length ? ': ' + X.meals.join(', ') : '') : i18n.t(X.lang, 'rep.noMeals'));
 
-  // Accommodation text EN + FI
-  var acc='';
-  if (r.type==='room'||r.type==='singlebed') {
-    acc = rc.note_en||r.roomId;
-    if (r.roomNumber) acc+=' — Room '+r.roomNumber;
-    else acc+=' — Room number TBD';
-    if (nightsText_(r)) acc+=' — nights: '+nightsText_(r);
-    if (r.extraNights.length) acc+=' + extra night: '+extraLabels_(r.extraNights).join(', ');
-  } else if (r.type==='camper') {
-    acc='Camper van spot ('+RC.CORE_NIGHTS+' nights, incl. electricity)';
-    if (!r.isPrimary) acc+=' — joining '+r.roomRef;
-  } else if (r.type==='tent') {
-    acc='Tent pitch ('+RC.CORE_NIGHTS+' nights)';
-  } else if (r.type==='singlebed') {
-    acc='Single bed — Room '+(r.roomNumber||'TBD');
-  } else if (r.type==='dayvisitor') {
-    acc='Day visitor ('+dayLabels_(r.visitorDays).join(' + ')+')';
-  } else if (r.type==='vendor') {
-    acc='Vendor (no accommodation)';
-  }
-
-  // Meals text EN + FI
-  var meals='';
-  if (r.fullBoard) {
-    meals='Full board: '+RC.MEALS_EN.join(', ');
-  } else {
-    meals='No meal package';
-  }
-
-  var matesHtml = '';
-  if (mates.length) {
-    matesHtml = '<tr><td colspan="2" style="padding-top:0.4rem;font-weight:700;font-size:0.8rem">'
-      + 'Roommates</td></tr>';
-    mates.forEach(function(x) {
-      matesHtml += '<tr><td style="padding-left:1rem;color:#374151;font-family:monospace">' + x.callsign + '</td>'
-        + '<td>' + x.name + (x.fullBoard?' · Full board':'') + '</td></tr>';
-    });
-  }
-
-  var attnHtml = r.status==='NEEDS_ATTENTION'
-    ? '<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:0.5rem 0.75rem;margin-bottom:0.75rem;font-size:0.82rem;color:#92400e">⚠ NEEDS ATTENTION — please check with organizer before proceeding</div>'
-    : '';
+function confirmationSlip_(rows, r) {
+  const p = calcPrices_(r), mates = mates_(rows, r);
+  const row = (label, value, style) => '<tr><td style="font-weight:700;padding:0.35rem 0.6rem;width:44%;font-size:0.82rem;' + (style || '') + '">' + label + '</td><td style="padding:0.35rem 0.6rem;font-size:0.82rem;' + (style || '') + '">' + value + '</td></tr>';
+  const pay = (label, v, bg, bold) => '<tr' + (bg ? ' style="background:' + bg + '"' : '') + '><td style="font-size:0.8rem;' + (bold ? 'font-weight:700' : '') + '">' + label + '</td><td class="num' + (bold ? ' bold' : '') + '">' + cur.fmt(v) + '</td></tr>';
+  const badge = '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:4px;padding:0.3rem 0.75rem;font-size:0.82rem;font-weight:700">✓ ' + T('checkedIn') + '</span>';
+  const printUrl = url_('&view=print&ref=' + encodeURIComponent(r.bookingRef));
+  const msg = k => JSON.stringify(i18n.t(RC.lang, 'rep.' + k)).replace(/</g, '\\u003c');
 
   return '<div class="print-break" style="background:#fff;border:2px solid #1d4ed8;border-radius:8px;padding:1.25rem;margin-bottom:1rem;max-width:680px">'
-    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">'
-    +   '<div>'
-    +     '<div style="font-size:1.2rem;font-weight:800;font-family:monospace">' + r.callsign + '</div>'
-    +     '<div style="font-size:1rem;color:#374151">' + r.name + '</div>'
-    +     '<div style="font-size:0.78rem;color:#6b7280">' + r.country + (r.phone?' · '+r.phone:'') + '</div>'
-    +   '</div>'
-    +   '<div style="text-align:right">'
-    +     '<div style="font-size:0.68rem;color:#6b7280;text-transform:uppercase">Booking ref / Varausviite</div>'
-    +     '<div style="font-size:1rem;font-weight:700;font-family:monospace;color:#1d4ed8">' + r.bookingRef + '</div>'
-    +     '<div style="font-size:0.68rem;color:#6b7280;margin-top:0.2rem">' + esc_(CONFIG.EVENT_NAME) + '</div>'
-    +   '</div>'
-    + '</div>'
-    + attnHtml
-    + '<table style="margin-bottom:0.75rem;border:1px solid #e5e7eb">'
-    +   '<tr style="background:#eff6ff">'
-    +     '<td style="font-weight:700;padding:0.35rem 0.6rem;width:44%;font-size:0.82rem">Accommodation</td>'
-    +     '<td style="padding:0.35rem 0.6rem;font-size:0.82rem">' + acc + '</td>'
-    +   '</tr>'
-    +   '<tr>'
-    +     '<td style="font-weight:700;padding:0.35rem 0.6rem;font-size:0.82rem">Meals</td>'
-    +     '<td style="padding:0.35rem 0.6rem;font-size:0.82rem">' + meals + '</td>'
-    +   '</tr>'
-    + (r.extrasText ? '<tr><td style="font-weight:700;padding:0.35rem 0.6rem;font-size:0.82rem">Extras</td><td style="padding:0.35rem 0.6rem;font-size:0.82rem">' + r.extrasText + '</td></tr>' : '')
-    + (r.dietary ? '<tr><td style="font-weight:700;padding:0.35rem 0.6rem;color:#b45309;font-size:0.82rem">⚠ Dietary requirement</td><td style="padding:0.35rem 0.6rem;color:#b45309;font-size:0.82rem">' + r.dietary + '</td></tr>' : '')
-    + matesHtml
-    + '</table>'
-    // Payment table
-    + '<table style="border:1px solid #e5e7eb;max-width:420px;margin-bottom:0.75rem">'
-    +   '<thead><tr style="background:#f3f4f6"><th colspan="2" style="font-size:0.82rem">Payment / Maksu</th></tr></thead>'
-    +   '<tbody>'
-    + (p.accommodation>0?'<tr><td style="font-size:0.8rem">Accommodation</td><td class="num">'+cur.fmt(p.accommodation)+'</td></tr>':'')
-    + (p.meals>0?'<tr><td style="font-size:0.8rem">Meal package</td><td class="num">'+cur.fmt(p.meals)+'</td></tr>':'')
-    + (p.hotelTotal>0?'<tr style="background:#eff6ff"><td style="font-weight:700;font-size:0.8rem">→ Pay to hotel</td><td class="num bold">'+cur.fmt(p.hotelTotal)+'</td></tr>':'')
-    + '<tr style="background:#f0fdf4"><td style="font-weight:700;font-size:0.8rem">→ Meeting fee (to camp)</td><td class="num bold">'+cur.fmt(p.meetingFee)+'</td></tr>'
-    + '<tr><td style="font-weight:700;font-size:0.8rem">Total</td><td class="num bold">'+cur.fmt(p.total)+'</td></tr>'
-    +   '</tbody>'
-    + '</table>'
-    + '<div style="font-size:0.7rem;color:#9ca3af">'
-    + RC.CHECKIN_EN + ' · ' + RC.CHECKOUT_EN
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem"><div>'
+    +   '<div style="font-size:1.2rem;font-weight:800;font-family:monospace">' + r.callsign + '</div>'
+    +   '<div style="font-size:1rem;color:#374151">' + r.name + '</div>'
+    +   '<div style="font-size:0.78rem;color:#6b7280">' + r.country + (r.phone ? ' · ' + r.phone : '') + '</div>'
+    + '</div><div style="text-align:right">'
+    +   '<div style="font-size:0.68rem;color:#6b7280;text-transform:uppercase">' + T('bookingRef') + '</div>'
+    +   '<div style="font-size:1rem;font-weight:700;font-family:monospace;color:#1d4ed8">' + r.bookingRef + '</div>'
+    +   '<div style="font-size:0.68rem;color:#6b7280;margin-top:0.2rem">' + esc_(RC.X.eventName) + '</div>'
     + '</div></div>'
-    // Staff-only info box (not printed)
-    + ((r.freeText || r.orgComment) ? (
-        '<div class="no-print" style="background:#fefce8;border:1px solid #fde047;border-radius:6px;padding:0.75rem 1rem;margin-bottom:0.75rem;font-size:0.82rem">'
-        + '<div style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:#854d0e;margin-bottom:0.4rem">📋 Tiskihenkilöstölle (ei tulostu)</div>'
-        + (r.freeText ? '<div style="margin-bottom:0.35rem"><strong>Vieraan lisätieto:</strong> ' + r.freeText + '</div>' : '')
-        + (r.orgComment ? '<div><strong>Järjestäjän kommentti:</strong> ' + r.orgComment + '</div>' : '')
-        + '</div>'
-      ) : '')
-    // Check-in status badge
-    + '<div class="no-print" id="checkin-status-' + r.bookingRef + '" style="margin-bottom:0.75rem">'
-    + (r.checkedIn
-        ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:4px;padding:0.3rem 0.75rem;font-size:0.82rem;font-weight:700">✓ Kirjautunut sisään</span>'
-        : '<span style="background:#f3f4f6;color:#6b7280;border:1px solid #d1d5db;border-radius:4px;padding:0.3rem 0.75rem;font-size:0.82rem">Ei kirjautunut sisään</span>')
+    + (r.status === 'NEEDS_ATTENTION' ? '<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:0.5rem 0.75rem;margin-bottom:0.75rem;font-size:0.82rem;color:#92400e">⚠ ' + T('attention') + '</div>' : '')
+    + '<table style="margin-bottom:0.75rem;border:1px solid #e5e7eb">'
+    + row(T('accommodation'), accText_(r, RC.X))
+    + row(T('meals'), mealsText_(r, RC.X))
+    + (r.extrasText ? row(T('extras'), r.extrasText) : '')
+    + (r.dietary ? row('⚠ ' + T('dietary'), r.dietary, 'color:#b45309') : '')
+    + (mates.length ? '<tr><td colspan="2" style="padding-top:0.4rem;font-weight:700;font-size:0.8rem">' + T('roommates') + '</td></tr>'
+        + mates.map(x => '<tr><td style="padding-left:1rem;color:#374151;font-family:monospace">' + x.callsign + '</td><td>' + x.name + (x.fullBoard ? ' · ' + T('mealPackage') : '') + '</td></tr>').join('') : '')
+    + '</table>'
+    + '<table style="border:1px solid #e5e7eb;max-width:420px;margin-bottom:0.75rem"><thead><tr style="background:#f3f4f6"><th colspan="2" style="font-size:0.82rem">' + T('payment') + '</th></tr></thead><tbody>'
+    + (p.accommodation > 0 ? pay(T('accommodation'), p.accommodation) : '')
+    + (p.meals > 0 ? pay(T('mealPackage'), p.meals) : '')
+    + (p.hotelTotal > 0 ? pay('→ ' + T('payHotel'), p.hotelTotal, '#eff6ff', true) : '')
+    + pay('→ ' + T('meetingFee'), p.meetingFee, '#f0fdf4', true)
+    + pay(T('total'), p.total, '', true)
+    + '</tbody></table>'
+    + '<div style="font-size:0.7rem;color:#9ca3af">' + esc_(RC.X.checkin) + ' · ' + esc_(RC.X.checkout) + '</div></div>'
+    // Staff-only information (not printed)
+    + ((r.freeText || r.orgComment) ? '<div class="no-print" style="background:#fefce8;border:1px solid #fde047;border-radius:6px;padding:0.75rem 1rem;margin-bottom:0.75rem;font-size:0.82rem">'
+        + '<div style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:#854d0e;margin-bottom:0.4rem">📋 ' + T('staffBox') + '</div>'
+        + (r.freeText ? '<div style="margin-bottom:0.35rem"><strong>' + T('guestNote') + ':</strong> ' + r.freeText + '</div>' : '')
+        + (r.orgComment ? '<div><strong>' + T('orgComment') + ':</strong> ' + r.orgComment + '</div>' : '')
+        + '</div>' : '')
+    + '<div class="no-print" id="checkin-status" style="margin-bottom:0.75rem">'
+    + (r.checkedIn ? badge : '<span style="background:#f3f4f6;color:#6b7280;border:1px solid #d1d5db;border-radius:4px;padding:0.3rem 0.75rem;font-size:0.82rem">' + T('notCheckedIn') + '</span>')
     + '</div>'
-    // Action buttons
     + '<div class="no-print" style="margin-bottom:1.5rem;display:flex;gap:0.5rem;flex-wrap:wrap">'
-    + (r.checkedIn ? '' :
-        '<button id="btn-checkin-print-' + r.bookingRef + '" class="btn" '
-        + 'onclick="doCheckinAndPrint(\'' + r.bookingRef + '\')" '
-        + 'style="background:#16a34a;color:#fff;border-color:#16a34a">✅ Tee sisäänkirjaus ja tulosta vahvistus</button>')
-    + '<a href="' + '/report?view=print&ref=' + r.bookingRef + '" target="_blank" class="btn" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8">🖨 Tulosta vahvistus</a>'
-    + '<a href="' + backUrl + '" class="btn" target="_top">← Takaisin listaan</a>'
+    + (r.checkedIn ? '' : '<button id="btn-checkin" class="btn" onclick="doCheckinAndPrint(' + js_(r.bookingRef) + ')" style="background:#16a34a;color:#fff;border-color:#16a34a">✅ ' + T('checkinPrint') + '</button>')
+    + '<a href="' + printUrl + '" target="_blank" class="btn" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8">🖨 ' + T('printConf') + '</a>'
+    + '<a href="' + url_('&view=checkin') + '" class="btn" target="_top">← ' + T('backToList') + '</a>'
     + '</div>'
-    + '<script>'
-    + 'function doCheckinAndPrint(ref) {'
-    + '  var btn = document.getElementById("btn-checkin-print-" + ref);'
-    + '  if (btn) { btn.disabled=true; btn.textContent="Kirjataan..."; }'
-    + '  fetch("/report/checkin", {'
-    + '    method: "POST",'
-    + '    body: JSON.stringify({action: "checkin", ref: ref})'
-    + '  }).then(function(r){return r.json();}).then(function(data){'
-    + '    if (data.ok) {'
-    + '      var badge = document.getElementById("checkin-status-" + ref);'
-    + '      if (badge) badge.innerHTML = \'<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:4px;padding:0.3rem 0.75rem;font-size:0.82rem;font-weight:700">✓ Kirjautunut sisään</span>\';'
-    + '      if (btn) btn.remove();'
-    + '      window.open("/report?view=print&ref=" + ref, "_blank");'
-    + '    } else {'
-    + '      alert("Virhe: " + (data.error || "tuntematon virhe"));'
-    + '      if (btn) { btn.disabled=false; btn.textContent="✅ Tee sisäänkirjaus ja tulosta vahvistus"; }'
-    + '    }'
-    + '  }).catch(function(e){ alert("Virhe: " + e.message); if(btn){btn.disabled=false;btn.textContent="✅ Tee sisäänkirjaus ja tulosta vahvistus";} });'
-    + '}'
-    + '</script>';
+    + '<script>function doCheckinAndPrint(ref){'
+    + 'var btn=document.getElementById("btn-checkin"),label=btn.textContent;btn.disabled=true;btn.textContent=' + msg('checkingIn') + ';'
+    + 'function fail(m){alert(' + msg('error') + '+": "+m);btn.disabled=false;btn.textContent=label;}'
+    + 'fetch("/report/checkin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"checkin",ref:ref})})'
+    + '.then(function(r){return r.json();}).then(function(d){if(!d.ok)return fail(d.error||"?");'
+    + 'document.getElementById("checkin-status").innerHTML=' + JSON.stringify(badge).replace(/</g, '\\u003c') + ';btn.remove();'
+    + 'window.open(' + JSON.stringify(printUrl) + ',"_blank");}).catch(function(e){fail(e.message);});}</script>';
 }
 
 function summaryView_(rows) {
-  var roomGuests   = rows.filter(function(r){return r.type==='room';}).length;
-  var camperSpots  = rows.filter(function(r){return r.type==='camper'&&r.isPrimary;}).length;
-  var camperGuests = rows.filter(function(r){return r.type==='camper';}).length;
-  var tentSpots    = rows.filter(function(r){return r.type==='tent'&&r.isPrimary;}).length;
-  var tentGuests   = rows.filter(function(r){return r.type==='tent';}).length;
-  var dayvis       = rows.filter(function(r){return r.type==='dayvisitor';}).length;
-  var fb           = rows.filter(function(r){return r.fullBoard;}).length;
-  var revenue      = rows.reduce(function(s,r){return s+r.totalPrice;},0);
-
-  var roomRows='';
-  RC.ROOMS.forEach(function(rc) {
-    var guests = rows.filter(function(r){return r.type==='room'&&r.roomId===rc.id;}).length;
-    var rooms  = rows.filter(function(r){return r.type==='room'&&r.roomId===rc.id&&r.isPrimary;}).length;
+  const count = f => rows.filter(f).length;
+  const fb = count(r => r.fullBoard);
+  const card = (label, val, sub) => '<div class="card"><div class="lbl">' + label + '</div><div class="val">' + val + '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
+  let roomRows = '';
+  RC.ROOMS.forEach(rc => {
+    const guests = count(r => r.type === 'room' && r.roomId === rc.id);
     if (!guests) return;
-    roomRows += '<tr><td>'+rc.id+'</td><td>'+rc.note_en+'</td>'
-      +'<td class="num">'+rooms+'</td><td class="num">'+guests+'</td><td class="num">'+cur.fmt(rc.price)+'</td></tr>';
+    roomRows += '<tr><td>' + esc_(rc.id) + '</td><td>' + esc_(RC.X.rooms[rc.id]) + '</td><td class="num">' + count(r => r.type === 'room' && r.roomId === rc.id && r.isPrimary)
+      + '</td><td class="num">' + guests + '</td><td class="num">' + cur.fmt(rc.price) + '</td></tr>';
   });
-
-  var extraCards = RC.EXTRAS.map(function(x){ return '<div class="card"><div class="lbl">Extra night: '+x.label+'</div><div class="val">'+rows.filter(function(r){return r.extraNights.indexOf(x.key)>=0;}).length+'</div></div>'; }).join('');
-
-  var body = '<h2>📊 Yhteenveto</h2>'
-    + '<div class="cards">'
-    + '<div class="card"><div class="lbl">Hotel guests</div><div class="val">'+roomGuests+'</div></div>'
-    + '<div class="card"><div class="lbl">Camper spots</div><div class="val">'+camperSpots+'</div><div class="sub">'+camperGuests+' guests</div></div>'
-    + '<div class="card"><div class="lbl">Tent spots</div><div class="val">'+tentSpots+'</div><div class="sub">'+tentGuests+' guests</div></div>'
-    + '<div class="card"><div class="lbl">Day visitors</div><div class="val">'+dayvis+'</div></div>'
-    + '<div class="card"><div class="lbl">Full board</div><div class="val">'+fb+'</div></div>'
-    + extraCards
-    + '<div class="card"><div class="lbl">Total guests</div><div class="val">'+rows.length+'</div></div>'
-    + '<div class="card"><div class="lbl">Revenue (est.)</div><div class="val">'+cur.fmt(revenue)+'</div></div>'
+  const body = '<h2>📊 ' + T('summary') + '</h2><div class="cards">'
+    + card(T('hotelGuests'), count(r => r.type === 'room'))
+    + card(T('camperSpots'), count(r => r.type === 'camper' && r.isPrimary), T('guestsN', { n: count(r => r.type === 'camper') }))
+    + card(T('tentSpots'), count(r => r.type === 'tent' && r.isPrimary), T('guestsN', { n: count(r => r.type === 'tent') }))
+    + card(T('dayVisitors'), count(r => r.type === 'dayvisitor'))
+    + card(T('packages'), fb)
+    + RC.X.extras.map(x => card(T('extraNight') + ': ' + esc_(x.label), count(r => r.extraNights.indexOf(x.key) >= 0))).join('')
+    + card(T('totalGuests'), rows.length)
+    + card(T('revenue'), cur.fmt(rows.reduce((s, r) => s + r.totalPrice, 0)))
     + '</div>'
-    + '<h2>Huonejakauma</h2>'
-    + '<table style="max-width:600px"><thead><tr><th>ID</th><th>Tyyppi</th><th class="num">Huoneita</th><th class="num">Vieraita</th><th class="num">Hinta/huone</th></tr></thead>'
-    + '<tbody>'+roomRows+'</tbody></table>'
-    + '<h2>Ateriamäärät</h2>'
-    + '<table style="max-width:350px"><thead><tr><th>Ateria</th><th class="num">kpl</th></tr></thead><tbody>'
-    + '<tr><td>Täyshoitopaketit</td><td class="num bold">'+fb+'</td></tr>'
-    + RC.MEALS_EN.map(function(l){return '<tr><td style="padding-left:1.5rem;color:#6b7280">'+l+'</td><td class="num">'+fb+'</td></tr>';}).join('')
+    + '<h2>' + T('byRoomType') + '</h2><table style="max-width:600px">' + th_('id', 'type', 'rooms', 'guests', 'pricePerRoom') + '<tbody>' + roomRows + '</tbody></table>'
+    + '<h2>' + T('mealCounts') + '</h2><table style="max-width:350px">' + th_('meal', 'qty') + '<tbody>'
+    + '<tr><td>' + T('packages') + '</td><td class="num bold">' + fb + '</td></tr>'
+    + RC.X.meals.map(l => '<tr><td style="padding-left:1.5rem;color:#6b7280">' + esc_(l) + '</td><td class="num">' + fb + '</td></tr>').join('')
     + '</tbody></table>';
-
-  return wrap_('Yhteenveto', body, 'summary');
+  return wrap_(T('summary'), body, 'summary');
 }
 
 function buildCsv_(rows) {
@@ -591,66 +441,20 @@ function buildCsv_(rows) {
   return { filename: CONFIG.SLUG + '-' + fmtNow_('yyyyMMdd-HHmm') + '.csv', content: '\uFEFF' + lines.join('\r\n') };
 }
 
+// Printable confirmation: English, followed by one more language (the chosen one, or else the guest's own)
 function printView_(rows, ref) {
-  if (!ref) return '<p>Viite puuttuu</p>';
-  var r = rows.find(function(x) { return x.bookingRef === ref; });
-  if (!r) return '<p>Varausta ei löydy: ' + ref + '</p>';
+  const r = rows.find(x => x.bookingRef === ref);
+  if (!r) return '<p>' + T('notFound') + ': ' + esc_(ref) + '</p>';
+  const second = RC.lang !== 'en' ? RC.lang : (r.language !== 'en' && i18n.enabledCodes().includes(r.language) ? r.language : null);
+  const A = texts_('en'), B = second ? texts_(second) : null;
+  const en = (k, v) => esc_(i18n.t('en', 'rep.' + k, v));
+  const alt = (k, v) => esc_(i18n.t(second, 'rep.' + k, v));
+  const both = (k, v) => en(k, v) + (B && alt(k, v) !== en(k, v) ? ' / ' + alt(k, v) : '');
+  const lines = fn => fn(A) + (B && fn(B) !== fn(A) ? '<br><span class="alt">' + fn(B) + '</span>' : '');
+  const p = calcPrices_(r), mates = mates_(rows, r);
+  const pay = (k, v, cls, arrow) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + (arrow ? '→ ' : '') + both(k) + '</td><td style="text-align:right;font-family:monospace">' + cur.fmt(v) + '</td></tr>';
 
-  var p   = calcPrices_(r);
-  var rc  = RC.ROOMS.find(function(x) { return x.id === r.roomId; }) || {};
-
-  // Roommates
-  var mates = [];
-  if ((r.type==='room'||r.type==='camper') && r.isPrimary) {
-    mates = rows.filter(function(x){ return x.roomRef===r.bookingRef && x.bookingRef!==r.bookingRef; });
-  } else if (r.type==='room'||r.type==='camper') {
-    var pri = rows.find(function(x){ return x.bookingRef===r.roomRef; });
-    if (pri) mates = [pri].concat(rows.filter(function(x){
-      return x.roomRef===r.roomRef && x.bookingRef!==r.bookingRef && x.bookingRef!==pri.bookingRef;
-    }));
-  }
-
-  // Accommodation EN + FI
-  var accEN='', accFI='';
-  if (r.type==='room'||r.type==='singlebed') {
-    accEN = rc.note_en||r.roomId; accFI = rc.note_fi||r.roomId;
-    if (r.roomNumber){accEN+=' — Room '+r.roomNumber; accFI+=' — Huone '+r.roomNumber;}
-    else {accEN+=' — Room number TBD'; accFI+=' — Huonenumero ilmoitetaan';}
-    if (nightsText_(r)){accEN+=' — nights: '+nightsText_(r); accFI+=' — yöt: '+nightsText_(r);}
-    if (r.extraNights.length){var xl=extraLabels_(r.extraNights).join(', '); accEN+=' + extra night: '+xl; accFI+=' + lisäyö: '+xl;}
-  } else if (r.type==='camper') {
-    accEN='Camper van spot ('+RC.CORE_NIGHTS+' nights, incl. electricity)'; accFI='Matkailuautopaikka ('+RC.CORE_NIGHTS+' yötä, sähkö mukana)';
-    if (!r.isPrimary){accEN+=' — joining '+r.roomRef; accFI+=' — liittyy varaukseen '+r.roomRef;}
-  } else if (r.type==='tent') {
-    accEN='Tent pitch ('+RC.CORE_NIGHTS+' nights)'; accFI='Telttapaikka ('+RC.CORE_NIGHTS+' yötä)';
-  } else if (r.type==='dayvisitor') {
-    var dEN=dayLabels_(r.visitorDays).join(' + ');
-    var dFI=dEN;
-    accEN='Day visitor ('+dEN+')'; accFI='Päivävieras ('+dFI+')';
-  } else if (r.type==='vendor') {
-    accEN='Vendor (no accommodation)'; accFI='Myyjä (ei majoitusta)';
-  }
-
-  // Meals EN + FI
-  var mealsEN='', mealsFI='';
-  if (r.fullBoard) {
-    mealsEN='Full board: '+RC.MEALS_EN.join(', ');
-    mealsFI='Täyshoito: '+RC.MEALS_FI.join(', ');
-  } else {
-    mealsEN='No meal package'; mealsFI='Ei ruokapakettia';
-  }
-
-  var matesRows = '';
-  if (mates.length) {
-    matesRows = '<tr><td colspan="2" style="padding:6px 8px;font-weight:700;font-size:11px;background:#f3f4f6">'
-      + 'Roommates / Huonetoverit</td></tr>';
-    mates.forEach(function(x) {
-      matesRows += '<tr><td style="padding:4px 8px 4px 20px;font-family:monospace">' + x.callsign + ' — ' + x.name + '</td>'
-        + '<td style="padding:4px 8px">' + (x.fullBoard?'✓ Full board / Täyshoito':'—') + '</td></tr>';
-    });
-  }
-
-  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">'
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
     + '<title>' + esc_(CONFIG.EVENT_SHORT) + ' — ' + r.callsign + '</title>'
     + '<style>'
     + '*{box-sizing:border-box;margin:0;padding:0}'
@@ -670,7 +474,7 @@ function printView_(rows, ref) {
     + 'th{background:#eff6ff;font-weight:700;text-align:left;padding:6px 8px;font-size:11px;border-bottom:1px solid #bfdbfe}'
     + 'td{padding:5px 8px;border-bottom:1px solid #f3f4f6;font-size:11px;vertical-align:top}'
     + 'tr:last-child td{border-bottom:none}'
-    + '.fi{color:#6b7280;font-size:10px}'
+    + '.alt{color:#6b7280;font-size:10px}'
     + '.pay-hotel{background:#eff6ff;font-weight:700}'
     + '.pay-camp{background:#f0fdf4;font-weight:700}'
     + '.total{font-weight:700}'
@@ -678,74 +482,44 @@ function printView_(rows, ref) {
     + '.attn{background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:6px 10px;margin-bottom:12px;font-size:11px;color:#92400e}'
     + '@media print{body{padding:1cm} .no-print{display:none}}'
     + '</style></head><body>'
-
-    // Print/close buttons (hidden when printing)
     + '<div class="no-print" style="margin-bottom:16px;display:flex;gap:8px">'
-    + '<button onclick="window.print()" style="padding:6px 14px;background:#1d4ed8;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px">🖨 Tulosta / Print</button>'
-    + '<button onclick="window.close()" style="padding:6px 14px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:4px;cursor:pointer;font-size:12px">✕ Sulje / Close</button>'
+    + '<button onclick="window.print()" style="padding:6px 14px;background:#1d4ed8;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px">🖨 ' + both('print') + '</button>'
+    + '<button onclick="window.close()" style="padding:6px 14px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:4px;cursor:pointer;font-size:12px">✕ ' + both('close') + '</button>'
     + '</div>'
-
-    // Header with logos
-    + '<div class="header">'
-    + '<div class="logos">'
+    + '<div class="header"><div class="logos">'
     + (CONFIG.LOGO1_URL ? '<img src="' + esc_(CONFIG.LOGO1_URL) + '" style="height:50px;width:auto">' : '')
     + (CONFIG.LOGO2_URL ? '<img src="' + esc_(CONFIG.LOGO2_URL) + '" style="height:40px;width:auto">' : '')
-    + '</div>'
-    + '<div class="event-title">'
-    + '<h1>' + esc_(CONFIG.EVENT_NAME) + '</h1>'
-    + '<p>' + RC.LOCATION + ' · ' + RC.DATES_EN + ' / ' + RC.DATES_FI + '</p>'
-    + '<p>Registration confirmation / Varausvahvistus</p>'
-    + '</div>'
-    + '<div class="ref-box">'
-    + '<div class="label">Booking ref / Varausviite</div>'
+    + '</div><div class="event-title">'
+    + '<h1>' + esc_(A.eventName) + '</h1>'
+    + '<p>' + lines(X => esc_(X.location) + ' · ' + esc_(X.dates)) + '</p>'
+    + '<p>' + both('confirmation') + '</p>'
+    + '</div><div class="ref-box">'
+    + '<div class="label">' + both('bookingRef') + '</div>'
     + '<div class="ref">' + r.bookingRef + '</div>'
     + (r.roomNumber ? '<div style="margin-top:10px;display:inline-block;border:3px solid #1d4ed8;border-radius:50%;width:72px;height:72px;text-align:center;line-height:1;padding-top:10px">'
-      + '<div style="font-size:9px;text-transform:uppercase;color:#1d4ed8;letter-spacing:0.05em;font-weight:700">Huone<br>Room</div>'
-      + '<div style="font-size:22px;font-weight:900;font-family:monospace;color:#1d4ed8">' + r.roomNumber + '</div>'
-      + '</div>' : '')
-    + '</div>'
-    + '</div>'
-
-    // Guest info
-    + '<div class="guest">'
-    + '<div class="name">' + r.callsign + ' — ' + r.name + '</div>'
-    + '<div class="meta">' + r.country + '</div>'
-    + '</div>'
-
-    // Attention
-    + (r.status==='NEEDS_ATTENTION'?'<div class="attn">⚠ NEEDS ATTENTION — please check with organizer / Tarkista järjestäjältä</div>':'')
-
-    // Accommodation + meals table
-    + '<table>'
-    + '<tr><th colspan="2">Accommodation & Meals / Majoitus &amp; Ruokailu</th></tr>'
-    + '<tr><td style="width:40%;font-weight:700">Accommodation / Majoitus</td>'
-    + '<td>' + accEN + '<br><span class="fi">' + accFI + '</span></td></tr>'
-    + '<tr><td style="font-weight:700">Meals / Ruokailu</td>'
-    + '<td>' + mealsEN + '<br><span class="fi">' + mealsFI + '</span></td></tr>'
-    + (r.dietary?'<tr><td style="font-weight:700;color:#b45309">⚠ Dietary / Ruokavalio</td><td style="color:#b45309">'+r.dietary+'</td></tr>':'')
-    + matesRows
+      + '<div style="font-size:9px;text-transform:uppercase;color:#1d4ed8;letter-spacing:0.05em;font-weight:700">' + en('room') + (B && alt('room') !== en('room') ? '<br>' + alt('room') : '') + '</div>'
+      + '<div style="font-size:22px;font-weight:900;font-family:monospace;color:#1d4ed8">' + r.roomNumber + '</div></div>' : '')
+    + '</div></div>'
+    + '<div class="guest"><div class="name">' + r.callsign + ' — ' + r.name + '</div><div class="meta">' + r.country + '</div></div>'
+    + (r.status === 'NEEDS_ATTENTION' ? '<div class="attn">⚠ ' + both('attention') + '</div>' : '')
+    + '<table><tr><th colspan="2">' + both('accommodation') + ' · ' + both('meals') + '</th></tr>'
+    + '<tr><td style="width:40%;font-weight:700">' + both('accommodation') + '</td><td>' + lines(X => accText_(r, X)) + '</td></tr>'
+    + '<tr><td style="font-weight:700">' + both('meals') + '</td><td>' + lines(X => mealsText_(r, X)) + '</td></tr>'
+    + (r.dietary ? '<tr><td style="font-weight:700;color:#b45309">⚠ ' + both('dietary') + '</td><td style="color:#b45309">' + r.dietary + '</td></tr>' : '')
+    + (mates.length ? '<tr><td colspan="2" style="padding:6px 8px;font-weight:700;font-size:11px;background:#f3f4f6">' + both('roommates') + '</td></tr>'
+        + mates.map(x => '<tr><td style="padding:4px 8px 4px 20px;font-family:monospace">' + x.callsign + ' — ' + x.name + '</td><td style="padding:4px 8px">' + (x.fullBoard ? '✓ ' + both('mealPackage') : '—') + '</td></tr>').join('') : '')
     + '</table>'
-
-    // Payment table
-    + '<table style="max-width:380px">'
-    + '<tr><th colspan="2">Payment / Maksu</th></tr>'
-    + (p.accommodation>0?'<tr><td>Accommodation / Majoitus</td><td style="text-align:right;font-family:monospace">'+cur.fmt(p.accommodation)+'</td></tr>':'')
-    + (p.meals>0?'<tr><td>Meal package / Ruokapaketti</td><td style="text-align:right;font-family:monospace">'+cur.fmt(p.meals)+'</td></tr>':'')
-    + (p.hotelTotal>0?'<tr class="pay-hotel"><td>→ Pay to hotel / Hotellille</td><td style="text-align:right;font-family:monospace">'+cur.fmt(p.hotelTotal)+'</td></tr>':'')
-    + '<tr class="pay-camp"><td>→ Meeting fee to camp / Leirimaksu</td><td style="text-align:right;font-family:monospace">'+cur.fmt(p.meetingFee)+'</td></tr>'
-    + '<tr class="total"><td>Total / Yhteensä</td><td style="text-align:right;font-family:monospace">'+cur.fmt(p.total)+'</td></tr>'
+    + '<table style="max-width:380px"><tr><th colspan="2">' + both('payment') + '</th></tr>'
+    + (p.accommodation > 0 ? pay('accommodation', p.accommodation) : '')
+    + (p.meals > 0 ? pay('mealPackage', p.meals) : '')
+    + (p.hotelTotal > 0 ? pay('payHotel', p.hotelTotal, 'pay-hotel', true) : '')
+    + pay('meetingFee', p.meetingFee, 'pay-camp', true)
+    + pay('total', p.total, 'total')
     + '</table>'
-
-    // Footer
-    + '<div class="footer">'
-    + RC.CHECKIN_EN + ' · ' + RC.CHECKOUT_EN + '<br>'
-    + RC.CHECKIN_FI + ' · ' + RC.CHECKOUT_FI + '<br><br>'
-    + esc_(RC.ORGANIZER) + (CONFIG.REPLY_TO_EMAIL ? ' · ' + esc_(CONFIG.REPLY_TO_EMAIL) : '')
-    + '</div>'
+    + '<div class="footer">' + lines(X => esc_(X.checkin) + ' · ' + esc_(X.checkout)) + '<br><br>'
+    + esc_(A.organizer) + (CONFIG.REPLY_TO_EMAIL ? ' · ' + esc_(CONFIG.REPLY_TO_EMAIL) : '') + '</div>'
     + '<script>window.onload=function(){window.print();};</script>'
     + '</body></html>';
-
-  return html;
 }
 
 // Guest-supplied text is HTML-escaped before it reaches the views.
@@ -757,4 +531,4 @@ function escapeRows(rows) {
   });
 }
 
-module.exports = { setRC, escapeRows, hotelView_, checkinView_, summaryView_, printView_, buildCsv_ };
+module.exports = { setRC, pickLang, escapeRows, hotelView_, checkinView_, summaryView_, printView_, buildCsv_ };

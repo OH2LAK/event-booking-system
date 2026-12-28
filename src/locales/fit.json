@@ -37,7 +37,7 @@
   "form.joinExtraInfo": "Pääasiallinen varaaja on lisännyt lisäyö(t).",
   "form.bookingRef": "Bokausnumero",
   "form.bookingRefHint": "(pääasiallisen varaajan vahvistuse-postista)",
-  "form.bookingRefPh": "esim. OH2LAK-7",
+  "form.bookingRefPh": "esim. N0CALL-7",
   "form.lookUp": "Hae →",
   "form.yourDetails": "Sinun tietosi",
   "form.callsign": "Kutsumerkki *",

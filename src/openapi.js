@@ -20,7 +20,7 @@ function schemas() {
     Booking: {
       type: 'object',
       properties: {
-        ref: str('Booking reference, e.g. OH2ABC-7'), createdAt: str('ISO time', { format: 'date-time' }),
+        ref: str('Booking reference, e.g. N0CALL-7'), createdAt: str('ISO time', { format: 'date-time' }),
         callsign: str(), name: str(), email: str(), phone: str(), country: str(),
         type: { type: 'string', enum: TYPES }, roomId: str('Room type id'), roomRef: str('Reference of the primary booking of the room or spot'),
         isPrimary: bool('Primary booker of the room/spot'), soloRoom: bool('Booked a shared room alone'),

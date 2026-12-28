@@ -8,7 +8,7 @@ const DEFAULTS = CONFIG.ROOMS.map(r => ({ ...r }));
 
 const toCfg = r => ({
   id: r.id, persons: Number(r.persons), count: Number(r.count), price_eur: Number(r.price_eur),
-  note_en: r.note_en, note_fi: r.note_fi || '',
+  note_en: r.note_en,
 });
 
 function apply(rows) {
@@ -21,8 +21,8 @@ async function load() {
     let i = 0;
     for (const d of DEFAULTS) {
       await db.query(
-        'INSERT INTO room_types (id, sort, persons, count, price_eur, note_en, note_fi) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING',
-        [d.id, i++, d.persons, d.count, d.price_eur, d.note_en, d.note_fi || '']);
+        'INSERT INTO room_types (id, sort, persons, count, price_eur, note_en) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING',
+        [d.id, i++, d.persons, d.count, d.price_eur, d.note_en]);
     }
     await db.query("INSERT INTO settings (key, value) VALUES ('ROOMS_INITIALIZED','1') ON CONFLICT (key) DO NOTHING");
   }
@@ -40,14 +40,13 @@ function validate(list) {
     if (seen.has(id.toLowerCase())) return { error: `Duplicate id "${id}"` };
     seen.add(id.toLowerCase());
     const clean = s => String(s || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim();
-    const note_en = clean(r.note_en); const note_fi = clean(r.note_fi);
+    const note_en = clean(r.note_en); 
     if (!note_en || note_en.length > 80) return { error: `${id}: description is required (max 80 characters)` };
-    if (note_fi.length > 80) return { error: `${id}: Finnish description is too long (max 80 characters)` };
     const persons = parseInt(r.persons, 10); const count = parseInt(r.count, 10); const price = parseFloat(r.price_eur);
     if (!(persons >= 1 && persons <= 20)) return { error: `${id}: persons must be 1-20` };
     if (!(count >= 0 && count <= 999)) return { error: `${id}: count must be 0-999` };
     if (!(price >= 0 && price <= 100000)) return { error: `${id}: price must be 0-100000` };
-    out.push({ id, persons, count, price_eur: price, note_en, note_fi });
+    out.push({ id, persons, count, price_eur: price, note_en });
   }
   return { rooms: out };
 }
@@ -73,8 +72,8 @@ async function save(list) {
     await client.query('DELETE FROM room_types');
     let i = 0;
     for (const r of rooms) {
-      await client.query('INSERT INTO room_types (id, sort, persons, count, price_eur, note_en, note_fi) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-        [r.id, i++, r.persons, r.count, r.price_eur, r.note_en, r.note_fi]);
+      await client.query('INSERT INTO room_types (id, sort, persons, count, price_eur, note_en) VALUES ($1,$2,$3,$4,$5,$6)',
+        [r.id, i++, r.persons, r.count, r.price_eur, r.note_en]);
     }
     apply(rooms);
     return { success: true };

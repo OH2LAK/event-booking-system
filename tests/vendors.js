@@ -142,7 +142,7 @@ const book = async o => (await rpc('submitBooking', person(o))).body.result;
 
   // ---- report and admin pages ----
   const rep = await (await fetch(BASE + '/report?view=hotel', { headers: { cookie } })).text();
-  check('report lists vendors with spaces, notes and ticket names', rep.includes('Myyjät ja myyntipaikat') && rep.includes('Updated note') && rep.includes('Eero Extra'), rep.length);
+  check('report lists vendors with spaces, notes and ticket names', rep.includes('Vendors and their spaces') && rep.includes('Updated note') && rep.includes('Eero Extra'), rep.length);
   const csvR = await (await fetch(BASE + '/report?view=hotel&fmt=csv', { headers: { cookie } })).text();
   check('report CSV has the entry tickets column', csvR.includes('EntryTickets') && csvR.includes('Anna Example + Eero Extra'), csvR.slice(0, 200));
   const panel = (await rpc('getAdminPanelHtml', '', 'setup')).body.result;

@@ -176,7 +176,7 @@ The room catalog, edited in the admin panel's **Room types** card. Seeded from `
 | `count` | integer | Number of rooms of this type |
 | `price_eur` | numeric(10,2) | Price per room for the whole event |
 | `note_en` | text | English description shown to guests |
-| `note_fi` | text | Optional Finnish description for the report tool |
+| `note_fi` | text | No longer used; old values are moved to `translations` at startup |
 
 A room type that has bookings (even cancelled ones) cannot be deleted; set `count` to 0 instead.
 
