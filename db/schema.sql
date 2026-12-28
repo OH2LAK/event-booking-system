@@ -327,6 +327,7 @@ CREATE TABLE IF NOT EXISTS schedule_items (
   seats     INTEGER NOT NULL DEFAULT 0,
   enabled   BOOLEAN NOT NULL DEFAULT true
 );
+ALTER TABLE schedule_items ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT false;   -- highlighted on the front page
 
 -- Personal links for signing up to programme items after registering (only a hash of the token is stored).
 CREATE TABLE IF NOT EXISTS signup_links (

@@ -22,6 +22,8 @@ const FIELDS = [
   { group: 'Front page', key: 'WELCOME_TEXT', label: 'Welcome text', type: 'textarea', max: 2000, help: 'Shown on the front page under the title. A blank line starts a new paragraph.' },
   { group: 'Front page', key: 'HERO_IMAGE', label: 'Main picture', type: 'image', max: 10, help: 'Shown behind the event name. A wide picture works best; it is shrunk in your browser before it is uploaded.' },
   { group: 'Front page', key: 'FP_SHOW_EXHIBITORS', label: 'List of exhibitors', type: 'select', max: 3, options: [['yes', 'Show vendors who agreed to be listed'], ['no', 'Do not show']], help: 'Only vendors who ticked the publish consent are listed, with the first name and what they said they will sell.' },
+  { group: 'Programme on the front page', key: 'UPNEXT_SHOW', label: 'Coming up box', type: 'select', max: 4, options: [['auto', 'When entries are highlighted'], ['yes', 'Always'], ['no', 'Off']], help: 'A small list beside the event name. Choose the entries with "Highlight on front page" below.' },
+  { group: 'Programme on the front page', key: 'EVENT_TIMEZONE', label: 'Event time zone', type: 'timezone', max: 40, help: 'For "now" in the box, e.g. Europe/Helsinki. Empty = the time zone of the server.' },
   { group: 'Radio talk-in', key: 'TALKIN_SHOW', label: 'Hand-held radio on the front page', type: 'select', max: 3, options: [['no', 'Off'], ['yes', 'On']], help: 'Shows the two frequencies below on the screen of a hand-held radio. Switched off, neither of them is shown.' },
   { group: 'Radio talk-in', key: 'TALKIN_TEXT', label: 'Talk-in frequency', type: 'textarea', max: 250, help: 'Free text, e.g. "146.940 MHz (-600, PL 123.0)" and on the next line "DARA/Hamvention Talk-In Frequency". The first frequency is shown large.' },
   { group: 'Radio talk-in', key: 'STAFF_FREQ', label: 'Frequency to reach the organizers (optional)', type: 'textarea', max: 150 },
@@ -112,6 +114,9 @@ function validate(input) {
     if (v.length > f.max) return { error: `${f.label} is too long (max ${f.max} characters)` };
     if (f.type === 'url' && v && !/^https?:\/\/[^\s"'`]+$/i.test(v)) return { error: `${f.label} must start with http:// or https://` };
     if (f.type === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return { error: `${f.label} is not a valid email address` };
+    if (f.type === 'timezone' && v) {
+      try { new Intl.DateTimeFormat('en', { timeZone: v }); } catch (e) { return { error: `${f.label}: unknown time zone, use a name like Europe/Helsinki` }; }
+    }
     if (f.type === 'langs') {
       const codes = v.toLowerCase().split(/[\s,;]+/).filter(Boolean);
       if (!codes.length) v = 'en';

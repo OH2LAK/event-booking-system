@@ -102,7 +102,7 @@ function buildFrontPage(lang, switcher, settings, data) {
   }).join('');
   const tiers = ['gold', 'silver', 'standard'].map(k => partnerHtml(k) ? `<div class="tier">${partnerHtml(k)}</div>` : '').join('');
 
-  const help = onsite.info(lang);
+  const help = Object.assign(onsite.info(lang), { next: data.upNext });
   const ogImage = heroId ? `<meta property="og:image" content="${esc(String(CONFIG.FRIENDLY_URL || '').replace(/\/+$/, '') + media(heroId))}">` : '';
   const contact = CONFIG.REPLY_TO_EMAIL ? `<a href="mailto:${esc(CONFIG.REPLY_TO_EMAIL)}">${esc(CONFIG.REPLY_TO_EMAIL)}</a>` : '';
   const foot = [esc(ev('ORGANIZER')), contact, `<a href="/privacy${qs}">${t('fp.privacy')}</a>`, home].filter(Boolean).join(' &nbsp;·&nbsp; ');
@@ -112,9 +112,9 @@ function buildFrontPage(lang, switcher, settings, data) {
 <meta property="og:title" content="${esc(name)}"><meta property="og:description" content="${esc(tagline || ev('DATES_TEXT'))}"><meta property="og:type" content="website">${ogImage}
 <style>${CSS.replace('ACCENT', accent)}${onsite.CSS}${heroId ? '' : ''}</style></head><body>
 ${announcement ? `<div class="notice">${esc(announcement)}</div>` : ''}
-<header class="hero${heroId ? ' img' : ''}${help.radio ? ' has-radio' : ''}"${heroId ? ` style="--hero:url('${media(heroId)}')"` : ''}>
+<header class="hero${heroId ? ' img' : ''}${help.radio || help.next ? ' has-side' : ''}"${heroId ? ` style="--hero:url('${media(heroId)}')"` : ''}>
   ${switcher ? `<div class="top">${switcher}</div>` : ''}
-  ${onsite.radio(lang, help, 'side')}
+  ${onsite.radio(lang, help, 'side')}${onsite.upNext(lang, help, 'side')}
   <div class="wrap">
     <span class="eyebrow">${esc(ev('ORGANIZER'))}</span>
     <h1>${esc(name)}</h1>

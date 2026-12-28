@@ -44,13 +44,24 @@ const CSS = `
 .help{display:flex;flex-direction:column;gap:1rem;width:min(330px,100%)}
 .help a{display:flex;gap:.9rem;align-items:center;background:var(--card);border-radius:20px;border-left:9px solid var(--teal);padding:1rem 1.2rem;text-decoration:none;font-weight:900;font-size:1.15rem;box-shadow:0 8px 24px rgba(16,48,58,.11)}
 .help a:nth-child(2){border-color:var(--coral)}.help a span{font-size:1.8rem}.help a:hover{transform:translateY(-2px)}
-.radio.side{display:none}
+.upnext{width:min(330px,100%);background:var(--card);color:var(--ink);border-radius:22px;padding:.9rem 1.1rem 1rem;box-shadow:0 14px 30px rgba(16,48,58,.22);text-align:left}
+.hero .upnext h2,.upnext h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;text-align:left;margin:0 0 .3rem;color:var(--muted)}
+.upnext h2::after{display:none}
+.upnext ul{list-style:none;margin:0 0 .5rem;padding:0}
+.upnext li{padding:.45rem 0;border-bottom:1px solid var(--line);line-height:1.3}
+.upnext li.on{border-left:5px solid var(--coral);padding-left:.6rem}
+.upnext small{display:block;font-size:.75rem;font-weight:700;color:var(--muted)}.upnext small b{color:#fff;background:#c2410c;border-radius:999px;padding:0 .5rem;text-transform:uppercase}
+.upnext strong{display:block;font-size:.95rem;overflow-wrap:anywhere}.upnext span{font-size:.8rem;color:var(--muted)}
+.upnext a{font-weight:900;font-size:.9rem;text-decoration:none}
+.radio.side,.upnext.side{display:none}
 @media (min-width:1180px){
   .radio.side{display:block;position:absolute;z-index:3;width:250px;margin:0;left:max(1.6rem,calc(50% - 800px));top:calc(50% - 145px);text-align:left;color:var(--ink);animation:hover 6s ease-in-out infinite}
   .radio.side .lcd{font-size:.82rem}.radio.side .lcd .freq{font-size:1.45rem}
-  .hero.has-radio>.wrap{max-width:min(1080px,calc(100% - 600px))}
-  .radio.below,.onsite.radio-only{display:none}
-  .onsite.has-radio .help{flex-direction:row;width:min(700px,100%)}.onsite.has-radio .help a{flex:1}
+  .upnext.side{display:block;position:absolute;z-index:3;width:260px;right:max(1.6rem,calc(50% - 800px));top:50%;transform:translateY(-50%)}
+  .hero.has-side>.wrap{max-width:min(1080px,calc(100% - 600px))}
+  .hero.has-side h1{font-size:clamp(2.4rem,5vw,5rem)}
+  .radio.below,.upnext.below,.onsite.side-only{display:none}
+  .onsite.has-side .help{flex-direction:row;width:min(700px,100%)}.onsite.has-side .help a{flex:1}
 }
 @keyframes hover{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(.5deg)}}
 @media (prefers-reduced-motion:reduce){.radio.side{animation:none!important}}
@@ -71,12 +82,26 @@ function block(lang, data) {
   const t = k => esc(i18n.t(lang, k));
   const q = i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : '';
   const held = radio(lang, data, 'below');
+  const next = upNext(lang, data, 'below');
   const s = data.safety;
   // Only a document or only a link: go straight to it
   const direct = s && !s.text && !(s.file && s.url) ? (s.file ? '/safety-plan.pdf' : s.url) : '';
   const help = (data.contacts ? `<a href="/contact${q}"><span aria-hidden="true">☎️</span>${t('fp.contacts')}</a>` : '')
     + (s ? `<a href="${esc(direct || '/safety' + q)}"${direct ? ' target="_blank" rel="noopener"' : ''}><span aria-hidden="true">⛑️</span>${t('fp.safety')}</a>` : '');
-  return held || help ? `<div class="wrap onsite${held ? ' has-radio' : ''}${help ? '' : ' radio-only'}" id="onsite">${held}${help ? `<div class="help">${help}</div>` : ''}</div>` : '';
+  return held || next || help ? `<div class="wrap onsite${held || next ? ' has-side' : ''}${help ? '' : ' side-only'}" id="onsite">${held}${next}${help ? `<div class="help">${help}</div>` : ''}</div>` : '';
+}
+
+// ---- "coming up" box (see upnext.js) ----
+function upNext(lang, data, extraClass) {
+  const n = data.next;
+  if (!n) return '';
+  const t = k => esc(i18n.t(lang, k));
+  const q = i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : '';
+  const weekday = day => { try { return new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z')); } catch (e) { return day.slice(5); } };
+  return `<aside class="upnext ${extraClass}"><h2>${t(n.live ? 'sch.upNext' : 'sch.dontMiss')}</h2><ul>${n.items.map(i => `<li${i.now ? ' class="on"' : ''}>
+    <small>${i.now ? `<b>${t('sch.now')}</b> ` : ''}${esc(weekday(i.day))} ${esc(i.starts)}${i.ends ? '–' + esc(i.ends) : ''}</small>
+    <strong>${i.featured ? '⭐ ' : ''}${esc(i.title)}</strong>${i.location ? `<span>📍 ${esc(i.location)}</span>` : ''}</li>`).join('')}</ul>
+    <a href="/program${q}">${t('sch.all')} →</a></aside>`;
 }
 
 // ---- /contact and /safety ----
@@ -110,4 +135,4 @@ ${s.file ? `<p><a class="btn" href="/safety-plan.pdf" target="_blank" rel="noope
 ${s.url ? `<p><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">${t('fp.safetyLink')}</a></p>` : ''}</div>`);
 }
 
-module.exports = { info, block, radio, CSS, contactPage, safetyPage };
+module.exports = { info, block, radio, upNext, CSS, contactPage, safetyPage };

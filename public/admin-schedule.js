@@ -13,7 +13,7 @@
     return rows().map(function (r) {
       var v = function (c) { return r.querySelector(c).value; };
       return { id: parseInt(r.getAttribute('data-id'), 10) || 0, day: v('.f-day'), starts: v('.f-starts'), ends: v('.f-ends'), title: v('.f-title'),
-        location: v('.f-location'), speaker: v('.f-speaker'), body: v('.f-body'), addonId: v('.f-addon'), seats: v('.f-seats'), enabled: r.querySelector('.f-en').checked };
+        location: v('.f-location'), speaker: v('.f-speaker'), body: v('.f-body'), addonId: v('.f-addon'), seats: v('.f-seats'), enabled: r.querySelector('.f-en').checked, featured: r.querySelector('.f-feat').checked };
     });
   }
 
@@ -50,6 +50,7 @@
       + '<label style="' + LBL + '">Sign-up through an extra<select class="f-addon" style="' + INP + '">' + options + '</select></label>'
       + field('Room size, for information', 'f-seats', x.seats || '', 'type="number" min="0" max="99999"' + (x.addonId ? ' disabled' : '')) + '</div>'
       + '<div style="display:flex;gap:0.6rem;align-items:center;font-size:0.85rem;margin-top:0.4rem"><label><input type="checkbox" class="f-en"' + (x.enabled === false ? '' : ' checked') + '> Shown</label>'
+      + '<label><input type="checkbox" class="f-feat"' + (x.featured ? ' checked' : '') + '> ⭐ Highlight on front page</label>'
       + (x.id && x.addonId && x.enabled !== false ? '<button type="button" data-act="invite">Send invitation to registered guests</button>' : '')
       + '<button type="button" data-act="copy">Copy</button><button type="button" data-act="del" style="color:#f85149">Delete</button></div></div>';
   }
@@ -57,6 +58,7 @@
   function render() {
     var root = $('schedule-card'); if (!root) return;
     root.innerHTML = '<p style="font-size:0.85rem;color:var(--muted,#57606a);margin:0.6rem 0">Talks, openings, trips, dinners. Guests see the shown entries at <a href="/program" target="_blank" rel="noopener" style="color:var(--accent2,#1d6fa5)">/program</a>, sorted by time. '
+      + 'Entries marked ⭐ are picked for the front page box; while the event runs, the box shows what is on now and next. '
       + 'If places are limited, create it under Extras (that is where places and price are set) and link it here. Translate the texts in the Translations section.</p>'
       + '<div id="sch-rows">' + items.map(row).join('') + '</div>'
       + '<p id="sch-clash" style="color:#b45309;font-size:0.85rem"></p>'
@@ -65,7 +67,7 @@
     clashes();
     $('sch-add').onclick = function () {
       items = collect(); var last = items[items.length - 1] || {};
-      items.push({ id: 0, day: last.day || '', starts: last.ends || '', ends: '', title: '', location: last.location || '', speaker: '', body: '', addonId: '', seats: 0, enabled: true });
+      items.push({ id: 0, day: last.day || '', starts: last.ends || '', ends: '', title: '', location: last.location || '', speaker: '', body: '', addonId: '', seats: 0, enabled: true, featured: false });
       render();
     };
     $('sch-save').onclick = function () {

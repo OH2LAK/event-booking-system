@@ -11,7 +11,7 @@ const TREE = [
       items: [{ group: 'Country and currency' }, { group: 'Event' }, { group: 'Event profile and modules' }] },
     { id: 'when', title: 'When', lead: 'Dates, check-in and the days and nights of the event.',
       items: [{ group: 'Dates and times' }, { host: 'event-structure' }] },
-    { id: 'programme', title: 'Programme', lead: 'What happens, when and where. Guests see it at /program.', items: [{ host: 'schedule-card' }] },
+    { id: 'programme', title: 'Programme', lead: 'What happens, when and where. Guests see it at /program.', items: [{ group: 'Programme on the front page' }, { host: 'schedule-card' }] },
     { id: 'money', title: 'Prices and payment', lead: 'Meal package, meeting fees, how guests pay and the rates for the extra currencies. Room, camping and extras prices are in their own sections.',
       items: [{ block: 'fees' }, { group: 'Payments' }, { host: 'currencies' }, { block: 'recalc' }] },
     { id: 'languages', title: 'Languages', lead: 'Which languages guests can use, and your own translations of the event texts.',

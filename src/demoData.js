@@ -62,12 +62,12 @@ async function seedSchedule() {
   const e = (day, starts, ends, title, location, more) => ({ day, starts, ends, title, location, enabled: true, ...more });
   const r = await schedule.save([
     e(FRI, '15:00', '18:00', 'Check-in and field station setup', 'Lawn'),
-    e(FRI, '19:00', '20:00', 'Welcome and opening', 'Main hall', { speaker: 'Example Radio Club', seats: 120 }),
-    e(SAT, '09:00', '15:00', 'Flea market', 'Sports hall', { body: 'Tables and trunk sales. Vendors can set up from 8:00.' }),
+    e(FRI, '19:00', '20:00', 'Welcome and opening', 'Main hall', { speaker: 'Example Radio Club', seats: 120, featured: true }),
+    e(SAT, '09:00', '15:00', 'Flea market', 'Sports hall', { body: 'Tables and trunk sales. Vendors can set up from 8:00.', featured: true }),
     e(SAT, '10:00', '11:00', 'HF propagation this solar cycle', 'Main hall', { speaker: 'A. Speaker', body: 'What to expect on the higher bands and how to plan for it.', seats: 120 }),
-    e(SAT, '10:00', '12:00', 'Antenna demonstrations', 'Lawn', { body: 'Portable HF and VHF antennas, measured on the spot.' }),
+    e(SAT, '10:00', '12:00', 'Antenna demonstrations', 'Lawn', { body: 'Portable HF and VHF antennas, measured on the spot.', featured: true }),
     e(SAT, '13:00', '14:30', 'Remote stations over IP', 'Room B', { speaker: 'B. Presenter', seats: 40 }),
-    e(SAT, '19:00', '23:00', 'Saturday banquet', 'Restaurant', { body: 'Three-course dinner and a relaxed evening.', addonId: 'banquet' }),
+    e(SAT, '19:00', '23:00', 'Saturday banquet', 'Restaurant', { body: 'Three-course dinner and a relaxed evening.', addonId: 'banquet', featured: true }),
     e(SUN, '10:00', '12:00', 'Guided tour to the radio museum', 'Meet at the hotel lobby', { addonId: 'tour' }),
   ]);
   if (!r.success) throw new Error(r.error);
@@ -86,7 +86,7 @@ async function seed() {
       REPLY_TO_EMAIL: 'organizer@example.com', EMAIL_SENDER_NAME: 'Example Radio Club', ACCENT_COLOR: '#0f766e',
       HOME_URL: 'https://example.com', HOME_LABEL: 'example.com',
       TALKIN_SHOW: 'yes', TALKIN_TEXT: '145.600 MHz\n-600 kHz, CTCSS 123.0\nExample Radio Club talk-in repeater', STAFF_FREQ: '433.450 MHz simplex',
-      CONTACT_PHONE: '+358 00 000 0000', CONTACT_URL: 'https://example.com', SAFETY_FILE: await safetyMap(), CONTACT_INFO: 'Info desk in the hotel lobby, Friday to Sunday 09:00-18:00.',
+      CONTACT_PHONE: '+358 00 000 0000', CONTACT_URL: 'https://example.com', UPNEXT_SHOW: 'auto', EVENT_TIMEZONE: 'Europe/Helsinki', SAFETY_FILE: await safetyMap(), CONTACT_INFO: 'Info desk in the hotel lobby, Friday to Sunday 09:00-18:00.',
       SAFETY_TEXT: 'Emergency number: 112\nAssembly points: A1 main car park, A2 beside the antenna field\nFirst aid: at the info desk',
       TAGLINE: 'A long weekend of radio, antennas and good company',
       WELCOME_TEXT: 'Welcome to the Example Radio Meeting! Three days of talks, demonstrations and a flea market for radio amateurs and friends.\n\nThis is a fictional event: try booking a room, a flea market table or an advertising slot.',

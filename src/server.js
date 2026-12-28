@@ -12,6 +12,7 @@ const frontpage = require('./frontpage');
 const frontpageRoutes = require('./frontpageRoutes');
 const frontPage = require('./frontpagePage');
 const schedule = require('./schedule');
+const upnext = require('./upnext');
 const schedulePage = require('./schedulePage');
 const signup = require('./signup');
 const signupPage = require('./signupPage');
@@ -81,7 +82,8 @@ app.get('/', async (req, res, next) => {
       html = pages.buildAdminPage(settings, req.query.setup === '1' ? 'setup' : 'admin');
       html = html.replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR);
     } else {
-      html = frontPage.buildFrontPage(lang, i18n.switcher(lang, req), settings, Object.assign(await frontpage.publicData(lang), { programme: schedule.hasProgramme() }));
+      html = frontPage.buildFrontPage(lang, i18n.switcher(lang, req), settings, Object.assign(await frontpage.publicData(lang), { programme: schedule.hasProgramme(),
+        upNext: upnext.pick(await schedule.publicItems(lang), CONFIG.UPNEXT_SHOW || 'auto', upnext.wallNow(CONFIG.EVENT_TIMEZONE)) }));
       if (lang === 'tlh') html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
     }
     res.type('html').send(html);

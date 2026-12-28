@@ -15,7 +15,7 @@ const line = (s, n) => strip(s).replace(/\s+/g, ' ').trim().slice(0, n);
 const text = (s, n) => strip(s).replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
 
 const toItem = r => ({ id: r.id, day: r.day, starts: r.starts, ends: r.ends, title: r.title, location: r.location, speaker: r.speaker, body: r.body,
-  addonId: r.addon_id, seats: r.seats, enabled: !!r.enabled });
+  addonId: r.addon_id, seats: r.seats, enabled: !!r.enabled, featured: !!r.featured });
 
 async function load() {
   const r = await db.query('SELECT * FROM schedule_items ORDER BY day, starts, ends, location, id');
@@ -42,7 +42,8 @@ function validate(list) {
     const seats = parseInt((x && x.seats) || 0, 10) || 0;
     if (seats < 0 || seats > 99999) return { error: `${title}: room size must be 0-99999` };
     out.push({ id: parseInt(x && x.id, 10) || 0, day, starts, ends, title, location: line(x && x.location, 80), speaker: line(x && x.speaker, 120),
-      body: text(x && x.body, 600), addonId, seats: addonId ? 0 : seats, enabled: !(x && (x.enabled === false || x.enabled === 'false')) });
+      body: text(x && x.body, 600), addonId, seats: addonId ? 0 : seats, enabled: !(x && (x.enabled === false || x.enabled === 'false')),
+      featured: !!(x && (x.featured === true || x.featured === 'true')) });
   }
   return { rows: out };
 }
@@ -53,12 +54,12 @@ async function save(list) {
   await db.withBookingLock(async client => {
     await client.query('DELETE FROM schedule_items WHERE NOT (id = ANY($1::int[]))', [rows.map(r => r.id).filter(Boolean)]);
     for (const r of rows) {
-      const v = [r.day, r.starts, r.ends, r.title, r.location, r.speaker, r.body, r.addonId, r.seats, r.enabled];
+      const v = [r.day, r.starts, r.ends, r.title, r.location, r.speaker, r.body, r.addonId, r.seats, r.enabled, r.featured];
       if (r.id) {
-        const u = await client.query('UPDATE schedule_items SET day=$2, starts=$3, ends=$4, title=$5, location=$6, speaker=$7, body=$8, addon_id=$9, seats=$10, enabled=$11 WHERE id=$1', [r.id].concat(v));
+        const u = await client.query('UPDATE schedule_items SET day=$2, starts=$3, ends=$4, title=$5, location=$6, speaker=$7, body=$8, addon_id=$9, seats=$10, enabled=$11, featured=$12 WHERE id=$1', [r.id].concat(v));
         if (u.rowCount) continue;
       }
-      await client.query('INSERT INTO schedule_items (day, starts, ends, title, location, speaker, body, addon_id, seats, enabled) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', v);
+      await client.query('INSERT INTO schedule_items (day, starts, ends, title, location, speaker, body, addon_id, seats, enabled, featured) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)', v);
     }
   });
   await load();
