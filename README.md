@@ -131,7 +131,7 @@ to the internet depends on your platform and is standard Docker/web hosting prac
 The usual setup is:
 
 1. Point a DNS name at your server.
-2. Put a reverse proxy with HTTPS in front of the app (Caddy, nginx or Traefik), forwarding to `localhost:3000`.
+2. Put a reverse proxy with HTTPS in front of the app (Caddy, nginx or Traefik), forwarding to `localhost:3000`. If there is more than one proxy in front (for example a CDN and Caddy), set `TRUST_PROXY` or `CLIENT_IP_HEADER` in `.env` so that failed sign-ins are counted per visitor (see `.env.example`).
 3. Set `PUBLIC_URL` in `.env` to the public address (e.g. `https://booking.example.org`) so join links in emails are correct.
 4. Do not expose PostgreSQL: the `db` service has no published port, keep it that way.
 5. Use HTTPS in production, since the admin login and booking data are sent over the connection.

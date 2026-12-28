@@ -62,7 +62,7 @@ function middleware(req, res, next) {
   lastActivity = Date.now();
   if (req.method === 'POST') {
     // The demo is reachable only through cloudflared, so this header is set by Cloudflare and cannot be spoofed
-    const ip = req.get('cf-connecting-ip') || req.ip;
+    const ip = req.ip;
     const n = (hits.get(ip) || 0) + 1;
     hits.set(ip, n);
     if (n > opt.perMinute) return res.status(429).json({ error: 'Too many requests, slow down a little' });

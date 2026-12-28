@@ -22,13 +22,14 @@ const privacy = require('./privacy');
 const i18n = require('./i18n');
 const currency = require('./currency');
 const demo = require('./demo');
+const clientIp = require('./clientIp');
 const api = require('./api');
 const apiKeys = require('./apiKeys');
 const webhooks = require('./webhooks');
 const { CONFIG } = require('./config');
 
 const app = express();
-app.set('trust proxy', true);
+clientIp(app);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => {
