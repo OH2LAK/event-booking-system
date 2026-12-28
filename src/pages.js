@@ -1,5 +1,6 @@
 'use strict';
 // HTML pages. The pages call rpc.run.<method>(...); /rpc-shim.js maps those calls to POST /api/rpc/<method>.
+const theme = require('./theme');
 const { CONFIG, VERSION } = require('./config');
 const privacy = require('./privacy');
 const i18n = require('./i18n');
@@ -260,6 +261,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
     .success-ref{font-size:1.2rem;padding:0.5rem 1rem}
   }
 </style>
+<style>${theme.booking()}</style>
 </head>
 <body>
 <div id="loading"><div class="spinner"></div><div style="color:var(--muted);font-family:var(--mono);font-size:.9rem">${te('form.processing')}</div></div>
@@ -268,6 +270,7 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
   ${sw}
   <div class="header">
     <div class="header-badge">${te('form.registration')}</div>
+    <h1 class="event-name">${EV('EVENT_NAME')}</h1>
     <div class="logos">
       ${logos('max-height:110px;width:auto;', 'max-height:90px;width:auto;')}
     </div>
