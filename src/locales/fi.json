@@ -356,5 +356,12 @@
   "fp.ad.pending": "Odottaa järjestäjän hyväksyntää",
   "fp.ad.approved": "Hyväksytty ja näkyy etusivulla",
   "js.adLink": "Täytä mainoksesi tiedot (nimi, linkki, logo):",
-  "mail.adLink": "Mainoksesi: täytä etusivulla näytettävä nimi, linkki ja logo täällä: {url}"
+  "mail.adLink": "Mainoksesi: täytä etusivulla näytettävä nimi, linkki ja logo täällä: {url}",
+  "sch.title": "Ohjelma",
+  "sch.left": "{n} paikkaa vapaana",
+  "sch.full": "Täynnä",
+  "sch.book": "Ilmoittaudu",
+  "sch.seats": "Tilaa {n} hengelle",
+  "sch.ics": "Lisää kalenteriin",
+  "sch.empty": "Ohjelmaa ei ole vielä julkaistu."
 }

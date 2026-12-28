@@ -11,6 +11,8 @@ const pages = require('./pages');
 const frontpage = require('./frontpage');
 const frontpageRoutes = require('./frontpageRoutes');
 const frontPage = require('./frontpagePage');
+const schedule = require('./schedule');
+const schedulePage = require('./schedulePage');
 const reportRoutes = require('./reportRoutes');
 const { getSettings } = require('./settings');
 const eventConfig = require('./eventConfig');
@@ -76,7 +78,7 @@ app.get('/', async (req, res, next) => {
       html = pages.buildAdminPage(settings, req.query.setup === '1' ? 'setup' : 'admin');
       html = html.replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR);
     } else {
-      html = frontPage.buildFrontPage(lang, i18n.switcher(lang, req), settings, await frontpage.publicData(lang));
+      html = frontPage.buildFrontPage(lang, i18n.switcher(lang, req), settings, Object.assign(await frontpage.publicData(lang), { programme: schedule.hasProgramme() }));
       if (lang === 'tlh') html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
     }
     res.type('html').send(html);
@@ -101,6 +103,29 @@ app.get('/privacy', (req, res) => {
   const lang = i18n.pickLang(req);
   res.type('html').send(privacy.noticePage(lang, i18n.switcher(lang, req)).replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR));
 });
+async function programmeFor(req) {
+  const settings = await getSettings();
+  const lang = i18n.pickLang(req);
+  return { lang, items: await schedule.publicItems(lang, frontPage.registrationOpen(settings)) };
+}
+app.get('/program', async (req, res, next) => {
+  try {
+    if (!eventConfig.isConfigured()) return res.type('html').send(notConfiguredPage());
+    const { lang, items } = await programmeFor(req);
+    let html = schedulePage.buildSchedulePage(lang, i18n.switcher(lang, req), items);
+    html = html.replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR);
+    if (lang === 'tlh') html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
+    res.type('html').send(html);
+  } catch (e) { next(e); }
+});
+app.get('/program.ics', async (req, res, next) => {
+  try {
+    if (!eventConfig.isConfigured()) return res.status(404).type('text/plain').send('Not found');
+    const { lang, items } = await programmeFor(req);
+    res.set('Content-Disposition', 'attachment; filename="programme.ics"');
+    res.type('text/calendar').send(schedule.ics(items, { host: String(req.hostname || 'event').replace(/[^A-Za-z0-9.-]/g, ''), name: i18n.ev(lang, 'EVENT_NAME') }));
+  } catch (e) { next(e); }
+});
 app.get('/healthz', async (req, res) => {
   try { await db.query('SELECT 1'); res.json({ ok: true }); } catch (e) { res.status(503).json({ ok: false }); }
 });
@@ -121,7 +146,7 @@ const PUBLIC = {
 // Admin methods: a leading unused first argument is ignored; the session cookie is the credential.
 // Methods that need the setup role (they change how the event is configured or can destroy data).
 // Everything else in ADMIN is available to both roles.
-const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
+const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'getSchedule', 'saveSchedule', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
   'saveRoomCatalog', 'saveStructure', 'getAddons', 'saveAddons', 'getTranslations', 'saveTranslations', 'getShutdownPreview', 'shutdownEvent', 'recalcAllPrices',
   'getApiOverview', 'createApiKey', 'revokeApiKey', 'createWebhook', 'updateWebhook', 'deleteWebhook', 'testWebhook', 'getWebhookDeliveries']);
 // Registration settings that the admin role may change; every other setting (prices, inventory) needs the setup role.
@@ -146,6 +171,8 @@ const ADMIN = {
   saveRoomCatalog: list => rooms.save(list),
   getAddons: () => ({ success: true, addons: CONFIG.ADDONS, days: CONFIG.STRUCTURE.days, modules: require('./modules').flags() }),
   saveAddons: (list, kind) => addons.save(list, kind),
+  getSchedule: () => schedule.overview(),
+  saveSchedule: list => schedule.save(list),
   getFrontPage: () => frontpage.overview(),
   saveHighlights: list => frontpage.saveItems('highlight', list),
   saveGallery: list => frontpage.saveItems('gallery', list),
@@ -261,6 +288,7 @@ async function main() {
   await structure.load();
   await addons.load();
   await frontpage.load();
+  await schedule.load();
   await demo.start();
   if (demo.enabled) await adminUsers.ensureDemoUsers();
   webhooks.start();

@@ -356,5 +356,12 @@
   "fp.ad.pending": "Gaida organizatora apstiprinājumu",
   "fp.ad.approved": "Apstiprināts un redzams sākumlapā",
   "js.adLink": "Aizpildi savu reklāmu (nosaukums, saite, logotips):",
-  "mail.adLink": "Tava reklāma: aizpildi šeit pasākuma sākumlapā rādāmo nosaukumu, saiti un logotipu: {url}"
+  "mail.adLink": "Tava reklāma: aizpildi šeit pasākuma sākumlapā rādāmo nosaukumu, saiti un logotipu: {url}",
+  "sch.title": "Programma",
+  "sch.left": "Brīvas vietas: {n}",
+  "sch.full": "Vietu vairs nav",
+  "sch.book": "Pieteikties",
+  "sch.seats": "Vietas {n} cilvēkiem",
+  "sch.ics": "Pievienot kalendāram",
+  "sch.empty": "Programma vēl nav publicēta."
 }

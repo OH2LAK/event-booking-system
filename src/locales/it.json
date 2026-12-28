@@ -356,5 +356,12 @@
   "fp.ad.pending": "In attesa dell'approvazione degli organizzatori",
   "fp.ad.approved": "Approvato e visibile nella pagina iniziale",
   "js.adLink": "Compila la tua inserzione (nome, link, logo):",
-  "mail.adLink": "La tua inserzione: compila qui nome, link e logo da mostrare nella pagina iniziale dell'evento: {url}"
+  "mail.adLink": "La tua inserzione: compila qui nome, link e logo da mostrare nella pagina iniziale dell'evento: {url}",
+  "sch.title": "Programma",
+  "sch.left": "Posti disponibili: {n}",
+  "sch.full": "Al completo",
+  "sch.book": "Iscriviti",
+  "sch.seats": "Capienza: {n}",
+  "sch.ics": "Aggiungi al calendario",
+  "sch.empty": "Il programma non è ancora stato pubblicato."
 }

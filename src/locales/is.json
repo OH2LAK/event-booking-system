@@ -356,5 +356,12 @@
   "fp.ad.pending": "Bíður samþykkis skipuleggjanda",
   "fp.ad.approved": "Samþykkt og birt á forsíðunni",
   "js.adLink": "Fylltu út auglýsinguna þína (nafn, tengill, merki):",
-  "mail.adLink": "Auglýsingin þín: fylltu hér út nafn, tengil og merki sem birtast á forsíðu viðburðarins: {url}"
+  "mail.adLink": "Auglýsingin þín: fylltu hér út nafn, tengil og merki sem birtast á forsíðu viðburðarins: {url}",
+  "sch.title": "Dagskrá",
+  "sch.left": "{n} sæti laus",
+  "sch.full": "Fullbókað",
+  "sch.book": "Skrá mig",
+  "sch.seats": "Pláss fyrir {n}",
+  "sch.ics": "Bæta í dagatalið",
+  "sch.empty": "Dagskráin hefur ekki verið birt enn."
 }

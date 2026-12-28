@@ -356,5 +356,12 @@
   "fp.ad.pending": "Venter på arrangørens godkjenning",
   "fp.ad.approved": "Godkjent og vises på forsiden",
   "js.adLink": "Fyll inn annonsen din (navn, lenke, logo):",
-  "mail.adLink": "Din annonse: fyll inn navn, lenke og logo som skal vises på arrangementets forside her: {url}"
+  "mail.adLink": "Din annonse: fyll inn navn, lenke og logo som skal vises på arrangementets forside her: {url}",
+  "sch.title": "Program",
+  "sch.left": "{n} plasser igjen",
+  "sch.full": "Fullbooket",
+  "sch.book": "Meld deg på",
+  "sch.seats": "Plass til {n}",
+  "sch.ics": "Legg til i kalenderen",
+  "sch.empty": "Programmet er ikke publisert ennå."
 }

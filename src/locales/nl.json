@@ -356,5 +356,12 @@
   "fp.ad.pending": "Wacht op goedkeuring van de organisatie",
   "fp.ad.approved": "Goedgekeurd en zichtbaar op de startpagina",
   "js.adLink": "Vul je advertentie in (naam, link, logo):",
-  "mail.adLink": "Jouw advertentie: vul hier de naam, link en het logo in die op de startpagina van het evenement komen: {url}"
+  "mail.adLink": "Jouw advertentie: vul hier de naam, link en het logo in die op de startpagina van het evenement komen: {url}",
+  "sch.title": "Programma",
+  "sch.left": "Nog {n} plaatsen vrij",
+  "sch.full": "Volgeboekt",
+  "sch.book": "Aanmelden",
+  "sch.seats": "Plaats voor {n}",
+  "sch.ics": "Aan je agenda toevoegen",
+  "sch.empty": "Het programma is nog niet gepubliceerd."
 }

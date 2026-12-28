@@ -356,5 +356,12 @@
   "fp.ad.pending": "Waiting for the organizer's approval",
   "fp.ad.approved": "Approved and shown on the front page",
   "js.adLink": "Fill in your advertisement (name, link, logo):",
-  "mail.adLink": "Your advertisement: fill in the name, link and logo to show on the event front page here: {url}"
+  "mail.adLink": "Your advertisement: fill in the name, link and logo to show on the event front page here: {url}",
+  "sch.title": "Programme",
+  "sch.left": "{n} places left",
+  "sch.full": "Fully booked",
+  "sch.book": "Sign up",
+  "sch.seats": "Room for {n}",
+  "sch.ics": "Add to your calendar",
+  "sch.empty": "The programme has not been published yet."
 }

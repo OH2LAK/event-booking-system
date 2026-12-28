@@ -134,6 +134,7 @@ function contentItems(settings) {
     add(`fp.${x.id}.title`, `${n} #${x.id}: ${x.kind === 'highlight' ? 'title' : 'caption'}`, x.title);
     if (x.kind === 'highlight') { add(`fp.${x.id}.when`, `${n} #${x.id}: when`, x.when); add(`fp.${x.id}.body`, `${n} #${x.id}: text`, x.body); }
   });
+  (CONFIG.SCHEDULE_ITEMS || []).forEach(x => { add(`sch.${x.id}.title`, `Programme #${x.id}: title`, x.title); add(`sch.${x.id}.location`, `Programme #${x.id}: place`, x.location); add(`sch.${x.id}.body`, `Programme #${x.id}: text`, x.body); });
   CONFIG.ROOMS.forEach(r => add(`room.${r.id}.note`, `Room type ${r.id}`, r.note_en));
   (CONFIG.ADDONS || []).forEach(a => { add(`addon.${a.id}.name`, `Extra ${a.id}: name`, a.name); add(`addon.${a.id}.desc`, `Extra ${a.id}: description`, a.description); if (a.prompt) add(`addon.${a.id}.prompt`, `Extra ${a.id}: question to the booker`, a.prompt); });
   return items;

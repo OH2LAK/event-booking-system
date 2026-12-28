@@ -356,5 +356,12 @@
   "fp.ad.pending": "Laukiama organizatoriaus patvirtinimo",
   "fp.ad.approved": "Patvirtinta ir rodoma pagrindiniame puslapyje",
   "js.adLink": "Užpildykite savo reklamą (pavadinimas, nuoroda, logotipas):",
-  "mail.adLink": "Jūsų reklama: čia užpildykite pavadinimą, nuorodą ir logotipą, rodomus renginio pagrindiniame puslapyje: {url}"
+  "mail.adLink": "Jūsų reklama: čia užpildykite pavadinimą, nuorodą ir logotipą, rodomus renginio pagrindiniame puslapyje: {url}",
+  "sch.title": "Programa",
+  "sch.left": "Laisvų vietų: {n}",
+  "sch.full": "Vietų nebėra",
+  "sch.book": "Registruotis",
+  "sch.seats": "Telpa {n}",
+  "sch.ics": "Įtraukti į kalendorių",
+  "sch.empty": "Programa dar nepaskelbta."
 }

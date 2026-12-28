@@ -111,6 +111,14 @@ Set it up in **Front page** on the setup page:
 
 **Links.** Old links keep working: `/?join=…`, `/?bypass=…` and `/?public=1` redirect to `/book` with the same parameters, so emails already sent are fine. `/?admin=1`, `/?setup=1`, `/report` and `/privacy` are unchanged.
 
+## 1d. Programme (setup page, Event > Programme)
+What happens, when and where. Guests see the shown entries at `/program`, grouped by day, with an "Add to your calendar" download; the front page gets a button when there is at least one entry.
+- Every entry has a date, a start time and a title; end time, place, speaker and description are optional. An entry cannot run past midnight: split it.
+- **Limited places:** create the item under Extras (places and price are set there) and pick it in "Sign-up through an extra". The programme then shows the places left and a sign-up button that opens the booking page. Guests add it while making a booking.
+- "Room size" is information only; nothing is counted.
+- The editor warns when two entries share a place at the same time, but still saves them.
+- Translate titles, places and descriptions under Languages > Translations.
+
 ## 5c. Vendor spaces (setup page)
 
 For hamfests and fairs the **Vendor spaces** card lists spaces that sellers and exhibitors can reserve: a flea market table, a trunk sale

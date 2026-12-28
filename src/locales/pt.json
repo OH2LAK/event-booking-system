@@ -356,5 +356,12 @@
   "fp.ad.pending": "A aguardar aprovação da organização",
   "fp.ad.approved": "Aprovado e visível na página inicial",
   "js.adLink": "Preencha o seu anúncio (nome, link, logótipo):",
-  "mail.adLink": "O seu anúncio: preencha aqui o nome, o link e o logótipo que aparecerão na página inicial do evento: {url}"
+  "mail.adLink": "O seu anúncio: preencha aqui o nome, o link e o logótipo que aparecerão na página inicial do evento: {url}",
+  "sch.title": "Programa",
+  "sch.left": "Vagas disponíveis: {n}",
+  "sch.full": "Esgotado",
+  "sch.book": "Inscrever-se",
+  "sch.seats": "Lotação: {n}",
+  "sch.ics": "Adicionar ao calendário",
+  "sch.empty": "O programa ainda não foi publicado."
 }

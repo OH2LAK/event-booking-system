@@ -1904,6 +1904,7 @@ function buildAdminPage(settings, mode) {
 <script src="/admin-tree.js"></script>
 <script src="/admin-media.js"></script>
 <script src="/admin-frontpage.js"></script>
+<script src="/admin-schedule.js"></script>
 <script src="/admin-currency.js"></script>
 <script src="/admin-rooms.js"></script>
 <script src="/admin-addons.js"></script>
@@ -2378,6 +2379,7 @@ function loadPanel() {
         loadSettings();
         if (window.initEventSetup) window.initEventSetup();
         if (window.initFrontPage) window.initFrontPage();
+        if (window.initSchedule) window.initSchedule();
         if (window.initCurrencies) window.initCurrencies();
         if (window.initStructure) window.initStructure();
         if (window.initRoomCatalog) window.initRoomCatalog();

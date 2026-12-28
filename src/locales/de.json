@@ -356,5 +356,12 @@
   "fp.ad.pending": "Wartet auf die Freigabe der Veranstalter",
   "fp.ad.approved": "Freigegeben und auf der Startseite sichtbar",
   "js.adLink": "Trage deine Werbung ein (Name, Link, Logo):",
-  "mail.adLink": "Deine Werbung: Trage hier Name, Link und Logo ein, die auf der Startseite der Veranstaltung erscheinen sollen: {url}"
+  "mail.adLink": "Deine Werbung: Trage hier Name, Link und Logo ein, die auf der Startseite der Veranstaltung erscheinen sollen: {url}",
+  "sch.title": "Programm",
+  "sch.left": "Noch {n} Plätze frei",
+  "sch.full": "Ausgebucht",
+  "sch.book": "Anmelden",
+  "sch.seats": "Platz für {n}",
+  "sch.ics": "Zum Kalender hinzufügen",
+  "sch.empty": "Das Programm ist noch nicht veröffentlicht."
 }

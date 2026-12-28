@@ -309,6 +309,21 @@ CREATE TABLE IF NOT EXISTS frontpage_items (
   enabled    BOOLEAN NOT NULL DEFAULT true
 );
 
+-- The event programme. addon_id links an entry that needs a sign-up to an extra (places and price live there).
+CREATE TABLE IF NOT EXISTS schedule_items (
+  id        SERIAL PRIMARY KEY,
+  day       TEXT NOT NULL,
+  starts    TEXT NOT NULL,
+  ends      TEXT NOT NULL DEFAULT '',
+  title     TEXT NOT NULL,
+  location  TEXT NOT NULL DEFAULT '',
+  speaker   TEXT NOT NULL DEFAULT '',
+  body      TEXT NOT NULL DEFAULT '',
+  addon_id  TEXT NOT NULL DEFAULT '',
+  seats     INTEGER NOT NULL DEFAULT 0,
+  enabled   BOOLEAN NOT NULL DEFAULT true
+);
+
 -- Partners, sponsors and advertisers shown at the bottom of the front page.
 -- source 'organizer': added by the organizer. source 'booking': created when a vendor books an advertising slot; the vendor fills in
 -- name, link, text and logo on a private page (token) and the organizer approves before anything is shown.

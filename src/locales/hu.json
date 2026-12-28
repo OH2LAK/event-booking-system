@@ -356,5 +356,12 @@
   "fp.ad.pending": "Szervezői jóváhagyásra vár",
   "fp.ad.approved": "Jóváhagyva, megjelenik a főoldalon",
   "js.adLink": "Add meg a hirdetésed adatait (név, hivatkozás, logó):",
-  "mail.adLink": "A hirdetésed: itt add meg az esemény főoldalán megjelenő nevet, hivatkozást és logót: {url}"
+  "mail.adLink": "A hirdetésed: itt add meg az esemény főoldalán megjelenő nevet, hivatkozást és logót: {url}",
+  "sch.title": "Program",
+  "sch.left": "Szabad helyek: {n}",
+  "sch.full": "Betelt",
+  "sch.book": "Jelentkezés",
+  "sch.seats": "Férőhely: {n}",
+  "sch.ics": "Hozzáadás a naptárhoz",
+  "sch.empty": "A program még nincs közzétéve."
 }

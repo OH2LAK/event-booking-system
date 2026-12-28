@@ -116,4 +116,27 @@ const plain = () => `${base()}
   .back{font-weight:800;text-decoration:none}
 `;
 
-module.exports = { booking, publicList, closed, plain };
+// Programme: a day-by-day list
+const programme = () => `${base()}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 var(--sans)}
+  .wrap{max-width:760px;margin:0 auto;padding:1rem 1rem 3rem}
+  .header{text-align:center;padding:1.8rem 1rem;margin:.6rem 0 1rem}
+${header()}
+  .back,.ics a{color:var(--accent2);font-weight:800;text-decoration:none}
+  .ics{text-align:center}
+  h2{font-weight:900;font-size:1.35rem;margin:1.8rem 0 .8rem;text-transform:capitalize}
+  h2::after{content:"";display:block;width:56px;height:6px;border-radius:9px;margin-top:.3rem;background:linear-gradient(90deg,#0fb5ae,#ffc43d,var(--accent))}
+  ol{list-style:none;margin:0;padding:0}
+  .item{display:grid;grid-template-columns:4.6rem 1fr;gap:.9rem;background:#fff;border-radius:18px;border-left:7px solid #0fb5ae;box-shadow:0 8px 24px rgba(16,48,58,.09);padding:.9rem 1.1rem;margin-bottom:.8rem}
+  .item:nth-child(4n+2){border-color:var(--accent)} .item:nth-child(4n+3){border-color:#ffc43d} .item:nth-child(4n){border-color:#7c5cff}
+  .time{font-weight:900;font-size:1.15rem} .time small{display:block;font-size:.85rem;font-weight:700;color:var(--muted)}
+  .what{min-width:0;overflow-wrap:anywhere} h3{margin:0 0 .2rem;font-size:1.15rem;line-height:1.3}
+  .where,.who{color:var(--muted);font-weight:700;font-size:.92rem} .what p{margin:.4rem 0 0}
+  .places{margin-top:.5rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .pill{background:#fff3c4;color:#3b2d00;border-radius:999px;padding:.1rem .75rem;font-weight:800;font-size:.85rem} .pill.full{background:#ffe0dc;color:#8a1c10}
+  .book{background:var(--accent);color:#fff;border-radius:999px;padding:.3rem 1rem;font-weight:900;font-size:.9rem;text-decoration:none}
+  .empty{text-align:center;color:var(--muted)}
+`;
+
+module.exports = { booking, publicList, closed, plain, programme };

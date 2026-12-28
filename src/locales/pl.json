@@ -356,5 +356,12 @@
   "fp.ad.pending": "Czeka na akceptację organizatora",
   "fp.ad.approved": "Zaakceptowano i widoczne na stronie głównej",
   "js.adLink": "Uzupełnij swoją reklamę (nazwa, link, logo):",
-  "mail.adLink": "Twoja reklama: uzupełnij tutaj nazwę, link i logo wyświetlane na stronie głównej wydarzenia: {url}"
+  "mail.adLink": "Twoja reklama: uzupełnij tutaj nazwę, link i logo wyświetlane na stronie głównej wydarzenia: {url}",
+  "sch.title": "Program",
+  "sch.left": "Wolne miejsca: {n}",
+  "sch.full": "Brak miejsc",
+  "sch.book": "Zapisz się",
+  "sch.seats": "Miejsc na sali: {n}",
+  "sch.ics": "Dodaj do kalendarza",
+  "sch.empty": "Program nie został jeszcze opublikowany."
 }

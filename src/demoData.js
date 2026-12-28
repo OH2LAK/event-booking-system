@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const eventConfig = require('./eventConfig');
 const frontpage = require('./frontpage');
+const schedule = require('./schedule');
 const structure = require('./structure');
 const currency = require('./currency');
 const service = require('./service');
@@ -46,6 +47,23 @@ async function seedFrontPage() {
   for (const [tier, name, logo, blurb] of partners) {
     check(await frontpage.savePartner({ tier, name, blurb, url: 'https://example.com', imageId: await picture(logo), status: 'approved' }));
   }
+}
+
+// Programme: the banquet and the tour are sign-ups through extras, the rest is open to all. Call after the extras exist.
+async function seedSchedule() {
+  const [FRI, SAT, SUN] = ['2027-05-14', '2027-05-15', '2027-05-16'];
+  const e = (day, starts, ends, title, location, more) => ({ day, starts, ends, title, location, enabled: true, ...more });
+  const r = await schedule.save([
+    e(FRI, '15:00', '18:00', 'Check-in and field station setup', 'Lawn'),
+    e(FRI, '19:00', '20:00', 'Welcome and opening', 'Main hall', { speaker: 'Example Radio Club', seats: 120 }),
+    e(SAT, '09:00', '15:00', 'Flea market', 'Sports hall', { body: 'Tables and trunk sales. Vendors can set up from 8:00.' }),
+    e(SAT, '10:00', '11:00', 'HF propagation this solar cycle', 'Main hall', { speaker: 'A. Speaker', body: 'What to expect on the higher bands and how to plan for it.', seats: 120 }),
+    e(SAT, '10:00', '12:00', 'Antenna demonstrations', 'Lawn', { body: 'Portable HF and VHF antennas, measured on the spot.' }),
+    e(SAT, '13:00', '14:30', 'Remote stations over IP', 'Room B', { speaker: 'B. Presenter', seats: 40 }),
+    e(SAT, '19:00', '23:00', 'Saturday banquet', 'Restaurant', { body: 'Three-course dinner and a relaxed evening.', addonId: 'banquet' }),
+    e(SUN, '10:00', '12:00', 'Guided tour to the radio museum', 'Meet at the hotel lobby', { addonId: 'tour' }),
+  ]);
+  if (!r.success) throw new Error(r.error);
 }
 
 async function seed() {
@@ -108,6 +126,7 @@ async function seed() {
     const k = await book(person('Karl Mock', 'DEMO11', 'DE'), { type: 'room', roomId: '2S' });
     await book(person('Liam Sample', 'DEMO12', 'FI'), { type: 'vendor', addons: [{ id: 'table', qty: 2, note: 'Used transceivers and antenna parts' }], tickets: ['Mia Helper'] });
     await seedFrontPage();
+    await seedSchedule();
     await service.updateBooking(d1.bookingRef, { RoomNumber: '101', Status: 'CHECKED_IN' }, false);
     await service.updateBooking(d2.bookingRef, { RoomNumber: '102' }, false);
     await service.updateBooking(k.bookingRef, { Status: 'CANCELLED' }, false);

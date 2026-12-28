@@ -117,7 +117,7 @@ ${announcement ? `<div class="notice">${esc(announcement)}</div>` : ''}
     <h1>${esc(name)}</h1>
     ${tagline ? `<p class="tag">${esc(tagline)}</p>` : ''}
     <div class="facts">${ev('DATES_TEXT') ? `<span>📅 ${esc(ev('DATES_TEXT'))}</span>` : ''}${ev('LOCATION') ? `<span>📍 ${esc(ev('LOCATION'))}</span>` : ''}</div>
-    <div class="cta"><a class="btn" href="/book${qs}">${t('fp.cta')}</a><a class="btn ghost" href="/book?public=1${qsAnd}">${t('fp.whoComing')}</a></div>
+    <div class="cta"><a class="btn" href="/book${qs}">${t('fp.cta')}</a><a class="btn ghost" href="/book?public=1${qsAnd}">${t('fp.whoComing')}</a>${data.programme ? `<a class="btn ghost" href="/program${qs}">${t('sch.title')}</a>` : ''}</div>
     ${open ? '' : `<div class="closed">${t('fp.regClosed')}</div>`}
   </div>
   <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,80 480,0 720,30 C960,60 1200,70 1440,20 L1440,70 L0,70 Z" fill="#f2fbf9"/></svg>
@@ -135,4 +135,4 @@ ${i18n.FIT_SCRIPT}
 </body></html>`;
 }
 
-module.exports = { buildFrontPage };
+module.exports = { buildFrontPage, registrationOpen };
