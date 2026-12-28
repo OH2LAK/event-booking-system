@@ -30,6 +30,7 @@ const router = express.Router();
 // Organizer upload (event setup account). The browser has already shrunk the picture; the server checks size and content.
 router.post('/api/media', rawImage, async (req, res) => {
   if (!auth.isAdmin(req) || !auth.isSetup(req)) return res.status(401).json({ success: false, error: 'An event setup account is required' });
+  if (demo.enabled) return res.status(400).json({ success: false, error: 'Uploading pictures is switched off in the demo.' });
   const r = await frontpage.storeImage(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0));
   if (r.error) return res.status(400).json({ success: false, error: r.error });
   res.json({ success: true, id: r.id });
@@ -107,9 +108,11 @@ router.get('/partner/:token', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 router.post('/partner/:token', async (req, res, next) => {
+  if (demo.enabled) return res.status(400).json({ success: false, error: 'Editing this page is switched off in the demo.' });
   try { res.set('Cache-Control', 'no-store'); res.json(await frontpage.submitPortal(req.params.token, req.body || {})); } catch (e) { next(e); }
 });
 router.post('/partner/:token/logo', rawImage, async (req, res, next) => {
+  if (demo.enabled) return res.status(400).json({ success: false, error: 'Editing this page is switched off in the demo.' });
   try {
     res.set('Cache-Control', 'no-store');
     const r = await frontpage.portalLogo(req.params.token, Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0));

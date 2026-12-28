@@ -28,6 +28,7 @@ const privacy = require('./privacy');
 const i18n = require('./i18n');
 const currency = require('./currency');
 const demo = require('./demo');
+const demoGuard = require('./demoGuard');
 const clientIp = require('./clientIp');
 const api = require('./api');
 const apiKeys = require('./apiKeys');
@@ -318,8 +319,13 @@ const ADMIN = {
 
 app.post('/api/rpc/:method', async (req, res) => {
   const method = req.params.method;
-  const args = Array.isArray(req.body && req.body.args) ? req.body.args : [];
+  let args = Array.isArray(req.body && req.body.args) ? req.body.args : [];
   try {
+    if (demo.enabled) { // no own words in the public demo, see demoGuard.js
+      const g = await demoGuard.check(method, args);
+      if (g.error) return res.json({ result: { success: false, error: g.error } });
+      args = g.args;
+    }
     if (Object.prototype.hasOwnProperty.call(PUBLIC, method)) return res.json({ result: await PUBLIC[method](...args) });
     if (Object.prototype.hasOwnProperty.call(USERS, method)) {
       if (!auth.isAdmin(req)) return res.status(401).json({ error: 'Not logged in' });
