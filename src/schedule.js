@@ -98,7 +98,8 @@ function fold(s) {
 function ics(list, { host, name }) {
   const local = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//event-booking-system//programme//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + icsText(name)];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//event-booking-system//programme//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + icsText(name),
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
   for (const i of list) {
     lines.push('BEGIN:VEVENT', `UID:programme-${i.id}@${host}`, 'DTSTAMP:' + stamp, 'DTSTART:' + local(i.day, i.starts));
     if (i.ends) lines.push('DTEND:' + local(i.day, i.ends));

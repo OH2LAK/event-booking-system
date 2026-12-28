@@ -363,6 +363,8 @@
   "sch.book": "S’inscrire",
   "sch.seats": "Salle de {n} places",
   "sch.ics": "Ajouter à votre agenda",
+  "sch.subscribe": "S’abonner (mise à jour automatique)",
+  "sch.subHelp": "Google Calendar ou Outlook : ajoutez un agenda à partir de cette adresse",
   "sch.empty": "Le programme n’est pas encore publié.",
   "sup.title": "Inscription aux activités du programme",
   "sup.already": "Déjà inscrit à l’événement ?",

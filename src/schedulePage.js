@@ -15,6 +15,11 @@ function buildSchedulePage(lang, switcher, items) {
   const t = (k, v) => esc(i18n.t(lang, k, v));
   const qs = i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : '';
   const name = i18n.ev(lang, 'EVENT_NAME');
+  // Calendar subscription: the same feed as the download, which calendar apps re-read so later changes show up
+  const feed = String(CONFIG.FRIENDLY_URL || '').replace(/\/+$/, '') + '/program.ics' + qs;
+  const webcal = feed.replace(/^https?:/i, 'webcal:');
+  const calendar = `<p class="ics"><a href="${esc(webcal)}">🔔 ${t('sch.subscribe')}</a> &nbsp; <a href="/program.ics${qs}">📅 ${t('sch.ics')}</a></p>
+<p class="ics feed">${t('sch.subHelp')}<br><code>${esc(feed)}</code></p>`;
   const entry = i => {
     let places = '';
     if (i.signUp) {
@@ -39,7 +44,7 @@ ${switcher || ''}
 <a class="back" href="/${qs}">${t('pub.back')}</a>
 <header class="header"><div class="header-badge">${t('sch.title')}</div><h1 class="event-name">${esc(name)}</h1>
 <div class="sub">${esc([i18n.ev(lang, 'DATES_TEXT'), i18n.ev(lang, 'LOCATION')].filter(Boolean).join(' · '))}</div></header>
-${items.length ? `<p class="ics"><a href="/program.ics${qs}">📅 ${t('sch.ics')}</a></p>${body}` : `<p class="empty">${t('sch.empty')}</p>`}
+${items.length ? `${calendar}${body}` : `<p class="empty">${t('sch.empty')}</p>`}
 ${items.some(i => i.signUp) ? `<p class="ics"><a href="/signup${qs}">${t('sup.manage')}</a></p>` : ''}
 </div></body></html>`;
 }

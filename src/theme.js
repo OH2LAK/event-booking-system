@@ -124,7 +124,7 @@ const programme = () => `${base()}
   .header{text-align:center;padding:1.8rem 1rem;margin:.6rem 0 1rem}
 ${header()}
   .back,.ics a{color:var(--accent2);font-weight:800;text-decoration:none}
-  .ics{text-align:center}
+  .ics{text-align:center}.ics a{display:inline-block;margin:.2rem .5rem}.ics.feed{font-size:.85rem;opacity:.8}.ics code{overflow-wrap:anywhere;user-select:all}
   h2{font-weight:900;font-size:1.35rem;margin:1.8rem 0 .8rem;text-transform:capitalize}
   h2::after{content:"";display:block;width:56px;height:6px;border-radius:9px;margin-top:.3rem;background:linear-gradient(90deg,#0fb5ae,#ffc43d,var(--accent))}
   ol{list-style:none;margin:0;padding:0}

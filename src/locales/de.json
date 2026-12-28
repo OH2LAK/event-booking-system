@@ -363,6 +363,8 @@
   "sch.book": "Anmelden",
   "sch.seats": "Platz für {n}",
   "sch.ics": "Zum Kalender hinzufügen",
+  "sch.subscribe": "Abonnieren (aktualisiert sich automatisch)",
+  "sch.subHelp": "Google Calendar oder Outlook: Kalender über diese Adresse hinzufügen",
   "sch.empty": "Das Programm ist noch nicht veröffentlicht.",
   "sup.title": "Anmeldung zu Programmpunkten",
   "sup.already": "Bereits für die Veranstaltung angemeldet?",

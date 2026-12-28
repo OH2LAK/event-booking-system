@@ -363,6 +363,8 @@
   "sch.book": "Skrá mig",
   "sch.seats": "Pláss fyrir {n}",
   "sch.ics": "Bæta í dagatalið",
+  "sch.subscribe": "Gerast áskrifandi (uppfærist sjálfkrafa)",
+  "sch.subHelp": "Google Calendar eða Outlook: bættu við dagatali frá þessari slóð",
   "sch.empty": "Dagskráin hefur ekki verið birt enn.",
   "sup.title": "Skráning á dagskrárliði",
   "sup.already": "Ertu þegar skráð(ur) á viðburðinn?",

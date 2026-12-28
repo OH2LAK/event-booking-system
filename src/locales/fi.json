@@ -363,6 +363,8 @@
   "sch.book": "Ilmoittaudu",
   "sch.seats": "Tilaa {n} hengelle",
   "sch.ics": "Lisää kalenteriin",
+  "sch.subscribe": "Tilaa kalenteri (päivittyy itsestään)",
+  "sch.subHelp": "Google Calendar tai Outlook: lisää kalenteri tästä osoitteesta",
   "sch.empty": "Ohjelmaa ei ole vielä julkaistu.",
   "sup.title": "Ilmoittaudu ohjelmaan",
   "sup.already": "Oletko jo ilmoittautunut tapahtumaan?",

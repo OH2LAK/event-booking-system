@@ -363,6 +363,8 @@
   "sch.book": "Sign up",
   "sch.seats": "Room for {n}",
   "sch.ics": "Add to your calendar",
+  "sch.subscribe": "Subscribe (updates automatically)",
+  "sch.subHelp": "Google Calendar or Outlook: add a calendar from this address",
   "sch.empty": "The programme has not been published yet.",
   "sup.title": "Sign up for programme items",
   "sup.already": "Already registered for the event?",

@@ -363,6 +363,8 @@
   "sch.book": "Registreeru",
   "sch.seats": "Ruumi {n} inimesele",
   "sch.ics": "Lisa kalendrisse",
+  "sch.subscribe": "Telli kalender (uueneb automaatselt)",
+  "sch.subHelp": "Google Calendar või Outlook: lisa kalender sellelt aadressilt",
   "sch.empty": "Kava pole veel avaldatud.",
   "sup.title": "Registreeru programmi",
   "sup.already": "Oled üritusele juba registreerunud?",

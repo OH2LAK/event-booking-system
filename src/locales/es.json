@@ -363,6 +363,8 @@
   "sch.book": "Inscribirse",
   "sch.seats": "Aforo: {n}",
   "sch.ics": "Añadir al calendario",
+  "sch.subscribe": "Suscribirse (se actualiza solo)",
+  "sch.subHelp": "Google Calendar u Outlook: añada un calendario desde esta dirección",
   "sch.empty": "El programa aún no se ha publicado.",
   "sup.title": "Inscripción en actividades del programa",
   "sup.already": "¿Ya te has inscrito en el evento?",

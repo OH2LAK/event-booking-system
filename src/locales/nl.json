@@ -363,6 +363,8 @@
   "sch.book": "Aanmelden",
   "sch.seats": "Plaats voor {n}",
   "sch.ics": "Aan je agenda toevoegen",
+  "sch.subscribe": "Abonneren (wordt automatisch bijgewerkt)",
+  "sch.subHelp": "Google Calendar of Outlook: voeg een agenda toe via dit adres",
   "sch.empty": "Het programma is nog niet gepubliceerd.",
   "sup.title": "Aanmelden voor programmaonderdelen",
   "sup.already": "Al aangemeld voor het evenement?",

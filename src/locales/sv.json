@@ -363,6 +363,8 @@
   "sch.book": "Anmäl dig",
   "sch.seats": "Plats för {n}",
   "sch.ics": "Lägg till i din kalender",
+  "sch.subscribe": "Prenumerera (uppdateras automatiskt)",
+  "sch.subHelp": "Google Calendar eller Outlook: lägg till en kalender från denna adress",
   "sch.empty": "Programmet har inte publicerats ännu.",
   "sup.title": "Anmäl dig till programpunkter",
   "sup.already": "Redan anmäld till evenemanget?",

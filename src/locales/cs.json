@@ -363,6 +363,8 @@
   "sch.book": "Přihlásit se",
   "sch.seats": "Kapacita: {n}",
   "sch.ics": "Přidat do kalendáře",
+  "sch.subscribe": "Odebírat (aktualizuje se automaticky)",
+  "sch.subHelp": "Google Calendar nebo Outlook: přidejte kalendář z této adresy",
   "sch.empty": "Program zatím nebyl zveřejněn.",
   "sup.title": "Přihlášení na body programu",
   "sup.already": "Už jste na akci přihlášeni?",

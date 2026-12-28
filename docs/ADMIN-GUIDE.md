@@ -119,7 +119,7 @@ Set it up in **Front page** on the setup page:
 - Everything here is public. PDF upload is switched off in the demo, which comes with an example site map.
 
 ## 1d. Programme (setup page, Event > Programme)
-What happens, when and where. Guests see the shown entries at `/program`, grouped by day, with an "Add to your calendar" download; the front page gets a button when there is at least one entry.
+What happens, when and where. Guests see the shown entries at `/program`, grouped by day, with an "Add to your calendar" download and a calendar subscription (`webcal://`) that picks up later changes (how often depends on the calendar app); the front page gets a button when there is at least one entry.
 - Every entry has a date, a start time and a title; end time, place, speaker and description are optional. An entry cannot run past midnight: split it.
 - **Limited places:** create the item under Extras (places and price are set there) and pick it in "Sign-up through an extra". The programme then shows the places left and a sign-up button. New guests can pick the extra while booking.
 - **Already registered guests** use `/signup`: they give the email address of their booking and get a personal link (valid 2 days). On that page they choose a quantity and press Confirm; they get a summary by email. Opening the link alone changes nothing.

@@ -363,6 +363,8 @@
   "sch.book": "Registruotis",
   "sch.seats": "Telpa {n}",
   "sch.ics": "Įtraukti į kalendorių",
+  "sch.subscribe": "Prenumeruoti (atnaujinama automatiškai)",
+  "sch.subHelp": "Google Calendar arba Outlook: pridėkite kalendorių iš šio adreso",
   "sch.empty": "Programa dar nepaskelbta.",
   "sup.title": "Registracija į programos renginius",
   "sup.already": "Jau užsiregistravote į renginį?",

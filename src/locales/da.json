@@ -363,6 +363,8 @@
   "sch.book": "Tilmeld dig",
   "sch.seats": "Plads til {n}",
   "sch.ics": "Føj til din kalender",
+  "sch.subscribe": "Abonnér (opdateres automatisk)",
+  "sch.subHelp": "Google Calendar eller Outlook: tilføj en kalender fra denne adresse",
   "sch.empty": "Programmet er ikke offentliggjort endnu.",
   "sup.title": "Tilmeld dig programpunkter",
   "sup.already": "Allerede tilmeldt arrangementet?",
