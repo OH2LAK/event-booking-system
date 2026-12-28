@@ -386,5 +386,13 @@
   "sup.mailLink": "Sveiki, {name}!\n\nAr šo personīgo saiti vari pieteikties programmas punktiem vai mainīt izvēli:\n{link}\n\nSaite derīga līdz {date}. Nepārsūti to. Ja to nepieprasīji, vari ziņu ignorēt.",
   "sup.mailInvite": "Sveiki, {name}!\n\nTu esi reģistrējies pasākumam {event}. Tagad vari pieteikties arī: {item}\n\n{link}\n\nVieta netiek rezervēta, kamēr nenospied Apstiprināt. Saite derīga līdz {date}. Nepārsūti to.",
   "sup.mailDoneSubject": "{event}: pieteikums apstiprināts",
-  "sup.mailDone": "Sveiki, {name}!\n\nTava programmas izvēle tagad:\n{list}\n\n{total}"
+  "sup.mailDone": "Sveiki, {name}!\n\nTava programmas izvēle tagad:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in frekvence",
+  "fp.staffFreq": "Sazināties ar rīkotājiem",
+  "fp.contacts": "Rīkotāju kontakti",
+  "fp.safety": "Drošības plāns",
+  "fp.safetyPdf": "Atvērt drošības plānu (PDF)",
+  "fp.safetyLink": "Drošības plāns tīmeklī",
+  "fp.phone": "Tālrunis",
+  "fp.email": "E-pasts"
 }

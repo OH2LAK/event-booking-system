@@ -4,6 +4,7 @@
 const { CONFIG } = require('./config');
 const i18n = require('./i18n');
 const modules = require('./modules');
+const onsite = require('./onsite');
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const paras = s => String(s || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
@@ -108,7 +109,7 @@ function buildFrontPage(lang, switcher, settings, data) {
   return `<!DOCTYPE html><html lang="${esc(lang)}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><meta name="description" content="${esc(tagline || [ev('DATES_TEXT'), ev('LOCATION')].filter(Boolean).join(' · '))}">
 <meta property="og:title" content="${esc(name)}"><meta property="og:description" content="${esc(tagline || ev('DATES_TEXT'))}"><meta property="og:type" content="website">${ogImage}
-<style>${CSS.replace('ACCENT', accent)}${heroId ? '' : ''}</style></head><body>
+<style>${CSS.replace('ACCENT', accent)}${onsite.CSS}${heroId ? '' : ''}</style></head><body>
 ${announcement ? `<div class="notice">${esc(announcement)}</div>` : ''}
 <header class="hero${heroId ? ' img' : ''}"${heroId ? ` style="--hero:url('${media(heroId)}')"` : ''}>
   ${switcher ? `<div class="top">${switcher}</div>` : ''}
@@ -124,6 +125,7 @@ ${announcement ? `<div class="notice">${esc(announcement)}</div>` : ''}
 </header>
 <main>
 ${infoHtml ? `<div class="wrap"><div class="info">${infoHtml}</div></div>` : ''}
+${onsite.block(lang, onsite.info(lang))}
 ${welcome ? `<section class="block"><div class="wrap narrow prose">${paras(welcome)}</div></section>` : ''}
 ${cards ? `<section class="block" id="highlights"><div class="wrap"><h2>${t('fp.highlights')}</h2><div class="cards">${cards}</div></div></section>` : ''}
 ${gallery ? `<section class="block" id="gallery"><div class="wrap"><h2>${t('fp.gallery')}</h2><div class="gal">${gallery}</div></div></section>${boxes}` : ''}

@@ -87,7 +87,7 @@ async function eraseBooking(ref, opts) {
     const cur = await client.query('SELECT * FROM bookings WHERE booking_ref = $1', [ref]);
     if (!cur.rows.length) return { success: false, error: 'Booking was already erased' };
     await client.query('DELETE FROM bookings WHERE booking_ref = $1', [ref]);
-    await client.query("DELETE FROM site_images WHERE id NOT IN (SELECT image_id FROM partners WHERE image_id IS NOT NULL UNION SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL)");
+    await client.query("DELETE FROM site_images WHERE id NOT IN (SELECT image_id FROM partners WHERE image_id IS NOT NULL UNION SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL UNION SELECT NULLIF(config->>'SAFETY_FILE','')::int FROM event_config WHERE NULLIF(config->>'SAFETY_FILE','') IS NOT NULL)");
     const logRows = await scrubLog(client, cur.rows[0]);
     return { success: true, logRows };
   });
@@ -149,7 +149,7 @@ async function shutdownErase(opts) {
 
   await db.withBookingLock(async client => {
     await client.query('DELETE FROM bookings'); // advertising partners of bookings go with them
-    await client.query("DELETE FROM site_images WHERE id NOT IN (SELECT image_id FROM partners WHERE image_id IS NOT NULL UNION SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL)");
+    await client.query("DELETE FROM site_images WHERE id NOT IN (SELECT image_id FROM partners WHERE image_id IS NOT NULL UNION SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL UNION SELECT NULLIF(config->>'SAFETY_FILE','')::int FROM event_config WHERE NULLIF(config->>'SAFETY_FILE','') IS NOT NULL)");
     await client.query('DELETE FROM event_log');
     // Integrations end with the event: no queued personal data, no working keys, no active webhooks
     await client.query('DELETE FROM webhook_deliveries');

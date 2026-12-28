@@ -386,5 +386,13 @@
   "sup.mailLink": "Kedves {name}!\n\nEzzel a személyes linkkel jelentkezhet programpontokra, vagy módosíthatja választását:\n{link}\n\nA link eddig érvényes: {date}. Ne továbbítsa. Ha nem Ön kérte, hagyja figyelmen kívül.",
   "sup.mailInvite": "Kedves {name}!\n\nÖn jelentkezett a(z) {event} rendezvényre. Mostantól erre is jelentkezhet: {item}\n\n{link}\n\nA hely csak a Megerősítés megnyomása után foglalódik le. A link eddig érvényes: {date}. Ne továbbítsa.",
   "sup.mailDoneSubject": "{event}: jelentkezés megerősítve",
-  "sup.mailDone": "Kedves {name}!\n\nJelenlegi programválasztása:\n{list}\n\n{total}"
+  "sup.mailDone": "Kedves {name}!\n\nJelenlegi programválasztása:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in frekvencia",
+  "fp.staffFreq": "A szervezők elérése",
+  "fp.contacts": "A szervezők elérhetőségei",
+  "fp.safety": "Biztonsági terv",
+  "fp.safetyPdf": "Biztonsági terv megnyitása (PDF)",
+  "fp.safetyLink": "Biztonsági terv az interneten",
+  "fp.phone": "Telefon",
+  "fp.email": "E-mail"
 }

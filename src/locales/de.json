@@ -386,5 +386,13 @@
   "sup.mailLink": "Hallo {name},\n\nmit diesem persönlichen Link kannst du dich zu Programmpunkten anmelden oder deine Wahl ändern:\n{link}\n\nDer Link gilt bis {date}. Leite ihn nicht weiter. Wenn du ihn nicht angefordert hast, ignoriere diese Nachricht.",
   "sup.mailInvite": "Hallo {name},\n\ndu bist für {event} angemeldet. Jetzt kannst du dich auch anmelden für: {item}\n\n{link}\n\nEin Platz wird erst reserviert, wenn du Bestätigen drückst. Der Link gilt bis {date}. Leite ihn nicht weiter.",
   "sup.mailDoneSubject": "{event}: Anmeldung bestätigt",
-  "sup.mailDone": "Hallo {name},\n\ndeine Programmwahl ist jetzt:\n{list}\n\n{total}"
+  "sup.mailDone": "Hallo {name},\n\ndeine Programmwahl ist jetzt:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in-Frequenz",
+  "fp.staffFreq": "Die Veranstalter erreichen",
+  "fp.contacts": "Kontakt zu den Veranstaltern",
+  "fp.safety": "Sicherheitskonzept",
+  "fp.safetyPdf": "Sicherheitskonzept öffnen (PDF)",
+  "fp.safetyLink": "Sicherheitskonzept online",
+  "fp.phone": "Telefon",
+  "fp.email": "E-Mail"
 }

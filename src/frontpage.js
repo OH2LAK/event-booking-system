@@ -48,7 +48,7 @@ async function storeImage(buf) {
 async function getImage(id) {
   id = parseInt(id, 10);
   if (!(id > 0)) return null;
-  const r = await db.query('SELECT mime, data FROM site_images WHERE id = $1', [id]);
+  const r = await db.query("SELECT mime, data FROM site_images WHERE id = $1 AND mime LIKE 'image/%'", [id]);
   return r.rows[0] || null;
 }
 // Pictures that nothing refers to any more (replaced, removed, or their booking was erased)
@@ -57,9 +57,25 @@ async function gc() {
   await db.query(`DELETE FROM site_images WHERE created_at < now() - interval '1 hour' AND id NOT IN (
     SELECT image_id FROM frontpage_items WHERE image_id IS NOT NULL
     UNION SELECT image_id FROM partners WHERE image_id IS NOT NULL
-    UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL)`);
+    UNION SELECT NULLIF(config->>'HERO_IMAGE','')::int FROM event_config WHERE NULLIF(config->>'HERO_IMAGE','') IS NOT NULL UNION SELECT NULLIF(config->>'SAFETY_FILE','')::int FROM event_config WHERE NULLIF(config->>'SAFETY_FILE','') IS NOT NULL)`);
 }
-const imageExists = async id => id > 0 && (await db.query('SELECT 1 FROM site_images WHERE id = $1', [id])).rows.length > 0;
+const imageExists = async id => id > 0 && (await db.query("SELECT 1 FROM site_images WHERE id = $1 AND mime LIKE 'image/%'", [id])).rows.length > 0;
+
+// ---- the safety plan document (PDF only, checked by content) ----
+const MAX_PDF = 5 * 1024 * 1024;
+async function storePdf(buf) {
+  if (!Buffer.isBuffer(buf) || !buf.length) return { error: 'No file received' };
+  if (buf.length > MAX_PDF) return { error: 'The file is too large (maximum 5 MB)' };
+  if (buf.slice(0, 5).toString('latin1') !== '%PDF-') return { error: 'Only PDF files are accepted' };
+  const r = await db.query("INSERT INTO site_images (mime, data, bytes) VALUES ('application/pdf',$1,$2) RETURNING id", [buf, buf.length]);
+  return { id: r.rows[0].id };
+}
+async function getPdf(id) {
+  id = parseInt(id, 10);
+  if (!(id > 0)) return null;
+  const r = await db.query("SELECT data FROM site_images WHERE id = $1 AND mime = 'application/pdf'", [id]);
+  return r.rows[0] ? r.rows[0].data : null;
+}
 
 // ---- highlights and gallery (organizer) ----
 async function saveItems(kind, list) {
@@ -205,4 +221,4 @@ async function overview() {
   return { success: true, highlights: cache.highlights, gallery: cache.gallery, partners: await listPartners(), maxItems: MAX_ITEMS };
 }
 
-module.exports = { load, storeImage, getImage, gc, saveItems, listPartners, savePartner, deletePartner, publicData, syncAdSlot, portalUrl, byToken, submitPortal, portalLogo, overview, sniff, MAX_IMAGE };
+module.exports = { load, storePdf, getPdf, storeImage, getImage, gc, saveItems, listPartners, savePartner, deletePartner, publicData, syncAdSlot, portalUrl, byToken, submitPortal, portalLogo, overview, sniff, MAX_IMAGE };

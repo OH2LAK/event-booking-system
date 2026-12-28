@@ -20,6 +20,8 @@ const TREE = [
   { id: 'frontpage', title: 'Front page', icon: '🏠', children: [
     { id: 'hero', title: 'Welcome and main picture', lead: 'The first page visitors see at the address of your event: the name, a welcome line and text, and a big picture. Booking is one button away.',
       items: [{ block: 'fp-link' }, { group: 'Front page' }] },
+    { id: 'onsite', title: 'Talk-in, contacts and safety', lead: 'On the front page: the talk-in frequency, how to reach the organizers and the safety plan.',
+      items: [{ group: 'Radio talk-in' }, { group: 'Organizer contacts' }, { group: 'Safety plan' }] },
     { id: 'highlights', title: 'Highlights', lead: 'What is going on: attractions, shows, talks, the flea market.', items: [{ host: 'fp-highlights' }] },
     { id: 'gallery', title: 'Gallery', lead: 'Pictures from earlier years or of the venue.', items: [{ host: 'fp-gallery' }] },
     { id: 'partners', title: 'Partners and ads', lead: 'Sponsors, partners and the advertisements vendors have booked.', items: [{ host: 'fp-partners' }] },

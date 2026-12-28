@@ -35,6 +35,17 @@ router.post('/api/media', rawImage, async (req, res) => {
   res.json({ success: true, id: r.id });
 });
 
+// The safety plan PDF. Not in the public demo: its setup password is public, so anyone could publish a file there.
+router.post('/api/document', express.raw({ type: 'application/pdf', limit: '5mb' }), async (req, res, next) => {
+  try {
+    if (!auth.isAdmin(req) || !auth.isSetup(req)) return res.status(401).json({ success: false, error: 'An event setup account is required' });
+    if (demo.enabled) return res.status(400).json({ success: false, error: 'Uploading documents is switched off in the demo.' });
+    const r = await frontpage.storePdf(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0));
+    if (r.error) return res.status(400).json({ success: false, error: r.error });
+    res.json({ success: true, id: r.id });
+  } catch (e) { next(e); }
+});
+
 function portalPage(p, lang, sw) {
   const t = k => esc(i18n.t(lang, k));
   const status = p.status === 'approved' ? t('fp.ad.approved') : t('fp.ad.pending');

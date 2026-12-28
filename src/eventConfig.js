@@ -22,6 +22,15 @@ const FIELDS = [
   { group: 'Front page', key: 'WELCOME_TEXT', label: 'Welcome text', type: 'textarea', max: 2000, help: 'Shown on the front page under the title. A blank line starts a new paragraph.' },
   { group: 'Front page', key: 'HERO_IMAGE', label: 'Main picture', type: 'image', max: 10, help: 'Shown behind the event name. A wide picture works best; it is shrunk in your browser before it is uploaded.' },
   { group: 'Front page', key: 'FP_SHOW_EXHIBITORS', label: 'List of exhibitors', type: 'select', max: 3, options: [['yes', 'Show vendors who agreed to be listed'], ['no', 'Do not show']], help: 'Only vendors who ticked the publish consent are listed, with the first name and what they said they will sell.' },
+  { group: 'Radio talk-in', key: 'TALKIN_SHOW', label: 'Hand-held radio on the front page', type: 'select', max: 3, options: [['no', 'Off'], ['yes', 'On']], help: 'Shows the two frequencies below on the screen of a hand-held radio. Switched off, neither of them is shown.' },
+  { group: 'Radio talk-in', key: 'TALKIN_TEXT', label: 'Talk-in frequency', type: 'textarea', max: 250, help: 'Free text, e.g. "146.940 MHz (-600, PL 123.0)" and on the next line "DARA/Hamvention Talk-In Frequency". The first frequency is shown large.' },
+  { group: 'Radio talk-in', key: 'STAFF_FREQ', label: 'Frequency to reach the organizers (optional)', type: 'textarea', max: 150 },
+  { group: 'Organizer contacts', key: 'CONTACT_PHONE', label: 'Phone', type: 'text', max: 40, help: 'Public: everyone can see the contacts page.' },
+  { group: 'Organizer contacts', key: 'CONTACT_EMAIL', label: 'Public contact email', type: 'email', max: 150, help: 'Empty = the organizer email under "Contact and email".' },
+  { group: 'Organizer contacts', key: 'CONTACT_INFO', label: 'Other contacts and information', type: 'textarea', max: 800, help: 'For example names and roles, more phone numbers, where the info desk is.' },
+  { group: 'Safety plan', key: 'SAFETY_FILE', label: 'Safety plan (PDF)', type: 'pdf', max: 10, help: 'At most 5 MB. Public: leave out personal details that visitors should not see.' },
+  { group: 'Safety plan', key: 'SAFETY_URL', label: 'Safety plan link (URL)', type: 'url', max: 300, help: 'Use this if the plan is published elsewhere.' },
+  { group: 'Safety plan', key: 'SAFETY_TEXT', label: 'Key safety information', type: 'textarea', max: 1500, help: 'For example the emergency number, the assembly point and where first aid is.' },
   { group: 'Event profile and modules', key: 'EVENT_PROFILE', label: 'Event profile', type: 'select', max: 12, options: Object.keys(M.PROFILES).map(k => [k, M.PROFILES[k].label]), help: 'A profile is only a starting point: it sets the switches below. You can change any switch afterwards, so mixed events (for example a hamfest with camping) work too.' },
   { group: 'Event profile and modules', key: 'MOD_ROOMS', label: 'Rooms and single beds', type: 'select', max: 3, options: [['yes', 'On'], ['no', 'Off']], help: 'Hotel rooms, joining a room and single-bed bookings.' },
   { group: 'Event profile and modules', key: 'MOD_CAMPING', label: 'Camping', type: 'select', max: 3, options: [['yes', 'On'], ['no', 'Off']], help: 'Camper van and tent spots.' },
@@ -117,8 +126,8 @@ function validate(input) {
       v = v || (f.options.some(o => o[0] === BASE[f.key]) ? BASE[f.key] : f.options[0][0]);
       if (!f.options.some(o => o[0] === v)) return { error: `${f.label}: choose one of the listed values` };
     }
-    if (f.type === 'image') {
-      if (v && !/^\d{1,9}$/.test(v)) return { error: `${f.label}: invalid picture` };
+    if (f.type === 'image' || f.type === 'pdf') {
+      if (v && !/^\d{1,9}$/.test(v)) return { error: `${f.label}: invalid file` };
     }
     if (f.type === 'country') {
       v = v.toUpperCase();

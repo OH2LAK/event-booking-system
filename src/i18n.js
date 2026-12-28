@@ -93,7 +93,7 @@ function content(lang, key, original) {
   const o = overrides[lang] && overrides[lang]['content.' + key];
   return o !== undefined && o !== '' ? o : original;
 }
-const EVENT_KEYS = ['TAGLINE', 'WELCOME_TEXT', 'EVENT_NAME', 'ORGANIZER', 'LOCATION', 'DATES_TEXT', 'CHECKIN_TIME', 'CHECKOUT_TIME', 'HOME_LABEL', 'PAYMENT_INFO'];
+const EVENT_KEYS = ['TAGLINE', 'WELCOME_TEXT', 'EVENT_NAME', 'ORGANIZER', 'LOCATION', 'DATES_TEXT', 'CHECKIN_TIME', 'CHECKOUT_TIME', 'HOME_LABEL', 'PAYMENT_INFO', 'TALKIN_TEXT', 'STAFF_FREQ', 'CONTACT_INFO', 'SAFETY_TEXT'];
 const ev = (lang, key) => content(lang, 'event.' + key, CONFIG[key]);
 const SETTING_KEYS = ['ANNOUNCEMENT', 'CLOSED_MESSAGE', 'CAMPER_INFO', 'TENT_INFO', 'PRICE_DISCLAIMER'];
 

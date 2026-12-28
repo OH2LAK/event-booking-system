@@ -386,5 +386,13 @@
   "sup.mailLink": "Hallo {name},\n\nMet deze persoonlijke link kun je je aanmelden voor programmaonderdelen of je keuzes wijzigen:\n{link}\n\nDe link werkt tot {date}. Stuur hem niet door. Heb je er niet om gevraagd, negeer dan dit bericht.",
   "sup.mailInvite": "Hallo {name},\n\nJe bent aangemeld voor {event}. Je kunt je nu ook aanmelden voor: {item}\n\n{link}\n\nEr wordt niets gereserveerd totdat je op Bevestigen drukt. De link werkt tot {date}. Stuur hem niet door.",
   "sup.mailDoneSubject": "{event}: aanmelding bevestigd",
-  "sup.mailDone": "Hallo {name},\n\nJe programmakeuzes zijn nu:\n{list}\n\n{total}"
+  "sup.mailDone": "Hallo {name},\n\nJe programmakeuzes zijn nu:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in-frequentie",
+  "fp.staffFreq": "De organisatie bereiken",
+  "fp.contacts": "Contact met de organisatie",
+  "fp.safety": "Veiligheidsplan",
+  "fp.safetyPdf": "Veiligheidsplan openen (PDF)",
+  "fp.safetyLink": "Veiligheidsplan online",
+  "fp.phone": "Telefoon",
+  "fp.email": "E-mail"
 }

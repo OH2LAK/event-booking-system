@@ -386,5 +386,13 @@
   "sup.mailLink": "Tere {name},\n\nSelle isikliku lingiga saad programmi registreeruda või valikuid muuta:\n{link}\n\nLink kehtib kuni {date}. Ära edasta seda. Kui sa linki ei küsinud, võid kirja eirata.",
   "sup.mailInvite": "Tere {name},\n\nOled registreerunud üritusele {event}. Nüüd saad registreeruda ka: {item}\n\n{link}\n\nKohta ei broneerita enne, kui vajutad Kinnita. Link kehtib kuni {date}. Ära edasta seda.",
   "sup.mailDoneSubject": "{event}: registreering kinnitatud",
-  "sup.mailDone": "Tere {name},\n\nSinu programmivalikud on nüüd:\n{list}\n\n{total}"
+  "sup.mailDone": "Tere {name},\n\nSinu programmivalikud on nüüd:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in sagedus",
+  "fp.staffFreq": "Korraldajad saad kätte",
+  "fp.contacts": "Korraldajate kontaktid",
+  "fp.safety": "Ohutusplaan",
+  "fp.safetyPdf": "Ava ohutusplaan (PDF)",
+  "fp.safetyLink": "Ohutusplaan veebis",
+  "fp.phone": "Telefon",
+  "fp.email": "E-post"
 }

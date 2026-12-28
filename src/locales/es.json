@@ -386,5 +386,13 @@
   "sup.mailLink": "Hola {name},\n\nCon este enlace personal puedes apuntarte a actividades o cambiar tu selección:\n{link}\n\nEl enlace funciona hasta {date}. No lo reenvíes. Si no lo has pedido, ignora este mensaje.",
   "sup.mailInvite": "Hola {name},\n\nEstás inscrito en {event}. Ahora también puedes apuntarte a: {item}\n\n{link}\n\nNo se reserva nada hasta que pulses Confirmar. El enlace funciona hasta {date}. No lo reenvíes.",
   "sup.mailDoneSubject": "{event}: inscripción confirmada",
-  "sup.mailDone": "Hola {name},\n\nTu selección ahora es:\n{list}\n\n{total}"
+  "sup.mailDone": "Hola {name},\n\nTu selección ahora es:\n{list}\n\n{total}",
+  "fp.talkin": "Frecuencia talk-in",
+  "fp.staffFreq": "Para contactar con la organización",
+  "fp.contacts": "Contacto de la organización",
+  "fp.safety": "Plan de seguridad",
+  "fp.safetyPdf": "Abrir el plan de seguridad (PDF)",
+  "fp.safetyLink": "Plan de seguridad en línea",
+  "fp.phone": "Teléfono",
+  "fp.email": "Correo electrónico"
 }

@@ -386,5 +386,13 @@
   "sup.mailLink": "Witaj {name},\n\nTym osobistym linkiem możesz zapisać się na punkty programu lub zmienić zapisy:\n{link}\n\nLink działa do {date}. Nie przekazuj go dalej. Jeśli o niego nie prosiłeś, zignoruj tę wiadomość.",
   "sup.mailInvite": "Witaj {name},\n\nMasz zgłoszenie na {event}. Możesz teraz zapisać się także na: {item}\n\n{link}\n\nMiejsce nie jest rezerwowane, dopóki nie naciśniesz Potwierdź. Link działa do {date}. Nie przekazuj go dalej.",
   "sup.mailDoneSubject": "{event}: zapis potwierdzony",
-  "sup.mailDone": "Witaj {name},\n\nTwoje zapisy to teraz:\n{list}\n\n{total}"
+  "sup.mailDone": "Witaj {name},\n\nTwoje zapisy to teraz:\n{list}\n\n{total}",
+  "fp.talkin": "Częstotliwość talk-in",
+  "fp.staffFreq": "Kontakt z organizatorami",
+  "fp.contacts": "Kontakt do organizatorów",
+  "fp.safety": "Plan bezpieczeństwa",
+  "fp.safetyPdf": "Otwórz plan bezpieczeństwa (PDF)",
+  "fp.safetyLink": "Plan bezpieczeństwa online",
+  "fp.phone": "Telefon",
+  "fp.email": "E-mail"
 }

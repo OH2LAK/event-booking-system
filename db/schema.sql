@@ -298,6 +298,10 @@ CREATE TABLE IF NOT EXISTS site_images (
 );
 
 -- Highlight cards ("magician, bearded lady ...") and gallery pictures, in the order shown.
+-- the same table also holds the safety plan PDF
+ALTER TABLE site_images DROP CONSTRAINT IF EXISTS site_images_mime_check;
+ALTER TABLE site_images ADD CONSTRAINT site_images_mime_check CHECK (mime IN ('image/png','image/jpeg','image/webp','application/pdf'));
+
 CREATE TABLE IF NOT EXISTS frontpage_items (
   id         SERIAL PRIMARY KEY,
   kind       TEXT NOT NULL CHECK (kind IN ('highlight','gallery')),

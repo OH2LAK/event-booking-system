@@ -386,5 +386,13 @@
   "sup.mailLink": "Halló {name},\n\nMeð þessum persónulega hlekk getur þú skráð þig á dagskrárliði eða breytt vali þínu:\n{link}\n\nHlekkurinn gildir til {date}. Ekki áframsenda hann. Ef þú baðst ekki um hann geturðu hunsað skilaboðin.",
   "sup.mailInvite": "Halló {name},\n\nÞú ert skráð(ur) á {event}. Nú geturðu einnig skráð þig á: {item}\n\n{link}\n\nEkkert sæti er tekið frá fyrr en þú ýtir á Staðfesta. Hlekkurinn gildir til {date}. Ekki áframsenda hann.",
   "sup.mailDoneSubject": "{event}: skráning staðfest",
-  "sup.mailDone": "Halló {name},\n\nDagskrárvalið þitt er nú:\n{list}\n\n{total}"
+  "sup.mailDone": "Halló {name},\n\nDagskrárvalið þitt er nú:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in tíðni",
+  "fp.staffFreq": "Náðu í skipuleggjendur",
+  "fp.contacts": "Tengiliðir skipuleggjenda",
+  "fp.safety": "Öryggisáætlun",
+  "fp.safetyPdf": "Opna öryggisáætlun (PDF)",
+  "fp.safetyLink": "Öryggisáætlun á netinu",
+  "fp.phone": "Sími",
+  "fp.email": "Netfang"
 }

@@ -386,5 +386,13 @@
   "sup.mailLink": "Dobrý den, {name},\n\ntímto osobním odkazem se můžete přihlásit na body programu nebo změnit svůj výběr:\n{link}\n\nOdkaz platí do {date}. Nepřeposílejte ho. Pokud jste o něj nežádali, zprávu ignorujte.",
   "sup.mailInvite": "Dobrý den, {name},\n\njste přihlášeni na {event}. Nyní se můžete přihlásit také na: {item}\n\n{link}\n\nMísto se nerezervuje, dokud nestisknete Potvrdit. Odkaz platí do {date}. Nepřeposílejte ho.",
   "sup.mailDoneSubject": "{event}: přihlášení potvrzeno",
-  "sup.mailDone": "Dobrý den, {name},\n\nváš výběr je nyní:\n{list}\n\n{total}"
+  "sup.mailDone": "Dobrý den, {name},\n\nváš výběr je nyní:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in frekvence",
+  "fp.staffFreq": "Spojení na pořadatele",
+  "fp.contacts": "Kontakty na pořadatele",
+  "fp.safety": "Bezpečnostní plán",
+  "fp.safetyPdf": "Otevřít bezpečnostní plán (PDF)",
+  "fp.safetyLink": "Bezpečnostní plán online",
+  "fp.phone": "Telefon",
+  "fp.email": "E-mail"
 }

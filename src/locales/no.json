@@ -386,5 +386,13 @@
   "sup.mailLink": "Hei {name},\n\nMed denne personlige lenken kan du melde deg på programposter eller endre valgene:\n{link}\n\nLenken gjelder til {date}. Ikke videresend den. Hvis du ikke ba om den, kan du se bort fra meldingen.",
   "sup.mailInvite": "Hei {name},\n\nDu er påmeldt {event}. Nå kan du også melde deg på: {item}\n\n{link}\n\nIngen plass reserveres før du trykker Bekreft. Lenken gjelder til {date}. Ikke videresend den.",
   "sup.mailDoneSubject": "{event}: påmelding bekreftet",
-  "sup.mailDone": "Hei {name},\n\nProgramvalgene dine er nå:\n{list}\n\n{total}"
+  "sup.mailDone": "Hei {name},\n\nProgramvalgene dine er nå:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in-frekvens",
+  "fp.staffFreq": "Nå arrangørene",
+  "fp.contacts": "Kontakt arrangørene",
+  "fp.safety": "Sikkerhetsplan",
+  "fp.safetyPdf": "Åpne sikkerhetsplanen (PDF)",
+  "fp.safetyLink": "Sikkerhetsplanen på nett",
+  "fp.phone": "Telefon",
+  "fp.email": "E-post"
 }

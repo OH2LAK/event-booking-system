@@ -386,5 +386,13 @@
   "sup.mailLink": "Hei {name},\n\nTällä henkilökohtaisella linkillä voit ilmoittautua ohjelmaan tai muuttaa valintojasi:\n{link}\n\nLinkki on voimassa {date} asti. Älä välitä sitä eteenpäin. Jos et pyytänyt linkkiä, voit jättää viestin huomiotta.",
   "sup.mailInvite": "Hei {name},\n\nOlet ilmoittautunut tapahtumaan {event}. Nyt voit ilmoittautua myös: {item}\n\n{link}\n\nPaikkaa ei varata ennen kuin painat Vahvista. Linkki on voimassa {date} asti. Älä välitä sitä eteenpäin.",
   "sup.mailDoneSubject": "{event}: ilmoittautuminen vahvistettu",
-  "sup.mailDone": "Hei {name},\n\nOhjelmavalintasi ovat nyt:\n{list}\n\n{total}"
+  "sup.mailDone": "Hei {name},\n\nOhjelmavalintasi ovat nyt:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in-taajuus",
+  "fp.staffFreq": "Järjestäjät tavoittaa",
+  "fp.contacts": "Järjestäjien yhteystiedot",
+  "fp.safety": "Pelastussuunnitelma",
+  "fp.safetyPdf": "Avaa pelastussuunnitelma (PDF)",
+  "fp.safetyLink": "Pelastussuunnitelma verkossa",
+  "fp.phone": "Puhelin",
+  "fp.email": "Sähköposti"
 }

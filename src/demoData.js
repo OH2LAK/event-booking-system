@@ -78,6 +78,9 @@ async function seed() {
       CHECKIN_TIME: 'Check-in from 15:00 on Thursday or Friday', CHECKOUT_TIME: 'Check-out by 12:00 on Sunday',
       REPLY_TO_EMAIL: 'organizer@example.com', EMAIL_SENDER_NAME: 'Example Radio Club', ACCENT_COLOR: '#0f766e',
       HOME_URL: 'https://example.com', HOME_LABEL: 'example.com',
+      TALKIN_SHOW: 'yes', TALKIN_TEXT: '145.600 MHz\n-600 kHz, CTCSS 123.0\nExample Radio Club talk-in repeater', STAFF_FREQ: '433.450 MHz simplex',
+      CONTACT_PHONE: '+358 00 000 0000', CONTACT_INFO: 'Info desk in the hotel lobby, Friday to Sunday 09:00-18:00.',
+      SAFETY_TEXT: 'Emergency number: 112\nAssembly point: the main car park\nFirst aid: at the info desk',
       TAGLINE: 'A long weekend of radio, antennas and good company',
       WELCOME_TEXT: 'Welcome to the Example Radio Meeting! Three days of talks, demonstrations and a flea market for radio amateurs and friends.\n\nThis is a fictional event: try booking a room, a flea market table or an advertising slot.',
       // a hybrid event: accommodation, day visitors and vendor spaces at the same time

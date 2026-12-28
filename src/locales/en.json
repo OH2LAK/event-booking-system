@@ -386,5 +386,13 @@
   "sup.mailLink": "Hello {name},\n\nUse this personal link to sign up for programme items or to change your sign-ups:\n{link}\n\nThe link works until {date}. Do not forward it. If you did not ask for it, you can ignore this message.",
   "sup.mailInvite": "Hello {name},\n\nYou are registered for {event}. You can now sign up for: {item}\n\n{link}\n\nNothing is reserved until you press Confirm. The link works until {date}. Do not forward it.",
   "sup.mailDoneSubject": "{event}: sign-up confirmed",
-  "sup.mailDone": "Hello {name},\n\nYour sign-ups are now:\n{list}\n\n{total}"
+  "sup.mailDone": "Hello {name},\n\nYour sign-ups are now:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in frequency",
+  "fp.staffFreq": "Reach the organizers",
+  "fp.contacts": "Organizer contacts",
+  "fp.safety": "Safety plan",
+  "fp.safetyPdf": "Open the safety plan (PDF)",
+  "fp.safetyLink": "Safety plan online",
+  "fp.phone": "Phone",
+  "fp.email": "Email"
 }

@@ -386,5 +386,13 @@
   "sup.mailLink": "Hej {name},\n\nMed denna personliga länk kan du anmäla dig till programpunkter eller ändra dina val:\n{link}\n\nLänken gäller till {date}. Vidarebefordra den inte. Om du inte bett om den kan du bortse från meddelandet.",
   "sup.mailInvite": "Hej {name},\n\nDu är anmäld till {event}. Nu kan du även anmäla dig till: {item}\n\n{link}\n\nIngen plats reserveras innan du trycker på Bekräfta. Länken gäller till {date}. Vidarebefordra den inte.",
   "sup.mailDoneSubject": "{event}: anmälan bekräftad",
-  "sup.mailDone": "Hej {name},\n\nDina programval är nu:\n{list}\n\n{total}"
+  "sup.mailDone": "Hej {name},\n\nDina programval är nu:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in-frekvens",
+  "fp.staffFreq": "Nå arrangörerna",
+  "fp.contacts": "Arrangörernas kontaktuppgifter",
+  "fp.safety": "Räddningsplan",
+  "fp.safetyPdf": "Öppna räddningsplanen (PDF)",
+  "fp.safetyLink": "Räddningsplanen på nätet",
+  "fp.phone": "Telefon",
+  "fp.email": "E-post"
 }

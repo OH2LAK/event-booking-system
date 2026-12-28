@@ -386,5 +386,13 @@
   "sup.mailLink": "Olá {name},\n\nCom esta ligação pessoal pode inscrever-se em atividades ou alterar as suas escolhas:\n{link}\n\nA ligação funciona até {date}. Não a reencaminhe. Se não a pediu, ignore esta mensagem.",
   "sup.mailInvite": "Olá {name},\n\nEstá inscrito em {event}. Agora também se pode inscrever em: {item}\n\n{link}\n\nNada fica reservado antes de premir Confirmar. A ligação funciona até {date}. Não a reencaminhe.",
   "sup.mailDoneSubject": "{event}: inscrição confirmada",
-  "sup.mailDone": "Olá {name},\n\nAs suas escolhas são agora:\n{list}\n\n{total}"
+  "sup.mailDone": "Olá {name},\n\nAs suas escolhas são agora:\n{list}\n\n{total}",
+  "fp.talkin": "Frequência talk-in",
+  "fp.staffFreq": "Contactar a organização",
+  "fp.contacts": "Contactos da organização",
+  "fp.safety": "Plano de segurança",
+  "fp.safetyPdf": "Abrir o plano de segurança (PDF)",
+  "fp.safetyLink": "Plano de segurança online",
+  "fp.phone": "Telefone",
+  "fp.email": "Email"
 }

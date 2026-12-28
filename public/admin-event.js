@@ -29,6 +29,11 @@
       input = '<input type="hidden" id="' + id + '" value="' + esc(v) + '"><div id="ev-img-' + f.key + '" style="margin-bottom:0.4rem">' + imgPreview(v) + '</div>'
         + '<button type="button" class="ev-img-pick" data-key="' + f.key + '" style="padding:0.35rem 0.9rem;border:0;border-radius:4px;background:var(--accent2,#1d6fa5);color:#fff;font-weight:600;cursor:pointer">Choose picture…</button> '
         + '<button type="button" class="ev-img-clear" data-key="' + f.key + '" style="background:none;border:0;color:#f85149;cursor:pointer">Remove</button> <span class="ev-img-msg" style="font-size:0.8rem"></span>';
+    } else if (f.type === 'pdf') {
+      input = '<input type="hidden" id="' + id + '" value="' + esc(v) + '"><div style="margin-bottom:0.4rem;font-size:0.8rem" id="ev-pdf-' + f.key + '">'
+        + (v ? '<a href="/safety-plan.pdf" target="_blank" rel="noopener">Open the current PDF</a>' : 'No file') + '</div>'
+        + '<button type="button" class="ev-pdf-pick" data-key="' + f.key + '" style="padding:0.35rem 0.9rem;border:0;border-radius:4px;background:var(--accent2,#1d6fa5);color:#fff;font-weight:600;cursor:pointer">Choose PDF…</button> '
+        + '<button type="button" class="ev-pdf-clear" data-key="' + f.key + '" style="background:none;border:0;color:#f85149;cursor:pointer">Remove</button> <span class="ev-pdf-msg" style="font-size:0.8rem"></span>';
     } else if (f.type === 'color') input = '<input type="color" id="' + id + '" value="' + esc(v) + '" style="height:2.2rem;width:4rem;padding:0;border:1.5px solid #d1d5db;border-radius:3px">';
     else input = '<input type="' + ({ email: 'email', date: 'date', number: 'number' }[f.type] || 'text') + '"' + (f.type === 'number' ? ' min="0" max="365"' : '') + ' id="' + id + '" maxlength="' + f.max + '" value="' + esc(v) + '" style="' + INPUT + '">';
     if (f.type === 'currency') input += '<div class="chips" id="ev-quick-CURRENCY">' + (data.quickCurrencies || []).map(function (c) { return '<button type="button" class="chip" data-code="' + c + '">' + c + '</button>'; }).join('') + '</div>';
@@ -71,6 +76,7 @@
     all('.ev-save').forEach(function (b) { b.addEventListener('click', function () { save(data.fields, b); }); });
     wireProfiles(data.profiles || {});
     wireImages();
+    wirePdfs();
     wireCurrency();
     if (window.setupTreeRefresh) window.setupTreeRefresh({ configured: data.configured });
   }
@@ -93,6 +99,33 @@
       });
     });
     all('.ev-img-clear').forEach(function (b) { b.addEventListener('click', function () { var key = b.getAttribute('data-key'); setVal(key, ''); show(key); }); });
+  }
+
+  // ---- PDF fields: uploaded as they are, the id is saved with the other fields ----
+  function wirePdfs() {
+    function show(key, text) { document.getElementById('ev-pdf-' + key).textContent = text; }
+    all('.ev-pdf-pick').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-key'), msg = b.parentNode.querySelector('.ev-pdf-msg');
+        var f = document.createElement('input'); f.type = 'file'; f.accept = 'application/pdf';
+        f.onchange = function () {
+          var file = f.files[0];
+          function fail(t) { msg.style.color = '#f85149'; msg.textContent = t; }
+          if (!file) return;
+          if (file.size > 5 * 1024 * 1024) return fail('The file is too large (maximum 5 MB)');
+          msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Uploading...';
+          fetch('/api/document', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (r) {
+              if (!r.success) return fail(r.error || 'Upload failed');
+              setVal(key, String(r.id)); show(key, file.name); msg.style.color = '#3fb950'; msg.textContent = 'Uploaded. Press Save to keep it.';
+            })
+            .catch(function () { fail('Upload failed'); });
+        };
+        f.click();
+      });
+    });
+    all('.ev-pdf-clear').forEach(function (b) { b.addEventListener('click', function () { var key = b.getAttribute('data-key'); setVal(key, ''); show(key, 'No file'); }); });
   }
 
   // ---- country and currency ----

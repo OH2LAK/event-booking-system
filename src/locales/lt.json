@@ -386,5 +386,13 @@
   "sup.mailLink": "Sveiki, {name},\n\nŠia asmenine nuoroda galite registruotis į programos renginius arba keisti pasirinkimus:\n{link}\n\nNuoroda galioja iki {date}. Nepersiųskite jos. Jei jos neprašėte, laišką galite ignoruoti.",
   "sup.mailInvite": "Sveiki, {name},\n\nEsate užsiregistravę į {event}. Dabar galite registruotis ir į: {item}\n\n{link}\n\nVieta nerezervuojama, kol nepaspaudžiate Patvirtinti. Nuoroda galioja iki {date}. Nepersiųskite jos.",
   "sup.mailDoneSubject": "{event}: registracija patvirtinta",
-  "sup.mailDone": "Sveiki, {name},\n\nDabartiniai jūsų programos pasirinkimai:\n{list}\n\n{total}"
+  "sup.mailDone": "Sveiki, {name},\n\nDabartiniai jūsų programos pasirinkimai:\n{list}\n\n{total}",
+  "fp.talkin": "Talk-in dažnis",
+  "fp.staffFreq": "Susisiekti su organizatoriais",
+  "fp.contacts": "Organizatorių kontaktai",
+  "fp.safety": "Saugos planas",
+  "fp.safetyPdf": "Atidaryti saugos planą (PDF)",
+  "fp.safetyLink": "Saugos planas internete",
+  "fp.phone": "Telefonas",
+  "fp.email": "El. paštas"
 }

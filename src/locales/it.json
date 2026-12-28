@@ -386,5 +386,13 @@
   "sup.mailLink": "Ciao {name},\n\ncon questo link personale puoi iscriverti alle attività o modificare le tue scelte:\n{link}\n\nIl link funziona fino al {date}. Non inoltrarlo. Se non l’hai richiesto, ignora questo messaggio.",
   "sup.mailInvite": "Ciao {name},\n\nsei iscritto a {event}. Ora puoi iscriverti anche a: {item}\n\n{link}\n\nNulla è riservato finché non premi Conferma. Il link funziona fino al {date}. Non inoltrarlo.",
   "sup.mailDoneSubject": "{event}: iscrizione confermata",
-  "sup.mailDone": "Ciao {name},\n\nle tue scelte sono ora:\n{list}\n\n{total}"
+  "sup.mailDone": "Ciao {name},\n\nle tue scelte sono ora:\n{list}\n\n{total}",
+  "fp.talkin": "Frequenza talk-in",
+  "fp.staffFreq": "Contatta gli organizzatori",
+  "fp.contacts": "Contatti degli organizzatori",
+  "fp.safety": "Piano di sicurezza",
+  "fp.safetyPdf": "Apri il piano di sicurezza (PDF)",
+  "fp.safetyLink": "Piano di sicurezza online",
+  "fp.phone": "Telefono",
+  "fp.email": "Email"
 }

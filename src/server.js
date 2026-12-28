@@ -15,6 +15,7 @@ const schedule = require('./schedule');
 const schedulePage = require('./schedulePage');
 const signup = require('./signup');
 const signupPage = require('./signupPage');
+const onsite = require('./onsite');
 const reportRoutes = require('./reportRoutes');
 const { getSettings } = require('./settings');
 const eventConfig = require('./eventConfig');
@@ -127,6 +128,27 @@ app.get('/program.ics', async (req, res, next) => {
     res.type('text/calendar').send(schedule.ics(items, { host: String(req.hostname || 'event').replace(/[^A-Za-z0-9.-]/g, ''), name: i18n.ev(lang, 'EVENT_NAME') }));
   } catch (e) { next(e); }
 });
+// ---- organizer contacts and safety plan (see onsite.js) ----
+const onsitePage = (part, build) => (req, res, next) => {
+  try {
+    if (!eventConfig.isConfigured()) return res.type('html').send(notConfiguredPage());
+    const lang = i18n.pickLang(req);
+    const data = onsite.info(lang)[part];
+    if (!data) return res.redirect(302, '/');
+    signupHtml(res, lang, build(lang, i18n.switcher(lang, req), data));
+  } catch (e) { next(e); }
+};
+app.get('/contact', onsitePage('contacts', onsite.contactPage));
+app.get('/safety', onsitePage('safety', onsite.safetyPage));
+app.get('/safety-plan.pdf', async (req, res, next) => {
+  try {
+    const pdf = eventConfig.isConfigured() ? await frontpage.getPdf(CONFIG.SAFETY_FILE) : null;
+    if (!pdf) return res.status(404).type('text/plain').send('Not found');
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="safety-plan.pdf"' });
+    res.send(pdf);
+  } catch (e) { next(e); }
+});
+
 // ---- programme sign-up after registering (see signup.js) ----
 const signupHeaders = res => res.set({ 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
 const signupHtml = (res, lang, html) => {
@@ -316,7 +338,7 @@ app.use((err, req, res, _next) => {
     const code = status === 413 ? 'too_large' : (status === 400 ? 'invalid_json' : 'server_error');
     return res.status(status).json({ error: { code, message: status === 413 ? 'The request is too large.' : (status === 400 ? 'The request body is not valid JSON.' : 'Server error') } });
   }
-  if (err.status === 413 && (req.path === '/api/media' || req.path.startsWith('/partner/'))) return res.status(413).json({ success: false, error: 'The picture is too large' });
+  if (err.status === 413 && (req.path === '/api/media' || req.path === '/api/document' || req.path.startsWith('/partner/'))) return res.status(413).json({ success: false, error: 'The picture is too large' });
   console.error(err); res.status(500).send('Server error');
 });
 

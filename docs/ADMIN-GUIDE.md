@@ -111,6 +111,13 @@ Set it up in **Front page** on the setup page:
 
 **Links.** Old links keep working: `/?join=…`, `/?bypass=…` and `/?public=1` redirect to `/book` with the same parameters, so emails already sent are fine. `/?admin=1`, `/?setup=1`, `/report` and `/privacy` are unchanged.
 
+## 1e. Talk-in, contacts and safety plan (setup page, Front page)
+
+- **Radio talk-in:** switch "Hand-held radio on the front page" on and write the talk-in frequency; the frequency for reaching the organizers is optional. Switching it off hides both.
+- **Organizer contacts:** phone, email and free text, shown on `/contact`.
+- **Safety plan:** upload a PDF (max 5 MB), give a link, or write the key information. The front page button opens the document directly, or `/safety` if there is text or both a PDF and a link.
+- Everything here is public. PDF upload is switched off in the demo.
+
 ## 1d. Programme (setup page, Event > Programme)
 What happens, when and where. Guests see the shown entries at `/program`, grouped by day, with an "Add to your calendar" download; the front page gets a button when there is at least one entry.
 - Every entry has a date, a start time and a title; end time, place, speaker and description are optional. An entry cannot run past midnight: split it.
