@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Example Event booking API",
-    "version": "1.0.0",
-    "description": "Read counts and bookings, export data and create or change bookings from other systems. Authenticate with \"Authorization: Bearer <api key>\". Keys and their permissions are created by the organizer on the setup page; the API must be switched on in Event setup. Webhooks (signed notifications) are described in docs/API.md."
+    "version": "1.1.0",
+    "description": "Read counts and bookings, export data and create or change bookings, the programme and the on-site information from other systems. Authenticate with \"Authorization: Bearer <api key>\". Keys and their permissions are created by the organizer on the setup page; the API must be switched on in Event setup. Webhooks (signed notifications) are described in docs/API.md."
   },
   "servers": [
     {
@@ -42,7 +42,7 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "Booking reference, e.g. OH2ABC-7"
+            "description": "Booking reference, e.g. N0CALL-7"
           },
           "createdAt": {
             "type": "string",
@@ -71,7 +71,8 @@
               "camper",
               "tent",
               "singlebed",
-              "dayvisitor"
+              "dayvisitor",
+              "vendor"
             ]
           },
           "roomId": {
@@ -186,9 +187,20 @@
                 },
                 "unitPrice": {
                   "type": "number"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Vendor spaces: what the booker will sell or show"
                 }
               }
             }
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names that get an entry ticket besides the contact person (vendor bookings)"
           }
         }
       },
@@ -204,7 +216,7 @@
         "properties": {
           "callsign": {
             "type": "string",
-            "description": "3-20 characters: letters, digits, / and -"
+            "description": "3-20 characters: letters, digits, / and -. Optional for type vendor (a handle is generated)"
           },
           "name": {
             "type": "string"
@@ -225,9 +237,10 @@
               "camper",
               "tent",
               "singlebed",
-              "dayvisitor"
+              "dayvisitor",
+              "vendor"
             ],
-            "description": "A one-day event only accepts dayvisitor"
+            "description": "Only the types of the switched-on event modules are accepted (see modules in GET /event). A vendor booking has no accommodation and needs at least one vendor space in extras."
           },
           "roomId": {
             "type": "string",
@@ -288,11 +301,15 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "description": "Extra id"
+                  "description": "Extra or vendor space id"
                 },
                 "qty": {
                   "type": "integer",
-                  "description": "Quantity"
+                  "description": "Quantity (for a vendor space priced per metre: the number of metres)"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Vendor spaces: the answer to the space question, e.g. what will be sold or shown"
                 }
               },
               "required": [
@@ -300,7 +317,14 @@
                 "qty"
               ]
             },
-            "description": "Optional extras (see GET /extras)"
+            "description": "Optional extras and vendor spaces (see GET /extras, vendor spaces have kind vendor)"
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names that get an entry ticket besides the contact person (max 20; used when the booking has a vendor space)"
           },
           "language": {
             "type": "string",
@@ -359,7 +383,8 @@
               "camper",
               "tent",
               "singlebed",
-              "dayvisitor"
+              "dayvisitor",
+              "vendor"
             ]
           },
           "roomId": {
@@ -437,11 +462,15 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "description": "Extra id"
+                  "description": "Extra or vendor space id"
                 },
                 "qty": {
                   "type": "integer",
-                  "description": "Quantity"
+                  "description": "Quantity (for a vendor space priced per metre: the number of metres)"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Vendor spaces: the answer to the space question, e.g. what will be sold or shown"
                 }
               },
               "required": [
@@ -513,6 +542,143 @@
           },
           "closed": {
             "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "extra",
+              "vendor"
+            ]
+          },
+          "vendorSpace": {
+            "type": "object",
+            "nullable": true,
+            "description": "Details of a vendor space (kind vendor)",
+            "properties": {
+              "spaceType": {
+                "type": "string",
+                "description": "table, trunk, booth, advert or other"
+              },
+              "day": {
+                "type": "string",
+                "description": "Day key, null = all days"
+              },
+              "starts": {
+                "type": "string"
+              },
+              "ends": {
+                "type": "string"
+              },
+              "size": {
+                "type": "string"
+              },
+              "power": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "pricing": {
+                "type": "string",
+                "description": "item, metre or day"
+              },
+              "unit": {
+                "type": "string",
+                "description": "Unit label"
+              },
+              "unitPrice": {
+                "type": "number",
+                "description": "Price per quantity unit as charged (per-day pricing multiplied by the event days)"
+              },
+              "question": {
+                "type": "string",
+                "description": "Question the booker answers"
+              },
+              "questionRequired": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "ProgrammeEntry": {
+        "type": "object",
+        "description": "For POST day, starts and title are required.",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "Date, YYYY-MM-DD"
+          },
+          "starts": {
+            "type": "string",
+            "description": "HH:MM, local time at the venue"
+          },
+          "ends": {
+            "type": "string",
+            "description": "HH:MM or empty"
+          },
+          "title": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "Description"
+          },
+          "extraId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id of the extra that handles the sign-up (places and price)"
+          },
+          "seats": {
+            "type": "integer",
+            "description": "Room size, for entries without sign-up"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "false = hidden from the public programme"
+          },
+          "featured": {
+            "type": "boolean",
+            "description": "Highlighted on the front page"
+          }
+        }
+      },
+      "OnsiteSettings": {
+        "type": "object",
+        "properties": {
+          "talkInShown": {
+            "type": "boolean",
+            "description": "Show the hand-held radio with the frequencies"
+          },
+          "talkInFrequency": {
+            "type": "string"
+          },
+          "organizerFrequency": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "contactEmail": {
+            "type": "string"
+          },
+          "contactWebsite": {
+            "type": "string"
+          },
+          "contactInfo": {
+            "type": "string"
+          },
+          "safetyInfo": {
+            "type": "string"
+          },
+          "safetyUrl": {
+            "type": "string"
           }
         }
       },
@@ -576,9 +742,450 @@
         }
       }
     },
+    "/programme": {
+      "get": {
+        "summary": "The programme with places left",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-required-scope": "stats",
+        "responses": {
+          "200": {
+            "description": "Programme",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anything"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API off or the key lacks the permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enabled language code (default: the event default)"
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "true = stored entries including hidden ones (needs content:write)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add a programme entry",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-required-scope": "content:write",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API off or the key lacks the permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeEntry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programme/{id}": {
+      "patch": {
+        "summary": "Change a programme entry (only the fields sent)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-required-scope": "content:write",
+        "responses": {
+          "200": {
+            "description": "Updated entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API off or the key lacks the permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Programme entry id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeEntry"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a programme entry",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-required-scope": "content:write",
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anything"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API off or the key lacks the permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Programme entry id"
+          }
+        ]
+      }
+    },
+    "/event/onsite": {
+      "get": {
+        "summary": "Stored talk-in, contact and safety settings",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-required-scope": "content:write",
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnsiteSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API off or the key lacks the permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change talk-in, contact and safety settings (only the fields sent)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-required-scope": "content:write",
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnsiteSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API off or the key lacks the permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteSettings"
+              }
+            }
+          }
+        }
+      }
+    },
     "/event": {
       "get": {
-        "summary": "Event details and structure",
+        "summary": "Event details, structure, talk-in, contacts and safety",
         "security": [
           {
             "bearer": []
@@ -626,7 +1233,17 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enabled language code (default: the event default)"
+          }
+        ]
       }
     },
     "/availability": {
@@ -871,7 +1488,8 @@
                 "camper",
                 "tent",
                 "singlebed",
-                "dayvisitor"
+                "dayvisitor",
+                "vendor"
               ]
             }
           },
@@ -1400,7 +2018,8 @@
                 "camper",
                 "tent",
                 "singlebed",
-                "dayvisitor"
+                "dayvisitor",
+                "vendor"
               ]
             }
           },

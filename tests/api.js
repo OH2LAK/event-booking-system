@@ -298,6 +298,59 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('webhook deleted', x.success, x);
   }
 
+  // ---- programme and on-site information ----
+  {
+    cookie = await signIn(BASE, 'setup');
+    const kC = (await rpc('createApiKey', 'content', ['content:write'])).body.result.key;
+    const kS = (await rpc('createApiKey', 'reader', ['stats'])).body.result.key;
+    const wp = (await rpc('createWebhook', { name: 'programme', url: 'http://127.0.0.1:39555/programme', events: ['programme.updated'] })).body.result;
+    let p = await api('POST', '/programme', kS, { day: '2027-05-15', starts: '10:00', title: 'Nope' });
+    check('stats key cannot add to the programme', p.status === 403, p.status);
+    p = await api('POST', '/programme', kRW.key, { day: '2027-05-15', starts: '10:00', title: 'Nope' });
+    check('booking key cannot add to the programme', p.status === 403, p.status);
+    p = await api('POST', '/programme', kC, { day: '2027-05-15', starts: '10:00', ends: '11:00', title: 'HF propagation', location: 'Hall A' });
+    check('programme entry added', p.status === 201 && p.json.id > 0 && p.json.enabled === true, p);
+    const id = p.json.id;
+    if (wp.success) { // needs API_WEBHOOK_ALLOW_PRIVATE=1, as the other delivery tests
+      let told = null;
+      for (let i = 0; i < 40 && !told; i++) { await sleep(250); told = hooks.map(h => h.body).find(t => t.includes('"programme.updated"')); }
+      check('webhook tells about the programme change', !!told && JSON.parse(told).data.created.includes(id) && !JSON.parse(told).data.booking, told);
+    }
+    p = await api('PATCH', '/programme/' + id, kC, { location: 'Hall B' });
+    check('partial change keeps the other fields', p.status === 200 && p.json.location === 'Hall B' && p.json.title === 'HF propagation' && p.json.ends === '11:00', p);
+    p = await api('PATCH', '/programme/' + id, kC, { ends: '09:00' });
+    check('invalid times are refused', p.status === 422, p);
+    p = await api('PATCH', '/programme/' + id, kC, { featured: 'yes' });
+    check('wrong field type is refused', p.status === 422, p);
+    p = await api('PATCH', '/programme/' + id, kC, { nonsense: 1 });
+    check('unknown field is refused', p.status === 400, p);
+    p = await api('GET', '/programme', kS);
+    check('programme is readable with stats', p.status === 200 && p.json.data.some(e => e.id === id && e.location === 'Hall B'), p);
+    await api('PATCH', '/programme/' + id, kC, { enabled: false });
+    p = await api('GET', '/programme', kS);
+    check('hidden entry is not public', !p.json.data.some(e => e.id === id), p);
+    p = await api('GET', '/programme?all=true', kS);
+    check('hidden entries need content:write', p.status === 403, p.status);
+    p = await api('GET', '/programme?all=true', kC);
+    check('hidden entry listed for content:write', p.json.data.some(e => e.id === id && e.enabled === false), p);
+    p = await api('DELETE', '/programme/' + id, kC);
+    check('programme entry deleted', p.status === 200, p);
+    p = await api('DELETE', '/programme/' + id, kC);
+    check('deleting again gives 404', p.status === 404, p.status);
+
+    p = await api('PATCH', '/event/onsite', kS, { talkInFrequency: '145.500 MHz' });
+    check('stats key cannot change on-site information', p.status === 403, p.status);
+    p = await api('PATCH', '/event/onsite', kC, { talkInShown: true, talkInFrequency: '145.500 MHz', contactPhone: '+1 555 0100', safetyInfo: 'Assembly point: car park' });
+    check('on-site information changed', p.status === 200 && p.json.talkInShown === true && p.json.contactPhone === '+1 555 0100', p);
+    p = await api('GET', '/event', kS);
+    check('event info has talk-in, contacts and safety', p.json.talkIn && p.json.talkIn.frequency === '145.500 MHz' && p.json.contacts.phone === '+1 555 0100' && p.json.safety.info.startsWith('Assembly'), p.json);
+    p = await api('PATCH', '/event/onsite', kC, { contactWebsite: 'javascript:alert(1)' });
+    check('unsafe website address is refused', p.status === 422, p);
+    await api('PATCH', '/event/onsite', kC, { talkInShown: false });
+    p = await api('GET', '/event', kS);
+    check('switched-off talk-in is not published', p.json.talkIn === null && !!p.json.name, p.json.talkIn);
+  }
+
   // ---- roles ----
   cookie = '';
   {

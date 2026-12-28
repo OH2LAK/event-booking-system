@@ -12,7 +12,7 @@ const db = require('./db');
 const { CONFIG } = require('./config');
 const model = require('./apiModel');
 
-const EVENTS = ['booking.created', 'booking.updated', 'booking.cancelled', 'booking.paid', 'booking.erased'];
+const EVENTS = ['booking.created', 'booking.updated', 'booking.cancelled', 'booking.paid', 'booking.erased', 'programme.updated'];
 const BACKOFF_SECONDS = [60, 300, 1800, 7200, 21600]; // after the 6th failed attempt a delivery is given up
 const MAX_ATTEMPTS = BACKOFF_SECONDS.length + 1;
 // Tests and private installations may call receivers on a local network
@@ -91,9 +91,11 @@ async function emit(type, ref, extra) {
     const hooks = (await db.query('SELECT * FROM webhooks WHERE enabled')).rows.filter(h => h.events.split(',').includes(type));
     if (!hooks.length) return;
     let booking = null;
-    if (type !== 'booking.erased') { booking = await model.getBooking(db, ref); if (!booking) return; }
+    const about = type.startsWith('booking.'); // other events carry only what is passed in extra
+    if (about && type !== 'booking.erased') { booking = await model.getBooking(db, ref); if (!booking) return; }
     for (const h of hooks) {
-      const data = Object.assign(type === 'booking.erased' ? { ref } : { booking: h.payload === 'minimal' ? model.minimalBooking(booking) : booking }, extra || {});
+      const base = !about ? {} : type === 'booking.erased' ? { ref } : { booking: h.payload === 'minimal' ? model.minimalBooking(booking) : booking };
+      const data = Object.assign(base, extra || {});
       const id = crypto.randomUUID();
       await db.query('INSERT INTO webhook_deliveries (id, webhook_id, event, booking_ref, payload) VALUES ($1,$2,$3,$4,$5)', [id, h.id, type, ref, envelope(id, type, data)]);
     }

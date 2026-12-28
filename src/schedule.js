@@ -48,21 +48,63 @@ function validate(list) {
   return { rows: out };
 }
 
+const COLUMNS = 'day, starts, ends, title, location, speaker, body, addon_id, seats, enabled, featured';
+const values = r => [r.day, r.starts, r.ends, r.title, r.location, r.speaker, r.body, r.addonId, r.seats, r.enabled, r.featured];
+const insert = (client, r) => client.query(`INSERT INTO schedule_items (${COLUMNS}) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`, values(r));
+const update = (client, r) => client.query(`UPDATE schedule_items SET (${COLUMNS}) = ($2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) WHERE id=$1`, [r.id].concat(values(r)));
+
+// Reloads and tells webhooks which entries were added, changed or removed (nothing is sent when nothing changed)
+async function reload(before) {
+  await load();
+  const old = new Map(before.map(i => [i.id, JSON.stringify(i)])), now = new Set(items().map(i => i.id));
+  const changes = {
+    created: items().filter(i => !old.has(i.id)).map(i => i.id),
+    updated: items().filter(i => old.has(i.id) && old.get(i.id) !== JSON.stringify(i)).map(i => i.id),
+    deleted: before.filter(i => !now.has(i.id)).map(i => i.id),
+  };
+  if (changes.created.length || changes.updated.length || changes.deleted.length) await require('./webhooks').emit('programme.updated', '', changes);
+}
+
+// One entry: id 0 adds, otherwise only the fields in patch are changed
+async function put(id, patch) {
+  const before = items();
+  const out = await db.withBookingLock(async client => {
+    let old = {};
+    if (id) {
+      const q = await client.query('SELECT * FROM schedule_items WHERE id = $1', [id]);
+      if (!q.rows.length) return { notFound: true };
+      old = toItem(q.rows[0]);
+    } else if ((await client.query('SELECT count(*)::int AS n FROM schedule_items')).rows[0].n >= MAX_ITEMS) return { error: `At most ${MAX_ITEMS} programme entries` };
+    const { rows, error } = validate([Object.assign({}, old, patch, { id })]);
+    if (error) return { error };
+    if (id) { await update(client, rows[0]); return { id }; }
+    return { id: (await insert(client, rows[0])).rows[0].id };
+  });
+  if (!out.id) return out;
+  await reload(before);
+  return { item: items().find(i => i.id === out.id) };
+}
+
+async function remove(id) {
+  const before = items();
+  const r = await db.withBookingLock(client => client.query('DELETE FROM schedule_items WHERE id = $1', [id]));
+  if (!r.rowCount) return false;
+  await reload(before);
+  return true;
+}
+
 async function save(list) {
   const { rows, error } = validate(list);
   if (error) return { success: false, error };
+  const before = items();
   await db.withBookingLock(async client => {
     await client.query('DELETE FROM schedule_items WHERE NOT (id = ANY($1::int[]))', [rows.map(r => r.id).filter(Boolean)]);
     for (const r of rows) {
-      const v = [r.day, r.starts, r.ends, r.title, r.location, r.speaker, r.body, r.addonId, r.seats, r.enabled, r.featured];
-      if (r.id) {
-        const u = await client.query('UPDATE schedule_items SET day=$2, starts=$3, ends=$4, title=$5, location=$6, speaker=$7, body=$8, addon_id=$9, seats=$10, enabled=$11, featured=$12 WHERE id=$1', [r.id].concat(v));
-        if (u.rowCount) continue;
-      }
-      await client.query('INSERT INTO schedule_items (day, starts, ends, title, location, speaker, body, addon_id, seats, enabled, featured) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)', v);
+      if (r.id && (await update(client, r)).rowCount) continue;
+      await insert(client, r);
     }
   });
-  await load();
+  await reload(before);
   return { success: true, items: items() };
 }
 
@@ -114,4 +156,4 @@ function ics(list, { host, name }) {
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-module.exports = { load, save, validate, overview, publicItems, hasProgramme, ics };
+module.exports = { load, save, put, remove, items, validate, overview, publicItems, hasProgramme, ics };

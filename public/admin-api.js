@@ -5,8 +5,8 @@
   var inp = 'padding:0.35rem;border:1.5px solid #d1d5db;border-radius:3px;box-sizing:border-box';
   var btn = 'padding:0.35rem 0.8rem;border:0;border-radius:4px;background:var(--accent,#b45309);color:#fff;font-weight:600;cursor:pointer';
   var btn2 = 'padding:0.25rem 0.6rem;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#111;cursor:pointer;font-size:0.8rem';
-  var SCOPE_TEXT = { 'stats': 'Counts and availability (no personal data)', 'bookings:read': 'Read bookings and export them (personal data)', 'bookings:write': 'Create, change and cancel bookings' };
-  var EVENT_TEXT = { 'booking.created': 'Booking created', 'booking.updated': 'Booking changed', 'booking.cancelled': 'Booking cancelled', 'booking.paid': 'Booking paid', 'booking.erased': 'Booking erased (personal data deleted)' };
+  var SCOPE_TEXT = { 'stats': 'Counts and availability (no personal data)', 'bookings:read': 'Read bookings and export them (personal data)', 'bookings:write': 'Create, change and cancel bookings', 'content:write': 'Change the programme, talk-in, contacts and safety information' };
+  var EVENT_TEXT = { 'booking.created': 'Booking created', 'booking.updated': 'Booking changed', 'booking.cancelled': 'Booking cancelled', 'booking.paid': 'Booking paid', 'booking.erased': 'Booking erased (personal data deleted)', 'programme.updated': 'Programme changed' };
   function fmt(d) { return d ? String(d).replace('T', ' ').slice(0, 16) : '-'; }
   function run(method, args, ok) {
     var h = rpc.run.withSuccessHandler(function (r) { ok(r); }).withFailureHandler(function (e) { msg('Error: ' + e.message, true); });

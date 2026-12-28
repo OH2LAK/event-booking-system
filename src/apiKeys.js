@@ -5,10 +5,10 @@ const db = require('./db');
 const demo = require('./demo');
 const { CONFIG } = require('./config');
 
-const SCOPES = ['stats', 'bookings:read', 'bookings:write'];
+const SCOPES = ['stats', 'bookings:read', 'bookings:write', 'content:write'];
 const hash = k => crypto.createHash('sha256').update(String(k)).digest('hex');
 const enabled = () => String(CONFIG.API_ENABLED) === 'yes' && !demo.enabled;
-const hasScope = (key, scope) => key.scopes.includes(scope) || (scope === 'stats' && key.scopes.includes('bookings:read'));
+const hasScope = (key, scope) => key.scopes.includes(scope) || (scope === 'stats' && (key.scopes.includes('bookings:read') || key.scopes.includes('content:write')));
 
 const publicKey = r => ({
   id: r.id, name: r.name, prefix: r.prefix, scopes: r.scopes.split(',').filter(Boolean),

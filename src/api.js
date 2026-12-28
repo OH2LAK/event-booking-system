@@ -1,6 +1,7 @@
 'use strict';
 // Public REST API (/api/v1). Authentication: "Authorization: Bearer <api key>"; keys and permissions are managed on the setup page.
-// Scopes: stats = counts and availability without personal data, bookings:read = booking lists and exports, bookings:write = create, change and cancel.
+// Scopes: stats = counts and availability without personal data, bookings:read = booking lists and exports, bookings:write = create, change and cancel,
+// content:write = change the programme and the on-site information (talk-in, contacts, safety).
 // Everything is described in docs/API.md and served as OpenAPI at /api/v1/openapi.json.
 const crypto = require('crypto');
 const express = require('express');
@@ -9,6 +10,9 @@ const service = require('./service');
 const keys = require('./apiKeys');
 const model = require('./apiModel');
 const openapi = require('./openapi');
+const schedule = require('./schedule');
+const eventConfig = require('./eventConfig');
+const i18n = require('./i18n');
 const { CONFIG } = require('./config');
 
 const router = express.Router();
@@ -40,10 +44,20 @@ router.use(wrap(async (req, res, next) => {
 
 // ---- read: no personal data ----
 router.get('/ping', (req, res) => res.json({ ok: true, event: CONFIG.EVENT_SHORT, key: req.apiKey.name, scopes: req.apiKey.scopes, time: new Date().toISOString() }));
-router.get('/event', need('stats'), (req, res) => res.json(model.eventInfo()));
+router.get('/event', need('stats'), (req, res) => res.json(model.eventInfo(i18n.pickCode(req.query.lang))));
 router.get('/availability', need('stats'), wrap(async (req, res) => res.json(await model.availability(db))));
 router.get('/stats', need('stats'), wrap(async (req, res) => res.json(await model.stats(db))));
 router.get('/extras', need('stats'), wrap(async (req, res) => res.json({ data: await model.extrasCatalog(db) })));
+
+// ---- programme ----
+const PUBLIC = ['id', 'day', 'starts', 'ends', 'title', 'location', 'speaker', 'body', 'featured', 'signUp', 'left', 'canBook'];
+router.get('/programme', need('stats'), wrap(async (req, res) => {
+  const all = req.query.all === 'true' || req.query.all === '1';
+  if (all && !keys.hasScope(req.apiKey, 'content:write')) return fail(res, 403, 'insufficient_scope', 'Hidden entries need the "content:write" permission.');
+  const data = all ? schedule.items().map(entry)
+    : (await schedule.publicItems(i18n.pickCode(req.query.lang))).map(i => Object.assign(Object.fromEntries(PUBLIC.map(k => [k, i[k]])), { extraId: i.addonId || null }));
+  res.json({ timezone: CONFIG.EVENT_TIMEZONE || null, count: data.length, data });
+}));
 
 // ---- read: bookings (personal data) ----
 router.get('/bookings', need('bookings:read'), wrap(async (req, res) => {
@@ -127,6 +141,61 @@ async function idempotent(req, res, run) {
 }
 const send = (res, out) => res.status(out.status).json(out.body);
 const err = (status, c, message) => ({ status, body: { error: { code: c, message } } });
+
+// A programme entry as stored (what can be written)
+const entry = i => ({ id: i.id, day: i.day, starts: i.starts, ends: i.ends, title: i.title, location: i.location, speaker: i.speaker, body: i.body,
+  extraId: i.addonId || null, seats: i.seats, enabled: i.enabled, featured: i.featured });
+const ENTRY_FIELDS = { day: 'string', starts: 'string', ends: 'string', title: 'string', location: 'string', speaker: 'string', body: 'string',
+  extraId: 'string', seats: 'number', enabled: 'boolean', featured: 'boolean' };
+const ONSITE_FIELDS = { talkInShown: 'TALKIN_SHOW', talkInFrequency: 'TALKIN_TEXT', organizerFrequency: 'STAFF_FREQ', contactPhone: 'CONTACT_PHONE',
+  contactEmail: 'CONTACT_EMAIL', contactWebsite: 'CONTACT_URL', contactInfo: 'CONTACT_INFO', safetyInfo: 'SAFETY_TEXT', safetyUrl: 'SAFETY_URL' };
+
+// A JSON object with known fields of the right type, or an error answer
+function checkBody(body, types) {
+  if (!isObj(body)) return err(400, 'invalid_body', 'Send a JSON object.');
+  const names = Object.keys(body);
+  if (!names.length) return err(400, 'no_changes', 'No fields to change.');
+  for (const k of names) {
+    if (!Object.prototype.hasOwnProperty.call(types, k)) return err(400, 'unknown_field', `Unknown field: ${k}`);
+    if (typeof body[k] !== types[k] && !(k === 'extraId' && body[k] === null)) return err(422, 'invalid_field', `${k} must be a ${types[k]}.`);
+  }
+  return null;
+}
+
+async function putEntry(id, body) {
+  const bad = checkBody(body, ENTRY_FIELDS);
+  if (bad) return bad;
+  const patch = Object.assign({}, body);
+  if (patch.extraId !== undefined) { patch.addonId = patch.extraId || ''; delete patch.extraId; }
+  const r = await schedule.put(id, patch);
+  if (r.notFound) return err(404, 'not_found', 'No programme entry with that id.');
+  if (r.error) return err(422, 'invalid_entry', r.error);
+  return { status: id ? 200 : 201, body: entry(r.item) };
+}
+const entryId = req => (/^[1-9]\d{0,8}$/.test(req.params.id) ? Number(req.params.id) : 0);
+
+router.post('/programme', need('content:write'), wrap(async (req, res) => idempotent(req, res, () => putEntry(0, req.body))));
+router.patch('/programme/:id', need('content:write'), wrap(async (req, res) => {
+  const id = entryId(req);
+  return send(res, id ? await putEntry(id, req.body) : err(404, 'not_found', 'No programme entry with that id.'));
+}));
+router.delete('/programme/:id', need('content:write'), wrap(async (req, res) => {
+  const id = entryId(req);
+  return id && await schedule.remove(id) ? res.json({ deleted: id }) : fail(res, 404, 'not_found', 'No programme entry with that id.');
+}));
+
+// ---- on-site information: talk-in, organizer contacts, safety (stored values, whether shown or not) ----
+const onsiteStored = () => Object.fromEntries(Object.entries(ONSITE_FIELDS).map(([k, c]) => [k, k === 'talkInShown' ? CONFIG[c] === 'yes' : CONFIG[c] || '']));
+router.get('/event/onsite', need('content:write'), (req, res) => res.json(onsiteStored()));
+router.patch('/event/onsite', need('content:write'), wrap(async (req, res) => {
+  const bad = checkBody(req.body, Object.fromEntries(Object.keys(ONSITE_FIELDS).map(k => [k, k === 'talkInShown' ? 'boolean' : 'string'])));
+  if (bad) return send(res, bad);
+  if (!eventConfig.isConfigured()) return fail(res, 409, 'not_configured', 'Set up the event on the setup page first.');
+  const changes = {};
+  Object.entries(req.body).forEach(([k, v]) => { changes[ONSITE_FIELDS[k]] = k === 'talkInShown' ? (v ? 'yes' : 'no') : v; });
+  const r = await eventConfig.save(Object.assign(eventConfig.current(), changes));
+  return r.success ? res.json(onsiteStored()) : fail(res, 422, 'invalid_field', r.error);
+}));
 
 router.post('/bookings', need('bookings:write'), wrap(async (req, res) => idempotent(req, res, async () => {
   if (!isObj(req.body)) return err(400, 'invalid_body', 'Send a JSON object.');

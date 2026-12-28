@@ -1,6 +1,7 @@
 # API and webhooks
 
-Other systems can read counts and bookings, export data, and create, change or cancel bookings through a REST API, and can be told
+Other systems can read counts, bookings and the programme, export data, create, change or cancel bookings, and edit the programme
+and the on-site information through a REST API, and can be told
 about changes with signed webhooks. The same description is available to tools as OpenAPI: `GET /api/v1/openapi.json` (a copy is in
 [`openapi.json`](openapi.json); import it into Postman, Insomnia or a code generator).
 
@@ -18,6 +19,7 @@ Everything below uses `https://your-event.example.com` as the address of the boo
 | `stats` | Counts, availability, extras, event details and the extras and accommodation exports. **No personal data.** |
 | `bookings:read` | Everything in `stats`, plus listing, reading and exporting bookings (names, email addresses, phone numbers ...). |
 | `bookings:write` | Creating, changing and cancelling bookings. It does not allow reading other people's bookings. |
+| `content:write` | Everything in `stats`, plus changing the programme and the talk-in, contact and safety information. No personal data. |
 
 Give every system its own key with only the permissions it needs, and revoke keys that are no longer used. The list shows when each key was last used and how many requests it made. Changes made with a key (and refused attempts) are written to the event log.
 
@@ -58,7 +60,8 @@ The error `message` of a refused booking is in the language of the request's `la
 | Request | Answer |
 | --- | --- |
 | `GET /ping` | `{ ok, event, key, scopes, time }`: the key works (any permission). |
-| `GET /event` | Name, dates, currency, languages, event mode (`overnight` or `day`), the event `profile` and the `modules` switches (`rooms`, `camping`, `dayvisitor`, `vendors`), days and nights of the event structure, meal package. |
+| `GET /event` | Name, dates, currency, languages, event mode (`overnight` or `day`), the event `profile` and the `modules` switches (`rooms`, `camping`, `dayvisitor`, `vendors`), days and nights of the event structure, meal package, tagline, check-in/out times, time zone, and `talkIn`, `contacts` and `safety` as the public pages show them (`null` when empty or switched off). `?lang=` picks an enabled language. |
+| `GET /programme` | The public programme: `id`, `day`, `starts`, `ends` (local time at the venue), `title`, `location`, `speaker`, `body`, `featured`, `signUp`, `left` (places, `null` = no limit), `canBook`, `extraId`. `?lang=` as above. |
 | `GET /availability` | Whether registration is open, free rooms per type (and per night), camper/tent/single-bed spots left, extras with capacity left. |
 | `GET /stats` | Bookings by status, type and country; payments (expected, paid, outstanding); extras taken; room inventory and occupancy. |
 | `GET /extras` | The extras catalog: price, capacity, how many are taken and left, deadline. Vendor spaces are in the same list with `kind: "vendor"` and a `vendorSpace` object (type, day, times, size, power, location, pricing, unit, unit price, the question to the booker). |
@@ -164,7 +167,27 @@ curl -X PATCH $BASE/bookings/N0CALL-7 -H "Authorization: Bearer $KEY" -H "Conten
 
 `DELETE /bookings/{ref}` **cancels** the booking: its status becomes `CANCELLED`, the capacity is free again and the callsign can book again. It stays in lists. Cancelling twice is harmless. Add `?sendEmail=true` to notify the guest. The API cannot erase personal data; the organizer does that in the booking admin (data protection).
 
-## 7. Webhooks
+## 7. Programme and on-site information (`content:write`)
+
+| Request | Does |
+| --- | --- |
+| `GET /programme?all=true` | The stored entries, including hidden ones, untranslated. |
+| `POST /programme` | Adds an entry. `day`, `starts` and `title` are required; also `ends`, `location`, `speaker`, `body`, `extraId` (the extra that handles the sign-up), `seats`, `enabled`, `featured`. Accepts an `Idempotency-Key`. |
+| `PATCH /programme/{id}` | Changes only the fields sent. |
+| `DELETE /programme/{id}` | Removes the entry. |
+| `GET /event/onsite` | The stored values, shown or not. |
+| `PATCH /event/onsite` | Changes only the fields sent: `talkInShown`, `talkInFrequency`, `organizerFrequency`, `contactPhone`, `contactEmail`, `contactWebsite`, `contactInfo`, `safetyInfo`, `safetyUrl`. All of it is public. |
+
+```bash
+curl -X POST $BASE/programme -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{ "day": "2027-05-15", "starts": "14:00", "ends": "15:00", "title": "HF propagation", "location": "Hall A" }'
+curl -X PATCH $BASE/event/onsite -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{ "talkInShown": true, "talkInFrequency": "145.500 MHz FM" }'
+```
+
+The safety plan PDF cannot be uploaded through the API; use the setup page.
+
+## 8. Webhooks
 
 A webhook is a message the booking system sends to your address when something happens, so your system does not have to keep asking. Create them in the **API and webhooks** card (setup page): name, address, which events, and whether to send the full booking or no personal data. The signing secret (`whsec_…`) is shown once.
 
@@ -175,6 +198,7 @@ A webhook is a message the booking system sends to your address when something h
 | `booking.cancelled` | The status became `CANCELLED`. |
 | `booking.paid` | The payment status became `PAID`. |
 | `booking.erased` | A booking's personal data was erased. Contains only the reference: **delete your copy.** |
+| `programme.updated` | The programme changed (setup page or API). `data` has the ids: `{ "created": [], "updated": [], "deleted": [] }`; read the entries with `GET /programme`. Webhooks made earlier do not get this until you create one that has it. |
 
 There is also `webhook.test`, sent by the *Send test* button.
 
@@ -227,7 +251,7 @@ def valid(raw_body: bytes, header: str, secret: str) -> bool:
 
 **Security rules for addresses.** Webhook addresses must start with `https://` and must not point to private or internal networks (so a webhook cannot be used to reach other services). Private installations that really need a receiver on their own network can set `API_WEBHOOK_ALLOW_PRIVATE=1` in `.env`; this also allows `http://`.
 
-## 8. Privacy
+## 9. Privacy
 
 * Ticket names of vendor bookings are personal data of third parties supplied by the booker; they are part of the booking (`tickets`) and are erased with it.
 * Only keys with `bookings:read` (or `bookings:write` for what they send and change) see personal data. Use `stats` where counts are enough.
@@ -235,11 +259,11 @@ def valid(raw_body: bytes, header: str, secret: str) -> bool:
 * When a booking is erased, queued messages about it are deleted and `booking.erased` is sent so other systems can delete their copy.
 * **Event shutdown** (setup page) revokes all API keys, switches all webhooks off and deletes the delivery queue, together with the bookings.
 
-## 9. Hosted events
+## 10. Hosted events
 
 On events hosted by Finskas Networks the API is **off** until the organizer switches it on in Event setup, and works like on a self-hosted installation. Use the event's own address (`https://<name>.hamradio-events.com` or its own domain) as the base address.
 
-## 10. Examples
+## 11. Examples
 
 **Daily payment list for accounting** (CSV of unpaid bookings, for example from a cron job):
 

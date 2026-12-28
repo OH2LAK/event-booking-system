@@ -6,6 +6,8 @@ const db = require('./db');
 const repo = require('./repo');
 const S = require('./structure');
 const addons = require('./addons');
+const i18n = require('./i18n');
+const onsite = require('./onsite');
 const { getSettings } = require('./settings');
 
 const yes = v => v === 'YES';
@@ -84,14 +86,26 @@ async function listBookings(client, q, opts) {
 }
 
 // ---- no personal data below ----
-function eventInfo() {
+// The same on-site information the public pages show: a part that is empty or switched off is null
+function onsiteInfo(lang) {
+  const i = onsite.info(lang), base = CONFIG.FRIENDLY_URL.replace(/\/+$/, '');
   return {
+    talkIn: i.radio ? { frequency: i.radio.talkin, organizerFrequency: i.radio.staff } : null,
+    contacts: i.contacts ? { phone: i.contacts.phone, email: i.contacts.email, website: i.contacts.web, info: i.contacts.extra } : null,
+    safety: i.safety ? { info: i.safety.text, url: i.safety.url, pdfUrl: i.safety.file ? base + '/safety-plan.pdf' : '' } : null,
+  };
+}
+
+function eventInfo(lang) {
+  const ev = k => i18n.ev(lang, k) || '';
+  return Object.assign(onsiteInfo(lang), {
+    tagline: ev('TAGLINE'), checkinTime: ev('CHECKIN_TIME'), checkoutTime: ev('CHECKOUT_TIME'), timezone: CONFIG.EVENT_TIMEZONE || null,
     name: CONFIG.EVENT_NAME, shortName: CONFIG.EVENT_SHORT, organizer: CONFIG.ORGANIZER, location: CONFIG.LOCATION, datesText: CONFIG.DATES_TEXT,
     mode: CONFIG.EVENT_MODE === 'day' ? 'day' : 'overnight', profile: CONFIG.EVENT_PROFILE, modules: require('./modules').flags(), currency: CONFIG.CURRENCY, languages: String(CONFIG.LANGUAGES || 'en').split(','),
     defaultLanguage: CONFIG.DEFAULT_LANGUAGE, url: CONFIG.FRIENDLY_URL, endDate: CONFIG.EVENT_END_DATE || null,
     days: CONFIG.STRUCTURE.days, accommodation: CONFIG.STRUCTURE.accommodation, extraNights: CONFIG.STRUCTURE.extraNights,
     mealPackage: CONFIG.STRUCTURE.package.enabled ? { sub: CONFIG.STRUCTURE.package.sub, includes: CONFIG.STRUCTURE.package.includes } : null,
-  };
+  });
 }
 
 async function extrasCatalog(client) {

@@ -64,6 +64,18 @@ function schemas() {
     BookingList: { type: 'object', properties: { data: { type: 'array', items: ref('Booking') }, count: int(), nextAfter: { type: 'integer', nullable: true, description: 'Pass as ?after= to get the next page' } } },
     Extra: { type: 'object', properties: { id: str(), name: str(), description: str(), price: { type: 'number' }, maxPerBooking: int(), capacity: { type: 'integer', nullable: true }, taken: int(), left: { type: 'integer', nullable: true }, signUpCloses: { type: 'string', nullable: true }, enabled: bool(), closed: bool(), kind: { type: 'string', enum: ['extra', 'vendor'] },
       vendorSpace: { type: 'object', nullable: true, description: 'Details of a vendor space (kind vendor)', properties: { spaceType: str('table, trunk, booth, advert or other'), day: str('Day key, null = all days'), starts: str(), ends: str(), size: str(), power: str(), location: str(), pricing: str('item, metre or day'), unit: str('Unit label'), unitPrice: { type: 'number', description: 'Price per quantity unit as charged (per-day pricing multiplied by the event days)' }, question: str('Question the booker answers'), questionRequired: bool() } } } },
+    ProgrammeEntry: {
+      type: 'object', description: 'For POST day, starts and title are required.',
+      properties: {
+        day: str('Date, YYYY-MM-DD'), starts: str('HH:MM, local time at the venue'), ends: str('HH:MM or empty'), title: str(), location: str(), speaker: str(), body: str('Description'),
+        extraId: { type: 'string', nullable: true, description: 'Id of the extra that handles the sign-up (places and price)' },
+        seats: int('Room size, for entries without sign-up'), enabled: bool('false = hidden from the public programme'), featured: bool('Highlighted on the front page'),
+      },
+    },
+    OnsiteSettings: {
+      type: 'object',
+      properties: { talkInShown: bool('Show the hand-held radio with the frequencies'), talkInFrequency: str(), organizerFrequency: str(), contactPhone: str(), contactEmail: str(), contactWebsite: str(), contactInfo: str(), safetyInfo: str(), safetyUrl: str() },
+    },
     Anything: { type: 'object', additionalProperties: true },
   };
 }
@@ -79,6 +91,8 @@ const filters = [
 ]);
 const refParam = { name: 'ref', in: 'path', required: true, schema: { type: 'string' }, description: 'Booking reference' };
 const fmtParam = { name: 'fmt', in: 'path', required: true, schema: { type: 'string', enum: ['csv', 'json'] } };
+const langParam = { name: 'lang', in: 'query', schema: { type: 'string' }, description: 'Enabled language code (default: the event default)' };
+const idParam = { name: 'id', in: 'path', required: true, schema: { type: 'integer' }, description: 'Programme entry id' };
 const std = { 401: errorResp('Missing, invalid, expired or revoked key'), 403: errorResp('API off or the key lacks the permission'), 429: errorResp('Rate limit') };
 const op = (summary, scope, extra) => Object.assign({ summary, security: [{ bearer: [] }], 'x-required-scope': scope, responses: Object.assign({}, std) }, extra);
 
@@ -86,7 +100,19 @@ function build() {
   const ok = (d, schema) => ({ 200: { description: d, content: json(schema || ref('Anything')) } });
   const paths = {
     '/ping': { get: op('Check the key', 'any', { responses: Object.assign(ok('The key works'), std) }) },
-    '/event': { get: op('Event details and structure', 'stats', { responses: Object.assign(ok('Event'), std) }) },
+    '/programme': {
+      get: op('The programme with places left', 'stats', { parameters: [langParam, { name: 'all', in: 'query', description: 'true = stored entries including hidden ones (needs content:write)', schema: { type: 'boolean' } }], responses: Object.assign(ok('Programme'), std) }),
+      post: op('Add a programme entry', 'content:write', { parameters: [{ name: 'Idempotency-Key', in: 'header', schema: { type: 'string' } }], requestBody: { required: true, content: json(ref('ProgrammeEntry')) }, responses: Object.assign({ 201: { description: 'Created', content: json(ref('ProgrammeEntry')) }, 422: errorResp('Invalid input') }, std) }),
+    },
+    '/programme/{id}': {
+      patch: op('Change a programme entry (only the fields sent)', 'content:write', { parameters: [idParam], requestBody: { required: true, content: json(ref('ProgrammeEntry')) }, responses: Object.assign(ok('Updated entry', ref('ProgrammeEntry')), { 404: errorResp('Not found'), 422: errorResp('Invalid input') }, std) }),
+      delete: op('Delete a programme entry', 'content:write', { parameters: [idParam], responses: Object.assign(ok('Deleted'), { 404: errorResp('Not found') }, std) }),
+    },
+    '/event/onsite': {
+      get: op('Stored talk-in, contact and safety settings', 'content:write', { responses: Object.assign(ok('Settings', ref('OnsiteSettings')), std) }),
+      patch: op('Change talk-in, contact and safety settings (only the fields sent)', 'content:write', { requestBody: { required: true, content: json(ref('OnsiteSettings')) }, responses: Object.assign(ok('Settings', ref('OnsiteSettings')), { 422: errorResp('Invalid input') }, std) }),
+    },
+    '/event': { get: op('Event details, structure, talk-in, contacts and safety', 'stats', { parameters: [langParam], responses: Object.assign(ok('Event'), std) }) },
     '/availability': { get: op('Open capacity and whether registration is open', 'stats', { responses: Object.assign(ok('Availability'), std) }) },
     '/stats': { get: op('Counts and sums: bookings, payments, extras, accommodation', 'stats', { responses: Object.assign(ok('Statistics'), std) }) },
     '/extras': { get: op('Extras catalog with how many are taken', 'stats', { responses: Object.assign(ok('Extras', { type: 'object', properties: { data: { type: 'array', items: ref('Extra') } } }), std) }) },
@@ -114,8 +140,8 @@ function build() {
   return {
     openapi: '3.0.3',
     info: {
-      title: CONFIG.EVENT_SHORT + ' booking API', version: '1.0.0',
-      description: 'Read counts and bookings, export data and create or change bookings from other systems. Authenticate with "Authorization: Bearer <api key>". Keys and their permissions are created by the organizer on the setup page; the API must be switched on in Event setup. '
+      title: CONFIG.EVENT_SHORT + ' booking API', version: '1.1.0',
+      description: 'Read counts and bookings, export data and create or change bookings, the programme and the on-site information from other systems. Authenticate with "Authorization: Bearer <api key>". Keys and their permissions are created by the organizer on the setup page; the API must be switched on in Event setup. '
         + 'Webhooks (signed notifications) are described in docs/API.md.',
     },
     servers: [{ url: CONFIG.FRIENDLY_URL.replace(/\/+$/, '') + '/api/v1' }],
