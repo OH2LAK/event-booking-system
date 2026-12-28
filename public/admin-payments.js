@@ -2,7 +2,7 @@
 (function () {
   var host, s = null, note = null;
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  var inp = 'width:100%;padding:0.4rem;border:1.5px solid #d1d5db;border-radius:3px;box-sizing:border-box';
+  var inp = 'width:100%;margin:0;font:inherit;padding:0.4rem;border:1.5px solid #d1d5db;border-radius:3px;box-sizing:border-box';
   var btn = 'padding:0.35rem 0.8rem;border:0;border-radius:4px;background:var(--accent,#b45309);color:#fff;font-weight:600;cursor:pointer';
   var btn2 = 'padding:0.3rem 0.7rem;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#111;cursor:pointer;font-size:0.82rem';
   var box = 'border:1px solid var(--border,#d0d7de);border-radius:6px;padding:0.7rem 0.9rem;margin:0.6rem 0';
@@ -19,7 +19,10 @@
       reload();
     });
   }
-  function reload() { run('getPaymentOverview', [], function (d) { if (d && d.success) { var was = host.querySelector('details'); var open = was && was.open; s = d; render(); if (open) host.querySelector('details').open = true; } }); }
+  function reload() { run('getPaymentOverview', [], function (d) { if (d && d.success) { var was = host.querySelector('details'); var open = was && was.open;
+      var shown = [].map.call(host.querySelectorAll('details[data-p][open]'), function (x) { return x.getAttribute('data-p'); });
+      s = d; render(); if (open) host.querySelector('details').open = true;
+      shown.forEach(function (k) { var x = host.querySelector('details[data-p="' + k + '"]'); if (x) x.open = true; }); } }); }
 
   function mark(ok) { return ok ? '<span style="color:var(--success,#1a7f37)">✔</span>' : '<span style="color:var(--muted,#57606a)">○</span>'; }
   function step(n, title, done, body) { return '<div style="' + box + '"><strong>' + mark(done) + ' Step ' + n + ': ' + title + '</strong><div style="font-size:0.85rem;margin-top:0.4rem">' + body + '</div></div>'; }
@@ -70,6 +73,30 @@
     return h + '</details>';
   }
 
+  // SumUp, Square, Vipps MobilePay, Mercado Pago, Razorpay: described by the server
+  function hosted(p) {
+    var live = p.mode === 'live';
+    var state = !p.configured ? 'not connected' : (p.enabled && live ? 'offered to guests' : (live ? 'connected (live), not offered yet' : 'connected with test keys'));
+    var h = '<details data-p="' + p.id + '" style="' + box + '"' + (p.configured && !(p.enabled && live) ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">' + mark(p.enabled && live) + ' ' + esc(p.name) + ' — ' + state + '</summary>'
+      + '<p style="font-size:0.85rem;margin:0.5rem 0">' + esc(p.intro) + (p.currencies ? ' Currencies: ' + p.currencies.join(', ') + '.' : '') + '</p>';
+    if (!p.currencyOk) h += '<p style="color:var(--danger,#cf222e);font-size:0.85rem">' + esc(p.name) + ' cannot be used: this event is priced in ' + esc(s.currency) + '.</p>';
+    // the steps are fixed text from the server's own code
+    h += step('A', 'Get your own account and keys', p.configured, '<ol style="margin:0.3rem 0;padding-left:1.2rem"><li>' + p.steps.join('</li><li>') + '</li></ol>');
+    var form = p.configured ? '<div>Connected: <code>' + esc(p.keyHint) + '</code> (' + (live ? 'live' : 'test') + ')</div>' : '';
+    p.fields.forEach(function (f) { form += '<input data-f="' + f.key + '"' + (f.secret ? ' type="password"' : '') + ' autocomplete="off" aria-label="' + esc(f.label) + '" placeholder="' + esc(f.label + (f.placeholder ? ' (' + f.placeholder + ')' : '')) + '" style="' + inp + ';margin-top:0.3rem">'; });
+    if (p.chooseMode) form += '<select data-f="mode" style="' + inp + ';margin-top:0.3rem"><option value="test">Sandbox (test)</option><option value="live"' + (live ? ' selected' : '') + '>Live (real money)</option></select>';
+    if (p.manualWebhook) form += '<p>Webhook to add in the ' + esc(p.name) + ' Dashboard: <code>' + esc(p.webhookUrl) + '</code>, events ' + esc(p.manualWebhook) + '.</p>';
+    form += '<div style="margin-top:0.5rem"><button type="button" data-connect="' + p.id + '" style="' + btn + '"' + (p.currencyOk ? '' : ' disabled') + '>Check and connect</button>'
+      + (p.configured ? ' <button type="button" data-disconnect="' + p.id + '" style="' + btn2 + '">Remove keys</button>' : '') + '</div>';
+    h += step('B', 'Connect', p.configured, form);
+    h += step('C', 'Make a test payment', !!p.lastTest, (p.configured && !live ? '<a href="' + esc(s.testUrl) + '" target="_blank" rel="noopener" style="' + btn + ';display:inline-block;text-decoration:none">Open the test payment page</a> <button type="button" data-refresh style="' + btn2 + '">Check result</button><p>' + p.testHelp + '</p>' : 'Possible while test keys are connected.')
+      + '<p>' + (p.lastTest ? 'Last successful test: ' + esc(String(p.lastTest).replace('T', ' ').slice(0, 16)) + ' UTC.' : 'No successful test payment yet.') + '</p>');
+    h += step('D', 'Offer it to guests', p.enabled && live, live
+      ? '<label><input type="checkbox" data-enable="' + p.id + '"' + (p.enabled ? ' checked' : '') + '> Offer ' + esc(p.name) + ' on the payment page</label><p>Tip: make one small real payment yourself and refund it at ' + esc(p.name) + '.</p>'
+      : 'Connect your live keys in step B first. Test keys are never shown to guests.');
+    return h + '</details>';
+  }
+
   function render() {
     var m = s.manual;
     var html = '<details style="background:var(--surface,#fff);border:1.5px solid var(--border,#d0d7de);border-radius:6px;padding:0.75rem 1rem;margin:1rem 0">'
@@ -89,7 +116,7 @@
     });
     fields += '<button type="button" id="pay-manual" style="' + btn + ';margin-top:0.6rem">Save</button>';
     html += step(2, 'Payment by hand (optional)', Object.keys(m).length > 0, fields);
-    html += step(3, 'Automatic online payment (optional)', (s.stripe.enabled || s.paypal.enabled), 'Paid bookings are marked paid automatically.' + provider('stripe') + provider('paypal'));
+    html += step(3, 'Automatic online payment (optional)', (s.stripe.enabled || s.paypal.enabled || s.hosted.some(function (p) { return p.enabled; })), 'Paid bookings are marked paid automatically. Connect only the services you use.' + provider('stripe') + provider('paypal') + s.hosted.map(hosted).join(''));
 
     html += '<h3 style="margin:0.8rem 0 0.3rem;font-size:0.95rem">Latest online payments</h3>';
     if (!s.recent.length) html += '<div style="font-size:0.85rem;color:var(--muted,#57606a)">None yet.</div>';
@@ -98,7 +125,7 @@
       s.recent.forEach(function (r) { html += '<tr><td>' + esc(String(r.at).replace('T', ' ').slice(0, 16)) + '</td><td>' + esc(r.test ? 'test' : r.ref || 'erased') + '</td><td>' + esc(r.provider) + '</td><td>' + r.amount.toFixed(2) + ' ' + esc(r.currency) + (r.refunded ? ' (refunded ' + r.refunded.toFixed(2) + ')' : '') + '</td></tr>'; });
       html += '</table></div>';
     }
-    html += '<p style="font-size:0.8rem;color:var(--muted,#57606a)">Refunds and disputes are handled in your own Stripe or PayPal dashboard.</p></details>';
+    html += '<p style="font-size:0.8rem;color:var(--muted,#57606a)">Refunds and disputes are handled in your own account at the payment service.</p></details>';
     host.innerHTML = html;
     wire();
   }

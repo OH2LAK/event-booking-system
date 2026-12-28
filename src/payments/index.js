@@ -9,12 +9,17 @@ const demo = require('../demo');
 const stripe = require('./stripe');
 const paypal = require('./paypal');
 const manual = require('./manual');
+const { HOSTED } = require('./hosted');
+
+const PROVIDERS = ['stripe', 'paypal'].concat(Object.keys(HOSTED));
+const known = provider => PROVIDERS.includes(provider);
+const nameOfProvider = provider => ({ stripe: 'Stripe', paypal: 'PayPal' }[provider] || (HOSTED[provider] || {}).name || provider);
 
 const RESPONSIBILITY = 'I understand that the payment accounts, contracts, fees, refunds, disputes, accounting, taxes and the testing of the payment methods are the responsibility of the event organizer. The software and its hosting provider only connect to the services the organizer has set up, and never receive or hold any money.';
 
 // ---- settings (one row; API keys are encrypted with a key derived from SESSION_SECRET) ----
-let cache = { manual: {}, stripe: {}, paypal: {} };
-const blank = () => ({ manual: {}, stripe: {}, paypal: {} });
+const blank = () => PROVIDERS.reduce((o, k) => Object.assign(o, { [k]: {} }), { manual: {} });
+let cache = blank();
 async function load() {
   const r = await db.query('SELECT config FROM payment_settings WHERE id = 1');
   cache = Object.assign(blank(), r.rows.length ? r.rows[0].config : {});
@@ -26,14 +31,25 @@ async function store(next) {
 const stripeCfg = () => Object.assign({}, cache.stripe, { secretKey: secrets.decrypt(cache.stripe.secretKey), webhookSecret: secrets.decrypt(cache.stripe.webhookSecret) });
 const paypalCfg = () => Object.assign({}, cache.paypal, { secret: secrets.decrypt(cache.paypal.secret) });
 
+// The saved settings of one hosted service, with its secret fields decrypted
+function hostedCfg(id) {
+  const c = Object.assign({}, cache[id]);
+  HOSTED[id].fields.forEach(f => { if (f.secret && c[f.key]) c[f.key] = secrets.decrypt(c[f.key]); });
+  return c;
+}
+const connected = id => !!(cache[id] && cache[id].mode && (cache[id].secretKey || cache[id].secret || HOSTED[id]));
+const currencyOk = id => !HOSTED[id].currencies || HOSTED[id].currencies.includes(currency());
+
 const baseUrl = () => String(process.env.PUBLIC_URL || CONFIG.FRIENDLY_URL || '').replace(/\/+$/, '');
 const currency = () => CONFIG.CURRENCY || 'EUR';
 
 // Guests see an online provider only when it is switched on AND has live keys. Test keys are for the organizer's test payment.
 const stripeLive = () => !!(cache.stripe.enabled && cache.stripe.mode === 'live');
 const paypalLive = () => !!(cache.paypal.enabled && cache.paypal.mode === 'live' && paypal.CURRENCIES.includes(currency()));
+const hostedLive = id => !!(cache[id].enabled && cache[id].mode === 'live' && currencyOk(id));
+const hostedOffered = test => Object.keys(HOSTED).filter(id => (test ? cache[id].mode === 'test' : hostedLive(id))).map(id => ({ id, name: HOSTED[id].name }));
 const hasManual = () => Object.keys(cache.manual).some(k => k !== 'holder' && k !== 'bic' && cache.manual[k]);
-const anyForGuests = () => !demo.enabled ? (stripeLive() || paypalLive() || hasManual()) : hasManual();
+const anyForGuests = () => !demo.enabled ? (stripeLive() || paypalLive() || hostedOffered(false).length > 0 || hasManual()) : hasManual();
 
 // ---- payment links: /pay/<booking id>.<signature> ----
 const sign = s => crypto.createHmac('sha256', 'ebs-pay|' + (process.env.SESSION_SECRET || 'change-me-session-secret')).update(s).digest('base64url').slice(0, 27);
@@ -124,8 +140,44 @@ async function markRefunded(provider, captureRef, totalRefunded) {
 }
 const markFailed = (provider, ref) => db.query("UPDATE payments SET status = 'failed' WHERE provider = $1 AND provider_ref = $2 AND status = 'pending'", [provider, ref]);
 
+// ---- hosted services: the state is always read from the service itself ----
+async function reconcile(p) {
+  const adapter = HOSTED[p.provider];
+  if (!cache[p.provider].mode) return false;
+  const s = await adapter.check(hostedCfg(p.provider), p);
+  let became = false;
+  if (s.paid) {
+    if (p.status !== 'paid') became = await markPaid(p.provider, p.provider_ref, { amount: s.amount, currency: s.currency, captureRef: s.captureRef });
+    if (s.refunded > 0) await markRefunded(p.provider, s.captureRef, s.refunded);
+  } else if (s.failed) await markFailed(p.provider, p.provider_ref);
+  return became;
+}
+// Looks up recent unfinished payments: of one booking, of the organizer's tests, or all of them. Returns how many arrived.
+async function refresh(subj) {
+  const where = !subj ? 'TRUE' : (subj.test ? 'test' : 'booking_id = $2');
+  const args = [Object.keys(HOSTED)];
+  if (subj && !subj.test) args.push(subj.booking.id);
+  const r = await db.query(`SELECT * FROM payments WHERE provider = ANY($1) AND ${where} AND status = 'pending' AND provider_ref IS NOT NULL
+    AND created_at > now() - interval '48 hours' ORDER BY created_at DESC LIMIT ${subj ? 4 : 30}`, args);
+  let arrived = 0;
+  for (const p of r.rows) {
+    try { if (await reconcile(p)) arrived++; } catch (e) { db.logEvent('ERROR', 'payment_check_failed', '', `${p.provider}: ${e.message}`); }
+  }
+  return { arrived, pending: r.rows.length - arrived };
+}
+// A webhook named these references: look those of our own payments up
+async function hook(provider, refs) {
+  for (const ref of refs.filter(x => typeof x === 'string' && x).slice(0, 4)) {
+    const r = await db.query('SELECT * FROM payments WHERE provider = $1 AND (provider_ref = $2 OR capture_ref = $2) LIMIT 1', [provider, ref]);
+    if (r.rows.length) await reconcile(r.rows[0]);
+  }
+}
+// Catches payments whose webhook never arrived and whose payer did not come back
+setInterval(() => { if (!demo.enabled && Object.keys(HOSTED).some(id => cache[id].mode)) refresh(null).catch(() => {}); }, 10 * 60 * 1000).unref();
+
 // ---- admin (event setup account) ----
 async function overview() {
+  await refresh({ test: true });
   const recent = (await db.query(`SELECT p.provider, p.amount, p.refunded, p.currency, p.test, p.status, p.created_at, b.booking_ref
     FROM payments p LEFT JOIN bookings b ON b.id = p.booking_id WHERE p.status = 'paid' ORDER BY p.paid_at DESC LIMIT 15`)).rows;
   const lastTest = {};
@@ -137,6 +189,14 @@ async function overview() {
     manual: cache.manual, manualFields: manual.FIELDS.map(f => ({ key: f.key, label: f.label, hint: f.hint || '' })),
     stripe: { configured: !!s.secretKey, mode: s.mode || '', enabled: !!s.enabled, keyHint: s.keyHint || '', webhook: !!s.webhookSecret, lastTest: lastTest.stripe || null, webhookUrl: baseUrl() + '/pay/webhook/stripe' },
     paypal: { configured: !!p.secret, mode: p.mode || 'test', enabled: !!p.enabled, clientId: p.clientId || '', webhook: !!p.webhookId, lastTest: lastTest.paypal || null, webhookUrl: baseUrl() + '/pay/webhook/paypal', currencyOk: paypal.CURRENCIES.includes(currency()) },
+    hosted: Object.values(HOSTED).map(a => {
+      const c = cache[a.id];
+      return { id: a.id, name: a.name, intro: a.intro, steps: a.steps, testHelp: a.testHelp, chooseMode: a.chooseMode,
+        fields: a.fields.map(f => ({ key: f.key, label: f.label, secret: !!f.secret, placeholder: f.placeholder || '' })),
+        configured: !!c.mode, mode: c.mode || '', enabled: !!c.enabled, keyHint: c.keyHint || '', webhook: !!c.webhookId,
+        manualWebhook: a.manualWebhook || '', webhookUrl: baseUrl() + '/pay/webhook/' + a.id,
+        currencies: a.currencies, currencyOk: currencyOk(a.id), lastTest: lastTest[a.id] || null };
+    }),
     testUrl: baseUrl() + '/pay/' + testToken(),
     recent: recent.map(r => ({ provider: r.provider, amount: Number(r.amount), refunded: Number(r.refunded), currency: r.currency, test: r.test, at: r.created_at, ref: r.booking_ref || '' })),
   };
@@ -197,28 +257,44 @@ async function connect(provider, input) {
       next = { clientId: cfg.clientId, secret: secrets.encrypt(cfg.secret), mode: cfg.mode, enabled: false };
       if (https) next.webhookId = (await paypal.createWebhook(cfg, hookUrl)).id;
       else warning = 'This site has no https address, so no webhook was created. Payments are confirmed only when the payer returns to the site.';
+    } else if (Object.prototype.hasOwnProperty.call(HOSTED, provider)) {
+      const adapter = HOSTED[provider];
+      const cfg = { mode: input.mode === 'live' ? 'live' : 'test' };
+      for (const f of adapter.fields) {
+        cfg[f.key] = clean(input[f.key], 1500);
+        if (!cfg[f.key] && !f.optional) return no('Enter: ' + f.label);
+      }
+      if (!currencyOk(provider)) return no(`${adapter.name} cannot take ${currency()}, the currency of this event.`);
+      const found = await adapter.connect(cfg, https && !adapter.manualWebhook ? hookUrl : '', currency());
+      Object.assign(cfg, found);
+      const first = adapter.fields[0];
+      const shown = String(cfg[first.key]);
+      next = Object.assign({}, cfg, { enabled: false, keyHint: first.secret ? '…' + shown.slice(-4) : shown.slice(0, 16) });
+      adapter.fields.forEach(f => { if (f.secret) next[f.key] = secrets.encrypt(next[f.key]); });
+      if (!https) warning = 'This site has no https address, so the service cannot report payments by itself.';
     } else return no('Unknown payment provider');
   } catch (e) {
-    return no((provider === 'stripe' ? 'Stripe' : 'PayPal') + ' refused: ' + e.message);
+    return no(nameOfProvider(provider) + ' refused: ' + e.message);
   }
   await store(Object.assign({}, cache, { [provider]: next }));
   return { success: true, warning };
 }
 async function setEnabled(provider, on) {
   if (gate()) return no(gate());
-  if (provider !== 'stripe' && provider !== 'paypal') return no('Unknown payment provider');
+  if (!known(provider)) return no('Unknown payment provider');
   const c = cache[provider];
-  if (on && !(c && (c.secretKey || c.secret))) return no('Connect the account first.');
+  if (on && !connected(provider)) return no('Connect the account first.');
+  if (on && HOSTED[provider] && !currencyOk(provider)) return no(`${HOSTED[provider].name} cannot take ${currency()}.`);
   if (on && c.mode !== 'live') return no('These are test keys. Guests can only be offered a payment method that has live keys.');
   await store(Object.assign({}, cache, { [provider]: Object.assign({}, c, { enabled: !!on }) }));
   return { success: true };
 }
 async function disconnect(provider) {
   if (demo.enabled) return no('Payment settings are switched off in the demo.');
-  if (provider !== 'stripe' && provider !== 'paypal') return no('Unknown payment provider');
+  if (!known(provider)) return no('Unknown payment provider');
   await store(Object.assign({}, cache, { [provider]: {} }));
   return { success: true };
 }
 
 module.exports = { load, overview, accept, saveManual, connect, setEnabled, disconnect, subject, due, received, start, setProviderRef, findByRef, markPaid, markRefunded, markFailed,
-  linkFor, stripeCfg, paypalCfg, stripeLive, paypalLive, anyForGuests, manualCfg: () => cache.manual, baseUrl };
+  linkFor, hostedCfg, hostedOffered, refresh, hook, stripeCfg, paypalCfg, stripeLive, paypalLive, anyForGuests, manualCfg: () => cache.manual, baseUrl };

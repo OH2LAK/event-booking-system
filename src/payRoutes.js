@@ -11,6 +11,8 @@ const payments = require('./payments');
 const stripe = require('./payments/stripe');
 const paypal = require('./payments/paypal');
 const payPage = require('./payPage');
+const { HOSTED } = require('./payments/hosted');
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 const raw = express.raw({ type: () => true, limit: '200kb' });
 const webhooks = express.Router();
@@ -56,6 +58,21 @@ webhooks.post('/pay/webhook/paypal', raw, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// SumUp, Square, Vipps MobilePay, Mercado Pago, Razorpay: the call only tells which payment to look up
+webhooks.post('/pay/webhook/:provider', raw, async (req, res, next) => {
+  try {
+    const provider = req.params.provider;
+    if (!has(HOSTED, provider)) return res.status(404).json({ error: 'Not found' });
+    let body = {};
+    try { body = JSON.parse(req.body.toString('utf8')); } catch (_) { /* some services send an empty body */ }
+    await payments.hook(provider, HOSTED[provider].hookRefs(body, req.query));
+    res.json({ received: true });
+  } catch (e) {
+    db.logEvent('ERROR', 'payment_webhook_failed', '', `${req.params.provider}: ${e.message}`);
+    res.status(502).json({ error: 'Try again later' }); // the service retries
+  }
+});
+
 const router = express.Router();
 const headers = res => res.set({ 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
 const tries = new Map(); // payment attempts per address: 20 in 15 minutes
@@ -70,11 +87,14 @@ function tooMany(ip) {
 
 // Which online providers this visitor may use: the organizer's test link shows connected test accounts, guests only live ones.
 function offered(subj) {
-  if (demo.enabled) return { stripe: false, paypal: false };
-  if (!subj.test) return { stripe: payments.stripeLive(), paypal: payments.paypalLive() };
+  const out = { stripe: false, paypal: false, hosted: [] };
+  if (demo.enabled) return out;
+  out.hosted = payments.hostedOffered(!!subj.test);
+  if (!subj.test) return Object.assign(out, { stripe: payments.stripeLive(), paypal: payments.paypalLive() });
   const s = payments.stripeCfg(), p = payments.paypalCfg();
-  return { stripe: !!s.secretKey && s.mode === 'test', paypal: !!p.secret && p.mode === 'test' };
+  return Object.assign(out, { stripe: !!s.secretKey && s.mode === 'test', paypal: !!p.secret && p.mode === 'test' });
 }
+const allowed = (on, provider) => (provider === 'stripe' || provider === 'paypal' ? on[provider] : on.hosted.some(h => h.id === provider));
 
 router.get('/pay/:token', async (req, res, next) => {
   try {
@@ -96,6 +116,12 @@ router.get('/pay/:token', async (req, res, next) => {
       } catch (e) { db.logEvent('ERROR', 'payment_check_failed', '', e.message); notice = 'pending'; }
     }
     if (req.query.paid === '1' && !notice) notice = 'ok';
+    // SumUp, Square, Vipps MobilePay, Mercado Pago, Razorpay: ask about unfinished payments
+    if (!demo.enabled) {
+      const found = await payments.refresh(subj);
+      if (found.arrived) notice = 'ok';
+      else if (req.query.back === '1' && found.pending && !notice) notice = 'pending';
+    }
     if (subj.booking) subj.booking = (await db.query('SELECT * FROM bookings WHERE id = $1', [subj.booking.id])).rows[0];
     const due = subj.test ? null : await payments.due(subj.booking);
     let html = payPage.page(lang, i18n.switcher(lang, req), { token: req.params.token, subj, due, notice, online: offered(subj), manual: payments.manualCfg(), paypalClientId: payments.paypalCfg().clientId, currency: subj.test ? (CONFIG.CURRENCY || 'EUR') : subj.booking.currency });
@@ -109,22 +135,28 @@ router.post('/pay/:token/:provider', express.urlencoded({ extended: false }), as
     headers(res);
     const provider = req.params.provider;
     const subj = await payments.subject(req.params.token);
-    if (!subj || !offered(subj)[provider]) return res.status(404).json({ error: 'Not available' });
+    if (!subj || !allowed(offered(subj), provider)) return res.status(404).json({ error: 'Not available' });
     if (tooMany(req.ip)) return res.status(429).json({ error: 'Too many attempts. Try again later.' });
     const p = await payments.start(provider, subj, !!subj.test);
     const page = payments.baseUrl() + '/pay/' + req.params.token;
-    if (!p) return provider === 'stripe' ? res.redirect(303, page) : res.status(409).json({ error: 'Nothing to pay' });
+    if (!p) return provider !== 'paypal' ? res.redirect(303, page) : res.status(409).json({ error: 'Nothing to pay' });
     if (provider === 'stripe') {
       const s = await stripe.createCheckout(payments.stripeCfg(), Object.assign(p, { returnUrl: page, cancelUrl: page }));
       await payments.setProviderRef(p.paymentId, s.id);
       return res.redirect(303, s.url);
+    }
+    if (has(HOSTED, provider)) {
+      const c = await HOSTED[provider].create(payments.hostedCfg(provider), Object.assign(p, { returnUrl: page + '?back=1', hookUrl: payments.baseUrl() + '/pay/webhook/' + provider }));
+      if (!c.ref || !/^https?:\/\//.test(String(c.url))) throw new Error(provider + ' gave no payment page');
+      await payments.setProviderRef(p.paymentId, c.ref);
+      return res.redirect(303, c.url);
     }
     const o = await paypal.createOrder(payments.paypalCfg(), p);
     await payments.setProviderRef(p.paymentId, o.id);
     res.json({ id: o.id });
   } catch (e) {
     db.logEvent('ERROR', 'payment_start_failed', '', e.message);
-    if (req.params.provider === 'stripe') return res.status(502).type('text/plain').send('The payment service did not accept the request. Please try again later or contact the organizers.');
+    if (req.params.provider !== 'paypal') return res.status(502).type('text/plain').send('The payment service did not accept the request. Please try again later or contact the organizers.');
     res.status(502).json({ error: 'The payment service did not accept the request.' });
   }
 });

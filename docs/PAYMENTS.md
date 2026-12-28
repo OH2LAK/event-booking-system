@@ -14,6 +14,11 @@ The event organizer is the seller. The payment accounts, contracts, fees, refund
 | MobilePay, Swish, PayPal.me, Venmo, Revolut details | Your own number or user name | By the organizer |
 | Stripe Checkout (cards, Apple/Google Pay, MobilePay, Swish, iDEAL, Bancontact, BLIK ...) | Your own Stripe account | Automatically |
 | PayPal (and Venmo) | Your own PayPal business account and a REST app | Automatically |
+| SumUp Hosted Checkout | Your own SumUp account: API key, merchant code | Automatically |
+| Square payment links | Your own Square account: access token | Automatically |
+| Vipps MobilePay ePayment (direct) | Your own sales unit with Payment Integration | Automatically |
+| Mercado Pago Checkout Pro | Your own seller account: access token | Automatically |
+| Razorpay payment links | Your own account: key id and secret | Automatically |
 
 Which methods Stripe Checkout shows depends on the organizer's country, the currency and the Stripe Dashboard settings. Venmo appears only for US organizers charging USD to payers in the US.
 
@@ -33,6 +38,22 @@ Which methods Stripe Checkout shows depends on the organizer's country, the curr
 
 The payment page loads PayPal's JavaScript SDK from `www.paypal.com`; no other page loads third-party scripts.
 
+## SumUp, Square, Vipps MobilePay, Mercado Pago, Razorpay
+
+The card gives the steps for each. Connect test (sandbox) keys, make a test payment on the test page, then connect live keys and switch the service on.
+
+| Service | Event currency | Webhook (`<site>/pay/webhook/<id>`) | Refunds noticed |
+|---|---|---|---|
+| SumUp | BGN, BRL, CHF, CLP, COP, CZK, DKK, EUR, GBP, HUF, NOK, PLN, RON, SEK, USD | Given with each payment | Best effort, full refunds only; check the booking after refunding |
+| Square | AUD, CAD, EUR, GBP, JPY, USD; must equal the location's currency | Created for you | Yes |
+| Vipps MobilePay | DKK, EUR, NOK | Created for you | Yes |
+| Mercado Pago | The local currency of the account: ARS, BRL, CLP, COP, MXN, PEN, UYU | Given with each payment | Yes, when Mercado Pago notifies |
+| Razorpay | INR; others need international payments on the account | **Add it yourself** in the Dashboard: `payment_link.paid`, `refund.processed` | Yes, with the webhook |
+
+A webhook call is never trusted as such. It only names a payment, whose state is then read from the service with the organizer's key. Unfinished payments of the last 48 hours are also checked every 10 minutes and when the payer opens the payment page.
+
+Vipps MobilePay payments are captured immediately after approval.
+
 ## How it works
 
 - Every booking has a personal, signed payment link `/pay/<id>.<signature>`, sent in the confirmation email and shown after booking.
@@ -47,4 +68,4 @@ A public **https** address in `PUBLIC_URL` (webhooks and real payments). Keep `S
 
 ## Testing status
 
-Automated tests (`tests/pay.js`) run against local stand-ins for Stripe and PayPal. Verify with the providers' test modes before taking real money.
+Automated tests (`tests/pay.js`) run against local stand-ins for all the services, written from their public documentation. Verify with the providers' test modes before taking real money.

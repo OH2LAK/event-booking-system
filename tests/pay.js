@@ -1,6 +1,7 @@
 'use strict';
-// Online payments against local stand-ins for Stripe and PayPal (no real accounts, no network).
-// Run it on an empty database. Start the app with STRIPE_API_BASE and PAYPAL_API_BASE=http://127.0.0.1:<MOCK_PORT>, PUBLIC_URL=https://pay.test.example, then:
+// Online payments against local stand-ins for every payment service (no real accounts, no network).
+// Run it on an empty database. Start the app with STRIPE_API_BASE, PAYPAL_API_BASE, SUMUP_API_BASE,
+// SQUARE_API_BASE, VIPPS_API_BASE, MERCADOPAGO_API_BASE and RAZORPAY_API_BASE=http://127.0.0.1:<MOCK_PORT>, PUBLIC_URL=https://pay.test.example, then:
 //   BASE_URL=http://localhost:3000 MOCK_PORT=12111 SETUP_PASSWORD=... node tests/pay.js
 const http = require('http'), crypto = require('crypto');
 const { signIn } = require('./adminSession');
@@ -10,7 +11,7 @@ let failed = 0;
 const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' ' + JSON.stringify(extra || ''))); if (!ok) failed++; };
 
 // ---- the stand-in providers ----
-const sessions = {}, orders = {}, seen = [];
+const sessions = {}, orders = {}, seen = [], checkouts = {}, squares = {}, vippses = {}, mps = {}, plinks = {};
 let n = 0;
 const mock = http.createServer((req, res) => {
   let body = '';
@@ -32,6 +33,31 @@ const mock = http.createServer((req, res) => {
     if (u === '/v2/checkout/orders') { const id = 'ORDER' + (++n); orders[id] = JSON.parse(body).purchase_units[0].amount; return send(201, { id }); }
     const cap = /^\/v2\/checkout\/orders\/(\w+)\/capture$/.exec(u);
     if (cap) return send(201, { purchase_units: [{ payments: { captures: [{ id: 'CAP' + cap[1], status: 'COMPLETED', amount: orders[cap[1]] }] } }] });
+    // SumUp
+    if (u === '/v1/merchants/MCTEST') return send(200, { merchant_code: 'MCTEST', sandbox: /test/.test(req.headers.authorization) });
+    if (u === '/v0.1/checkouts') { const id = 'su' + (++n); const j = JSON.parse(body); checkouts[id] = { id, status: 'PENDING', amount: j.amount, currency: j.currency, transactions: [] }; return send(201, { id, hosted_checkout_url: 'https://sumup.test/' + id }); }
+    if (u.startsWith('/v0.1/checkouts/')) return send(200, checkouts[u.split('/').pop()]);
+    // Square
+    if (u.startsWith('/v2/locations/')) return send(200, { location: { id: 'L1', currency: 'EUR' } });
+    if (u === '/v2/webhooks/subscriptions') return send(200, { subscription: { id: 'sub1' } });
+    if (u === '/v2/online-checkout/payment-links') { const id = 'sqo' + (++n); squares[id] = { money: JSON.parse(body).quick_pay.price_money, done: false }; return send(200, { payment_link: { order_id: id, url: 'https://square.test/' + id } }); }
+    if (u.startsWith('/v2/orders/')) { const id = u.split('/').pop(); return send(200, { order: { tenders: squares[id].done ? [{ payment_id: 'pay-' + id }] : [] } }); }
+    if (u.startsWith('/v2/payments/pay-')) { const q = squares[u.split('pay-')[1]]; return send(200, { payment: { id: u.split('/').pop(), status: 'COMPLETED', amount_money: q.money, refunded_money: { amount: q.refunded || 0, currency: q.money.currency } } }); }
+    // Vipps MobilePay
+    if (u === '/accesstoken/get') return send(200, { access_token: 'vt' });
+    if (u === '/webhooks/v1/webhooks') return send(201, { id: 'vh1' });
+    if (u === '/epayment/v1/payments') { const j = JSON.parse(body); vippses[j.reference] = { amount: j.amount, state: 'CREATED', aggregate: { authorizedAmount: { value: 0 }, capturedAmount: { value: 0 }, refundedAmount: { value: 0 } } }; return send(201, { redirectUrl: 'https://vipps.test/' + j.reference }); }
+    const vc = /^\/epayment\/v1\/payments\/([\w-]+)(\/capture)?$/.exec(u);
+    if (vc) { const q = vippses[vc[1]]; if (vc[2]) q.aggregate.capturedAmount.value += JSON.parse(body).modificationAmount.value; return send(200, q); }
+    // Mercado Pago
+    if (u === '/users/me') return send(200, { site_id: 'MLB' });
+    if (u === '/checkout/preferences') { const j = JSON.parse(body); mps[j.external_reference] = { amount: j.items[0].unit_price, currency: j.items[0].currency_id, done: false }; return send(201, { init_point: 'https://mp.test/x' }); }
+    if (u.startsWith('/v1/payments/search')) { const q = mps[new URL(u, 'http://x').searchParams.get('external_reference')]; return send(200, { results: q.done ? [{ id: 77, status: 'approved', transaction_amount: q.amount, currency_id: q.currency }] : [] }); }
+    // Razorpay
+    if (u === '/v1/payments?count=1') return send(200, { items: [] });
+    if (u === '/v1/payment_links') { const id = 'plink_' + (++n); const j = JSON.parse(body); plinks[id] = { id, status: 'created', amount: j.amount, currency: j.currency, amount_paid: 0, payments: [] }; return send(200, { id, short_url: 'https://rzp.test/' + id }); }
+    if (u.startsWith('/v1/payment_links/')) return send(200, plinks[u.split('/').pop()]);
+    if (u.startsWith('/v1/payments/rzpay_')) return send(200, { amount_refunded: 0 });
     send(404, {});
   });
 });
@@ -154,6 +180,93 @@ async function book(callsign) {
   o = await rpc('getPaymentOverview');
   check('erasing a booking removes its payment records', !o.recent.some(y => y.ref === b2.bookingRef));
   check('privacy notice mentions payments', (await page('/privacy?lang=en')).text.includes('payment service chosen by the organizer'));
+
+  // ---- services with their own payment page ----
+  const hookTo = (provider, body, query) => post('/pay/webhook/' + provider + (query || ''), { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const paid = async ref => (await row(ref)).PaymentStatus === 'PAID';
+  const go = async (path, provider) => { const res = await post(path + '/' + provider); return { status: res.status, url: String(res.headers.get('location')) }; };
+  await rpc('setPaymentProviderEnabled', 'stripe', false);
+  await rpc('setPaymentProviderEnabled', 'paypal', false);
+
+  r = await rpc('connectPaymentProvider', 'sumup', { apiKey: 'sup_sk_test_x', merchantCode: 'MCTEST' });
+  o = await rpc('getPaymentOverview');
+  const hosted = id => o.hosted.find(h => h.id === id);
+  check('SumUp sandbox account detected as test', r.success && hosted('sumup').mode === 'test' && !JSON.stringify(o).includes('sup_sk_test_x'), r);
+  check('SumUp test account cannot be offered', (await rpc('setPaymentProviderEnabled', 'sumup', true)).success === false);
+  let g = await go(testPath, 'sumup');
+  check('SumUp test payment starts', g.status === 303 && g.url.startsWith('https://sumup.test/'), g);
+  checkouts[g.url.split('/').pop()].status = 'PAID';
+  o = await rpc('getPaymentOverview');
+  check('"Check result" records the SumUp test payment', !!hosted('sumup').lastTest, hosted('sumup'));
+
+  await rpc('connectPaymentProvider', 'sumup', { apiKey: 'sup_sk_live_x', merchantCode: 'MCTEST' });
+  await rpc('setPaymentProviderEnabled', 'sumup', true);
+  r = await rpc('connectPaymentProvider', 'square', { accessToken: 'sqtok-secret', mode: 'live' });
+  check('Square connected with webhook', r.success && (await rpc('setPaymentProviderEnabled', 'square', true)).success, r);
+  r = await rpc('connectPaymentProvider', 'vipps', { clientId: 'c', clientSecret: 's', subscriptionKey: 'k', msn: '123456', mode: 'live' });
+  check('Vipps MobilePay connected', r.success && (await rpc('setPaymentProviderEnabled', 'vipps', true)).success, r);
+  r = await rpc('connectPaymentProvider', 'razorpay', { keyId: 'rzp_live_abc', keySecret: 'sec' });
+  check('Razorpay connected', r.success && (await rpc('setPaymentProviderEnabled', 'razorpay', true)).success, r);
+  r = await rpc('connectPaymentProvider', 'mercadopago', { accessToken: 'APP_USR-1', mode: 'live' });
+  check('Mercado Pago refused for a EUR event', r.success === false, r);
+  r = await rpc('connectPaymentProvider', 'constructor', {});
+  check('unknown provider refused', r.success === false, r);
+
+  const b3 = await book('OH2DDD');
+  p = await page(b3.payUrl);
+  check('pay page offers the four services', ['sumup', 'square', 'vipps', 'razorpay'].every(x => p.text.includes('/' + x + '"')) && !p.text.includes('/mercadopago"'));
+  check('unknown button refused', (await post(b3.payUrl + '/constructor')).status === 404);
+
+  g = await go(b3.payUrl, 'sumup');
+  let id = g.url.split('/').pop();
+  await hookTo('sumup', { event_type: 'CHECKOUT_STATUS_CHANGED', id });
+  check('a webhook alone does not mark anything paid', !await paid(b3.bookingRef));
+  checkouts[id].status = 'PAID';
+  await hookTo('sumup', { event_type: 'CHECKOUT_STATUS_CHANGED', id });
+  check('SumUp payment marks the booking paid', await paid(b3.bookingRef));
+
+  const b4 = await book('OH2EEE');
+  g = await go(b4.payUrl, 'square');
+  id = g.url.split('/').pop();
+  check('Square asked for the amount due in cents', squares[id].money.amount === 2500, squares[id]);
+  squares[id].done = true;
+  await hookTo('square', { type: 'payment.updated', data: { object: { payment: { id: 'pay-' + id, order_id: id } } } });
+  check('Square payment marks the booking paid', await paid(b4.bookingRef));
+  squares[id].refunded = 2500;
+  await hookTo('square', { type: 'refund.updated', data: { object: { refund: { payment_id: 'pay-' + id } } } });
+  check('Square refund reopens the booking', !await paid(b4.bookingRef));
+
+  const b5 = await book('OH2FFF');
+  g = await go(b5.payUrl, 'vipps');
+  id = g.url.split('/').pop();
+  p = await page(b5.payUrl + '?back=1');
+  check('unapproved Vipps payment shows as pending', !await paid(b5.bookingRef) && p.text.includes('not confirmed'), p.text.match(/card warn">[^<]*/));
+  vippses[id].state = 'AUTHORIZED';
+  vippses[id].aggregate.authorizedAmount.value = 2500;
+  await page(b5.payUrl + '?back=1');
+  check('approved Vipps payment is captured and marks the booking paid', vippses[id].aggregate.capturedAmount.value === 2500 && await paid(b5.bookingRef));
+
+  const b6 = await book('OH2GGG');
+  g = await go(b6.payUrl, 'razorpay');
+  id = g.url.split('/').pop();
+  Object.assign(plinks[id], { status: 'paid', amount_paid: 100, payments: [{ payment_id: 'rzpay_1', status: 'captured' }] });
+  await hookTo('razorpay', { event: 'payment_link.paid', payload: { payment_link: { entity: { id } } } });
+  check('Razorpay: a wrong amount does not mark the booking paid', !await paid(b6.bookingRef));
+  plinks[id].amount_paid = 2500;
+  await hookTo('razorpay', { event: 'payment_link.paid', payload: { payment_link: { entity: { id } } } });
+  check('Razorpay payment marks the booking paid', await paid(b6.bookingRef));
+
+  await rpc('saveEventConfig', Object.assign({}, cfg.values, { EVENT_NAME: 'Pay Test Event', EVENT_SHORT: 'PayTest', ORGANIZER: 'Test Club', CURRENCY: 'BRL', LANGUAGES: 'en,fi' }));
+  r = await rpc('connectPaymentProvider', 'mercadopago', { accessToken: 'APP_USR-1', mode: 'live' });
+  check('Mercado Pago connected for a BRL event', r.success && (await rpc('setPaymentProviderEnabled', 'mercadopago', true)).success, r);
+  const b7 = await book('OH2HHH');
+  await go(b7.payUrl, 'mercadopago');
+  const mpRef = Object.keys(mps).pop();
+  mps[mpRef].done = true;
+  await hookTo('mercadopago', {}, '?ref=' + mpRef);
+  check('Mercado Pago payment marks the booking paid', await paid(b7.bookingRef));
+  r = await rpc('disconnectPaymentProvider', 'mercadopago');
+  check('keys can be removed', r.success && !(await rpc('getPaymentOverview')).hosted.find(h => h.id === 'mercadopago').configured);
 
   console.log(failed ? failed + ' check(s) FAILED' : 'all checks passed');
   mock.close();

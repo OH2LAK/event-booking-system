@@ -72,6 +72,9 @@ function page(lang, sw, d) {
   }
 
   if (d.online.stripe) body += `<div class="card"><form method="post" action="/pay/${esc(d.token)}/stripe"><button class="go" type="submit">${esc(t('pay.online'))}</button></form><div class="muted">${esc(t('pay.via', { name: 'Stripe' }))}</div></div>`;
+  d.online.hosted.forEach(h => {
+    body += `<div class="card"><form method="post" action="/pay/${esc(d.token)}/${esc(h.id)}"><button class="go" type="submit">${esc(t('pay.online'))}</button></form><div class="muted">${esc(t('pay.via', { name: h.name }))}</div></div>`;
+  });
   if (d.online.paypal) {
     const src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(d.paypalClientId) + '&currency=' + encodeURIComponent(d.currency) + '&enable-funding=venmo&components=buttons';
     body += `<div class="card"><div id="pp"></div><div id="pp-msg" class="muted"></div><div class="muted">${esc(t('pay.via', { name: 'PayPal' }))}</div></div>
@@ -94,7 +97,7 @@ function page(lang, sw, d) {
     if (cards.length) body += cards.map(c => `<div class="card">${c}</div>`).join('') + `<div class="muted" style="margin-top:.6rem">${esc(t('pay.manualNote'))}</div>`;
     const info = i18n.ev(lang, 'PAYMENT_INFO');
     if (info) body += `<div class="card" style="white-space:pre-line">${esc(info)}</div>`;
-  } else if (!d.online.stripe && !d.online.paypal) body += '<div class="card">No account with test keys is connected.</div>';
+  } else if (!d.online.stripe && !d.online.paypal && !d.online.hosted.length) body += '<div class="card">No account with test keys is connected.</div>';
   return shell(lang, sw, t('pay.title'), body);
 }
 
