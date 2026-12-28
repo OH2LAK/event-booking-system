@@ -69,7 +69,7 @@ const overview = () => ({ success: true, items: items(), maxItems: MAX_ITEMS,
   extras: (CONFIG.ADDONS || []).map(a => ({ id: a.id, name: a.name, capacity: a.capacity, location: a.location, enabled: a.enabled })) });
 
 // The visible entries in the guest's language, with the places left for those linked to an extra.
-async function publicItems(lang, registrationOpen) {
+async function publicItems(lang) {
   const used = await addons.usedMap(db);
   const c = (id, f, v) => i18n.content(lang, `sch.${id}.${f}`, v);
   return visible().map(i => {
@@ -78,7 +78,7 @@ async function publicItems(lang, registrationOpen) {
     const left = offered && a.capacity > 0 ? Math.max(0, a.capacity - (used[a.id] || 0)) : null;
     return Object.assign({}, i, {
       title: c(i.id, 'title', i.title), location: c(i.id, 'location', i.location), body: c(i.id, 'body', i.body),
-      signUp: offered, left, canBook: offered && registrationOpen && !addons.isClosed(a) && left !== 0,
+      signUp: offered, left, canBook: offered && a.kind === 'extra' && !addons.isClosed(a) && left !== 0,
     });
   });
 }

@@ -324,6 +324,17 @@ CREATE TABLE IF NOT EXISTS schedule_items (
   enabled   BOOLEAN NOT NULL DEFAULT true
 );
 
+-- Personal links for signing up to programme items after registering (only a hash of the token is stored).
+CREATE TABLE IF NOT EXISTS signup_links (
+  token_hash TEXT PRIMARY KEY,
+  booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL CHECK (kind IN ('request','invite')),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- What had been paid when a later sign-up raised the total of a PAID booking
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS paid_total NUMERIC(8,2);
+
 -- Partners, sponsors and advertisers shown at the bottom of the front page.
 -- source 'organizer': added by the organizer. source 'booking': created when a vendor books an advertising slot; the vendor fills in
 -- name, link, text and logo on a private page (token) and the organizer approves before anything is shown.

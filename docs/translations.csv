@@ -1126,3 +1126,346 @@ Ez az utolsó üzenet, amelyet a rendezvénnyel kapcsolatban kap tőlünk.","","
 "sch.seats","Room for {n}","Tilaa {n} hengelle","Plats för {n}","Plass til {n}","Plads til {n}","Pláss fyrir {n}","Ruumi {n} inimesele","Vietas {n} cilvēkiem","Telpa {n}","Miejsc na sali: {n}","Platz für {n}","Aforo: {n}","Lotação: {n}","Capienza: {n}","Salle de {n} places","Plaats voor {n}","Χωρητικότητα: {n}","Місткість: {n}","Kapacita: {n}","Férőhely: {n}","","",""
 "sch.ics","Add to your calendar","Lisää kalenteriin","Lägg till i din kalender","Legg til i kalenderen","Føj til din kalender","Bæta í dagatalið","Lisa kalendrisse","Pievienot kalendāram","Įtraukti į kalendorių","Dodaj do kalendarza","Zum Kalender hinzufügen","Añadir al calendario","Adicionar ao calendário","Aggiungi al calendario","Ajouter à votre agenda","Aan je agenda toevoegen","Προσθήκη στο ημερολόγιο","Додати до календаря","Přidat do kalendáře","Hozzáadás a naptárhoz","","",""
 "sch.empty","The programme has not been published yet.","Ohjelmaa ei ole vielä julkaistu.","Programmet har inte publicerats ännu.","Programmet er ikke publisert ennå.","Programmet er ikke offentliggjort endnu.","Dagskráin hefur ekki verið birt enn.","Kava pole veel avaldatud.","Programma vēl nav publicēta.","Programa dar nepaskelbta.","Program nie został jeszcze opublikowany.","Das Programm ist noch nicht veröffentlicht.","El programa aún no se ha publicado.","O programa ainda não foi publicado.","Il programma non è ancora stato pubblicato.","Le programme n’est pas encore publié.","Het programma is nog niet gepubliceerd.","Το πρόγραμμα δεν έχει δημοσιευτεί ακόμη.","Програму ще не опубліковано.","Program zatím nebyl zveřejněn.","A program még nincs közzétéve.","","",""
+"sup.title","Sign up for programme items","Ilmoittaudu ohjelmaan","Anmäl dig till programpunkter","Meld deg på programposter","Tilmeld dig programpunkter","Skráning á dagskrárliði","Registreeru programmi","Pieteikšanās programmas punktiem","Registracija į programos renginius","Zapisy na punkty programu","Anmeldung zu Programmpunkten","Inscripción en actividades del programa","Inscrição em atividades do programa","Iscrizione alle attività del programma","Inscription aux activités du programme","Aanmelden voor programmaonderdelen","Εγγραφή σε δράσεις του προγράμματος","Запис на пункти програми","Přihlášení na body programu","Jelentkezés programpontokra","","",""
+"sup.already","Already registered for the event?","Oletko jo ilmoittautunut tapahtumaan?","Redan anmäld till evenemanget?","Allerede påmeldt arrangementet?","Allerede tilmeldt arrangementet?","Ertu þegar skráð(ur) á viðburðinn?","Oled üritusele juba registreerunud?","Jau reģistrējies pasākumam?","Jau užsiregistravote į renginį?","Masz już zgłoszenie na wydarzenie?","Bereits für die Veranstaltung angemeldet?","¿Ya te has inscrito en el evento?","Já está inscrito no evento?","Sei già iscritto all’evento?","Déjà inscrit à l’événement ?","Al aangemeld voor het evenement?","Έχετε ήδη εγγραφεί στην εκδήλωση;","Уже зареєстровані на захід?","Už jste na akci přihlášeni?","Már jelentkezett a rendezvényre?","","",""
+"sup.sameEmail","Use the same email address that you registered with.","Käytä samaa sähköpostiosoitetta, jolla ilmoittauduit.","Använd samma e-postadress som du anmälde dig med.","Bruk samme e-postadresse som du meldte deg på med.","Brug samme e-mailadresse, som du tilmeldte dig med.","Notaðu sama netfang og þú skráðir þig með.","Kasuta sama e-posti aadressi, millega registreerusid.","Izmanto to pašu e-pasta adresi, ar kuru reģistrējies.","Naudokite tą patį el. pašto adresą, kuriuo užsiregistravote.","Użyj tego samego adresu e-mail, którego użyłeś przy zgłoszeniu.","Verwende dieselbe E-Mail-Adresse wie bei deiner Anmeldung.","Usa la misma dirección de correo con la que te inscribiste.","Use o mesmo endereço de email com que se inscreveu.","Usa lo stesso indirizzo email con cui ti sei iscritto.","Utilisez la même adresse e-mail que lors de votre inscription.","Gebruik hetzelfde e-mailadres als waarmee je je hebt aangemeld.","Χρησιμοποιήστε την ίδια διεύθυνση email με την οποία εγγραφήκατε.","Використовуйте ту саму адресу email, з якою ви реєструвалися.","Použijte stejnou e-mailovou adresu, se kterou jste se přihlásili.","Ugyanazt az e-mail-címet használja, amellyel jelentkezett.","","",""
+"sup.sameEmailLater","To sign up for more later, use the same email address that you register with now.","Jos haluat ilmoittautua myöhemmin lisää, käytä samaa sähköpostiosoitetta, jolla ilmoittaudut nyt.","Vill du anmäla dig till mer senare, använd samma e-postadress som du anmäler dig med nu.","Vil du melde deg på mer senere, bruk samme e-postadresse som du melder deg på med nå.","Vil du tilmelde dig mere senere, så brug samme e-mailadresse, som du tilmelder dig med nu.","Til að skrá þig á fleira síðar skaltu nota sama netfang og þú skráir þig með núna.","Kui soovid hiljem veel registreeruda, kasuta sama e-posti aadressi, millega praegu registreerud.","Ja vēlāk gribēsi pieteikties vēl, izmanto to pašu e-pasta adresi, ar kuru reģistrējies tagad.","Jei vėliau norėsite užsiregistruoti dar, naudokite tą patį el. pašto adresą, kuriuo registruojatės dabar.","Aby później zapisać się na więcej, użyj tego samego adresu e-mail, który podajesz teraz przy zgłoszeniu.","Um dich später für weiteres anzumelden, verwende dieselbe E-Mail-Adresse wie jetzt bei der Anmeldung.","Para apuntarte a más cosas después, usa el mismo correo con el que te inscribes ahora.","Para se inscrever em mais coisas depois, use o mesmo email com que se inscreve agora.","Per iscriverti ad altro in seguito, usa lo stesso indirizzo email con cui ti iscrivi ora.","Pour ajouter des activités plus tard, utilisez la même adresse e-mail que pour votre inscription actuelle.","Wil je je later voor meer aanmelden, gebruik dan hetzelfde e-mailadres als waarmee je je nu aanmeldt.","Για να δηλώσετε κι άλλα αργότερα, χρησιμοποιήστε την ίδια διεύθυνση email με την οποία εγγράφεστε τώρα.","Щоб пізніше записатися ще, використовуйте ту саму адресу email, з якою реєструєтеся зараз.","Chcete-li se později přihlásit na další, použijte stejnou e-mailovou adresu, se kterou se přihlašujete nyní.","Ha később még jelentkezne valamire, ugyanazt az e-mail-címet használja, amellyel most jelentkezik.","","",""
+"sup.email","Email address","Sähköpostiosoite","E-postadress","E-postadresse","E-mailadresse","Netfang","E-posti aadress","E-pasta adrese","El. pašto adresas","Adres e-mail","E-Mail-Adresse","Correo electrónico","Endereço de email","Indirizzo email","Adresse e-mail","E-mailadres","Διεύθυνση email","Адреса email","E-mailová adresa","E-mail-cím","","",""
+"sup.send","Send me a link","Lähetä minulle linkki","Skicka mig en länk","Send meg en lenke","Send mig et link","Sendu mér hlekk","Saada mulle link","Nosūtīt man saiti","Atsiųsti man nuorodą","Wyślij mi link","Link zusenden","Enviarme un enlace","Enviar-me uma ligação","Inviami un link","M’envoyer un lien","Stuur mij een link","Στείλτε μου σύνδεσμο","Надішліть мені посилання","Pošlete mi odkaz","Linket kérek","","",""
+"sup.sent","If that address has a registration, we have sent a link to it. Check your inbox and spam folder.","Jos osoitteella on ilmoittautuminen, lähetimme siihen linkin. Tarkista saapuneet ja roskaposti.","Om adressen har en anmälan har vi skickat en länk dit. Kontrollera inkorgen och skräpposten.","Hvis adressen har en påmelding, har vi sendt en lenke dit. Sjekk innboksen og søppelpost.","Hvis adressen har en tilmelding, har vi sendt et link til den. Tjek indbakken og spam.","Ef skráning er á þessu netfangi höfum við sent hlekk þangað. Athugaðu innhólfið og ruslpóstinn.","Kui sellel aadressil on registreering, saatsime sinna lingi. Kontrolli postkasti ja rämpsposti.","Ja šai adresei ir reģistrācija, esam nosūtījuši uz to saiti. Pārbaudi iesūtni un mēstules.","Jei šiuo adresu yra registracija, išsiuntėme nuorodą. Patikrinkite gautus laiškus ir šlamštą.","Jeśli z tym adresem jest powiązane zgłoszenie, wysłaliśmy na niego link. Sprawdź skrzynkę i spam.","Falls zu dieser Adresse eine Anmeldung besteht, haben wir einen Link dorthin geschickt. Prüfe Posteingang und Spam.","Si esa dirección tiene una inscripción, le hemos enviado un enlace. Revisa la bandeja de entrada y el spam.","Se esse endereço tiver uma inscrição, enviámos uma ligação para lá. Verifique a caixa de entrada e o spam.","Se a quell’indirizzo risulta un’iscrizione, gli abbiamo inviato un link. Controlla la posta e lo spam.","Si une inscription correspond à cette adresse, nous y avons envoyé un lien. Vérifiez la boîte de réception et les indésirables.","Als er bij dat adres een aanmelding hoort, hebben we er een link naartoe gestuurd. Controleer je inbox en spam.","Αν υπάρχει εγγραφή με αυτή τη διεύθυνση, στείλαμε εκεί έναν σύνδεσμο. Ελέγξτε τα εισερχόμενα και τα ανεπιθύμητα.","Якщо за цією адресою є реєстрація, ми надіслали на неї посилання. Перевірте вхідні та спам.","Pokud je k této adrese přihláška, poslali jsme na ni odkaz. Zkontrolujte doručenou poštu i spam.","Ha ehhez a címhez tartozik jelentkezés, küldtünk rá egy linket. Nézze meg a beérkező és a levélszemét mappát.","","",""
+"sup.notYet","Not registered yet?","Etkö ole vielä ilmoittautunut?","Inte anmäld ännu?","Ikke påmeldt ennå?","Ikke tilmeldt endnu?","Ekki skráð(ur) ennþá?","Pole veel registreerunud?","Vēl neesi reģistrējies?","Dar neužsiregistravote?","Nie masz jeszcze zgłoszenia?","Noch nicht angemeldet?","¿Aún no te has inscrito?","Ainda não está inscrito?","Non sei ancora iscritto?","Pas encore inscrit ?","Nog niet aangemeld?","Δεν έχετε εγγραφεί ακόμη;","Ще не зареєстровані?","Ještě nejste přihlášeni?","Még nem jelentkezett?","","",""
+"sup.register","Register for the event","Ilmoittaudu tapahtumaan","Anmäl dig till evenemanget","Meld deg på arrangementet","Tilmeld dig arrangementet","Skrá mig á viðburðinn","Registreeru üritusele","Reģistrēties pasākumam","Registruotis į renginį","Zgłoś się na wydarzenie","Zur Veranstaltung anmelden","Inscribirse en el evento","Inscrever-se no evento","Iscriviti all’evento","S’inscrire à l’événement","Aanmelden voor het evenement","Εγγραφή στην εκδήλωση","Зареєструватися на захід","Přihlásit se na akci","Jelentkezés a rendezvényre","","",""
+"sup.intro","Choose how many places you want and press Confirm. Nothing changes before you confirm.","Valitse paikkojen määrä ja paina Vahvista. Mikään ei muutu ennen vahvistusta.","Välj antal platser och tryck på Bekräfta. Inget ändras innan du bekräftar.","Velg antall plasser og trykk Bekreft. Ingenting endres før du bekrefter.","Vælg antal pladser, og tryk Bekræft. Intet ændres, før du bekræfter.","Veldu fjölda sæta og ýttu á Staðfesta. Ekkert breytist fyrr en þú staðfestir.","Vali kohtade arv ja vajuta Kinnita. Enne kinnitamist ei muutu midagi.","Izvēlies vietu skaitu un nospied Apstiprināt. Nekas nemainās, kamēr neapstiprini.","Pasirinkite vietų skaičių ir spauskite Patvirtinti. Niekas nesikeičia, kol nepatvirtinate.","Wybierz liczbę miejsc i naciśnij Potwierdź. Nic się nie zmieni przed potwierdzeniem.","Wähle die Anzahl der Plätze und drücke Bestätigen. Vorher ändert sich nichts.","Elige cuántas plazas quieres y pulsa Confirmar. Nada cambia hasta que confirmes.","Escolha o número de lugares e prima Confirmar. Nada muda antes de confirmar.","Scegli quanti posti vuoi e premi Conferma. Nulla cambia prima della conferma.","Choisissez le nombre de places et appuyez sur Confirmer. Rien ne change avant la confirmation.","Kies het aantal plaatsen en druk op Bevestigen. Er verandert niets voordat je bevestigt.","Επιλέξτε αριθμό θέσεων και πατήστε Επιβεβαίωση. Τίποτα δεν αλλάζει πριν επιβεβαιώσετε.","Виберіть кількість місць і натисніть Підтвердити. До підтвердження нічого не зміниться.","Vyberte počet míst a stiskněte Potvrdit. Před potvrzením se nic nezmění.","Válassza ki a helyek számát, majd nyomja meg a Megerősítés gombot. Addig semmi sem változik.","","",""
+"sup.confirm","Confirm","Vahvista","Bekräfta","Bekreft","Bekræft","Staðfesta","Kinnita","Apstiprināt","Patvirtinti","Potwierdź","Bestätigen","Confirmar","Confirmar","Conferma","Confirmer","Bevestigen","Επιβεβαίωση","Підтвердити","Potvrdit","Megerősítés","","",""
+"sup.done","Your sign-up is confirmed. We have emailed you a summary.","Ilmoittautumisesi on vahvistettu. Lähetimme sinulle yhteenvedon sähköpostiin.","Din anmälan är bekräftad. Vi har skickat en sammanfattning per e-post.","Påmeldingen er bekreftet. Vi har sendt deg en oppsummering på e-post.","Din tilmelding er bekræftet. Vi har sendt dig en oversigt på e-mail.","Skráningin er staðfest. Við sendum þér yfirlit í tölvupósti.","Registreering on kinnitatud. Saatsime sulle e-kirjaga kokkuvõtte.","Pieteikums apstiprināts. Kopsavilkumu nosūtījām uz e-pastu.","Registracija patvirtinta. Santrauką išsiuntėme el. paštu.","Zapis potwierdzony. Wysłaliśmy podsumowanie e-mailem.","Deine Anmeldung ist bestätigt. Wir haben dir eine Übersicht per E-Mail geschickt.","Tu inscripción está confirmada. Te hemos enviado un resumen por correo.","A sua inscrição está confirmada. Enviámos um resumo por email.","La tua iscrizione è confermata. Ti abbiamo inviato un riepilogo via email.","Votre inscription est confirmée. Nous vous avons envoyé un récapitulatif par e-mail.","Je aanmelding is bevestigd. We hebben je een overzicht gemaild.","Η εγγραφή σας επιβεβαιώθηκε. Σας στείλαμε σύνοψη με email.","Ваш запис підтверджено. Ми надіслали підсумок на email.","Přihlášení je potvrzeno. Poslali jsme vám shrnutí e-mailem.","Jelentkezését megerősítettük. E-mailben elküldtük az összesítést.","","",""
+"sup.invalid","This link is no longer valid. Ask for a new one.","Linkki ei ole enää voimassa. Pyydä uusi.","Länken gäller inte längre. Beställ en ny.","Lenken er ikke lenger gyldig. Be om en ny.","Linket er ikke længere gyldigt. Bed om et nyt.","Hlekkurinn er ekki lengur gildur. Biddu um nýjan.","See link enam ei kehti. Küsi uus.","Šī saite vairs nav derīga. Pieprasi jaunu.","Ši nuoroda nebegalioja. Paprašykite naujos.","Ten link nie jest już ważny. Poproś o nowy.","Dieser Link ist nicht mehr gültig. Fordere einen neuen an.","Este enlace ya no es válido. Pide uno nuevo.","Esta ligação já não é válida. Peça uma nova.","Questo link non è più valido. Richiedine uno nuovo.","Ce lien n’est plus valable. Demandez-en un nouveau.","Deze link is niet meer geldig. Vraag een nieuwe aan.","Ο σύνδεσμος δεν ισχύει πια. Ζητήστε νέο.","Це посилання більше не діє. Замовте нове.","Tento odkaz už neplatí. Požádejte o nový.","Ez a link már nem érvényes. Kérjen újat.","","",""
+"sup.paidLocked","This has already been paid. Contact the organizer to cancel it.","Tämä on jo maksettu. Peruuta ottamalla yhteyttä järjestäjään.","Detta är redan betalt. Kontakta arrangören för att avboka.","Dette er allerede betalt. Kontakt arrangøren for å avbestille.","Dette er allerede betalt. Kontakt arrangøren for at annullere.","Þetta er þegar greitt. Hafðu samband við skipuleggjanda til að afbóka.","See on juba makstud. Tühistamiseks võta ühendust korraldajaga.","Tas jau ir apmaksāts. Lai atceltu, sazinies ar rīkotāju.","Tai jau apmokėta. Norėdami atšaukti, susisiekite su organizatoriumi.","To zostało już opłacone. Aby zrezygnować, skontaktuj się z organizatorem.","Dies ist bereits bezahlt. Zum Stornieren wende dich an den Veranstalter.","Esto ya está pagado. Para cancelarlo, contacta con la organización.","Isto já foi pago. Para cancelar, contacte a organização.","È già stato pagato. Per annullare, contatta l’organizzatore.","Ceci est déjà payé. Pour annuler, contactez l’organisateur.","Dit is al betaald. Neem contact op met de organisatie om te annuleren.","Αυτό έχει ήδη πληρωθεί. Για ακύρωση επικοινωνήστε με τον διοργανωτή.","Це вже оплачено. Щоб скасувати, зверніться до організатора.","Toto už je zaplaceno. Pro zrušení kontaktujte pořadatele.","Ez már ki van fizetve. Lemondáshoz forduljon a szervezőhöz.","","",""
+"sup.total","Your booking total: {amount}","Varauksesi yhteensä: {amount}","Din bokning totalt: {amount}","Din bestilling totalt: {amount}","Din bestilling i alt: {amount}","Bókunin samtals: {amount}","Sinu broneering kokku: {amount}","Rezervācija kopā: {amount}","Jūsų užsakymo suma: {amount}","Suma rezerwacji: {amount}","Deine Buchung gesamt: {amount}","Total de tu reserva: {amount}","Total da sua reserva: {amount}","Totale della prenotazione: {amount}","Total de votre réservation : {amount}","Totaal van je boeking: {amount}","Σύνολο κράτησης: {amount}","Сума бронювання: {amount}","Rezervace celkem: {amount}","Foglalása összesen: {amount}","","",""
+"sup.due","To pay: {amount}","Maksettavaa: {amount}","Att betala: {amount}","Å betale: {amount}","At betale: {amount}","Til greiðslu: {amount}","Tasuda: {amount}","Jāmaksā: {amount}","Mokėtina: {amount}","Do zapłaty: {amount}","Zu zahlen: {amount}","A pagar: {amount}","A pagar: {amount}","Da pagare: {amount}","À payer : {amount}","Te betalen: {amount}","Προς πληρωμή: {amount}","До сплати: {amount}","K úhradě: {amount}","Fizetendő: {amount}","","",""
+"sup.none","There is nothing to sign up for right now.","Juuri nyt ei ole mitään, mihin ilmoittautua.","Det finns inget att anmäla sig till just nu.","Det er ingenting å melde seg på akkurat nå.","Der er ikke noget at tilmelde sig lige nu.","Ekkert er hægt að skrá sig á núna.","Praegu pole millelegi registreeruda.","Pašlaik nav nekā, kam pieteikties.","Šiuo metu nėra į ką registruotis.","Obecnie nie ma na co się zapisać.","Derzeit gibt es nichts zum Anmelden.","Ahora mismo no hay nada a lo que apuntarse.","De momento não há nada para se inscrever.","Al momento non c’è nulla a cui iscriversi.","Il n’y a rien à quoi s’inscrire pour le moment.","Er is nu niets om je voor aan te melden.","Αυτή τη στιγμή δεν υπάρχει κάτι για εγγραφή.","Зараз немає на що записатися.","Momentálně není na co se přihlásit.","Jelenleg nincs mire jelentkezni.","","",""
+"sup.manage","Already registered? Change your sign-ups","Jo ilmoittautunut? Muuta ohjelmavalintojasi","Redan anmäld? Ändra dina programval","Allerede påmeldt? Endre programvalgene","Allerede tilmeldt? Skift dine programvalg","Þegar skráð(ur)? Breyttu dagskrárvalinu","Juba registreerunud? Muuda programmivalikuid","Jau reģistrējies? Mainīt programmas izvēli","Jau užsiregistravote? Keisti programos pasirinkimus","Masz już zgłoszenie? Zmień swoje zapisy","Bereits angemeldet? Programmwahl ändern","¿Ya inscrito? Cambia tus actividades","Já inscrito? Alterar as suas atividades","Già iscritto? Modifica le tue attività","Déjà inscrit ? Modifier vos activités","Al aangemeld? Wijzig je programmakeuzes","Έχετε ήδη εγγραφεί; Αλλάξτε τις επιλογές σας","Уже зареєстровані? Змінити свій вибір","Už přihlášeni? Změňte svůj výběr","Már jelentkezett? Programválasztás módosítása","","",""
+"sup.mailLinkSubject","{event}: your sign-up link","{event}: ilmoittautumislinkkisi","{event}: din anmälningslänk","{event}: din påmeldingslenke","{event}: dit tilmeldingslink","{event}: skráningarhlekkurinn þinn","{event}: sinu registreerimislink","{event}: tava pieteikšanās saite","{event}: jūsų registracijos nuoroda","{event}: Twój link do zapisów","{event}: dein Anmeldelink","{event}: tu enlace de inscripción","{event}: a sua ligação de inscrição","{event}: il tuo link di iscrizione","{event} : votre lien d’inscription","{event}: je aanmeldlink","{event}: ο σύνδεσμος εγγραφής σας","{event}: ваше посилання для запису","{event}: váš přihlašovací odkaz","{event}: jelentkezési linkje","","",""
+"sup.mailLink","Hello {name},
+
+Use this personal link to sign up for programme items or to change your sign-ups:
+{link}
+
+The link works until {date}. Do not forward it. If you did not ask for it, you can ignore this message.","Hei {name},
+
+Tällä henkilökohtaisella linkillä voit ilmoittautua ohjelmaan tai muuttaa valintojasi:
+{link}
+
+Linkki on voimassa {date} asti. Älä välitä sitä eteenpäin. Jos et pyytänyt linkkiä, voit jättää viestin huomiotta.","Hej {name},
+
+Med denna personliga länk kan du anmäla dig till programpunkter eller ändra dina val:
+{link}
+
+Länken gäller till {date}. Vidarebefordra den inte. Om du inte bett om den kan du bortse från meddelandet.","Hei {name},
+
+Med denne personlige lenken kan du melde deg på programposter eller endre valgene:
+{link}
+
+Lenken gjelder til {date}. Ikke videresend den. Hvis du ikke ba om den, kan du se bort fra meldingen.","Hej {name},
+
+Med dette personlige link kan du tilmelde dig programpunkter eller ændre dine valg:
+{link}
+
+Linket virker til {date}. Videresend det ikke. Har du ikke bedt om det, kan du se bort fra beskeden.","Halló {name},
+
+Með þessum persónulega hlekk getur þú skráð þig á dagskrárliði eða breytt vali þínu:
+{link}
+
+Hlekkurinn gildir til {date}. Ekki áframsenda hann. Ef þú baðst ekki um hann geturðu hunsað skilaboðin.","Tere {name},
+
+Selle isikliku lingiga saad programmi registreeruda või valikuid muuta:
+{link}
+
+Link kehtib kuni {date}. Ära edasta seda. Kui sa linki ei küsinud, võid kirja eirata.","Sveiki, {name}!
+
+Ar šo personīgo saiti vari pieteikties programmas punktiem vai mainīt izvēli:
+{link}
+
+Saite derīga līdz {date}. Nepārsūti to. Ja to nepieprasīji, vari ziņu ignorēt.","Sveiki, {name},
+
+Šia asmenine nuoroda galite registruotis į programos renginius arba keisti pasirinkimus:
+{link}
+
+Nuoroda galioja iki {date}. Nepersiųskite jos. Jei jos neprašėte, laišką galite ignoruoti.","Witaj {name},
+
+Tym osobistym linkiem możesz zapisać się na punkty programu lub zmienić zapisy:
+{link}
+
+Link działa do {date}. Nie przekazuj go dalej. Jeśli o niego nie prosiłeś, zignoruj tę wiadomość.","Hallo {name},
+
+mit diesem persönlichen Link kannst du dich zu Programmpunkten anmelden oder deine Wahl ändern:
+{link}
+
+Der Link gilt bis {date}. Leite ihn nicht weiter. Wenn du ihn nicht angefordert hast, ignoriere diese Nachricht.","Hola {name},
+
+Con este enlace personal puedes apuntarte a actividades o cambiar tu selección:
+{link}
+
+El enlace funciona hasta {date}. No lo reenvíes. Si no lo has pedido, ignora este mensaje.","Olá {name},
+
+Com esta ligação pessoal pode inscrever-se em atividades ou alterar as suas escolhas:
+{link}
+
+A ligação funciona até {date}. Não a reencaminhe. Se não a pediu, ignore esta mensagem.","Ciao {name},
+
+con questo link personale puoi iscriverti alle attività o modificare le tue scelte:
+{link}
+
+Il link funziona fino al {date}. Non inoltrarlo. Se non l’hai richiesto, ignora questo messaggio.","Bonjour {name},
+
+Avec ce lien personnel, vous pouvez vous inscrire aux activités ou modifier vos choix :
+{link}
+
+Le lien fonctionne jusqu’au {date}. Ne le transférez pas. Si vous ne l’avez pas demandé, ignorez ce message.","Hallo {name},
+
+Met deze persoonlijke link kun je je aanmelden voor programmaonderdelen of je keuzes wijzigen:
+{link}
+
+De link werkt tot {date}. Stuur hem niet door. Heb je er niet om gevraagd, negeer dan dit bericht.","Γεια σας {name},
+
+Με αυτόν τον προσωπικό σύνδεσμο μπορείτε να εγγραφείτε σε δράσεις ή να αλλάξετε τις επιλογές σας:
+{link}
+
+Ο σύνδεσμος ισχύει έως {date}. Μην τον προωθήσετε. Αν δεν τον ζητήσατε, αγνοήστε το μήνυμα.","Вітаємо, {name}!
+
+За цим особистим посиланням можна записатися на пункти програми або змінити вибір:
+{link}
+
+Посилання діє до {date}. Не пересилайте його. Якщо ви його не замовляли, проігноруйте лист.","Dobrý den, {name},
+
+tímto osobním odkazem se můžete přihlásit na body programu nebo změnit svůj výběr:
+{link}
+
+Odkaz platí do {date}. Nepřeposílejte ho. Pokud jste o něj nežádali, zprávu ignorujte.","Kedves {name}!
+
+Ezzel a személyes linkkel jelentkezhet programpontokra, vagy módosíthatja választását:
+{link}
+
+A link eddig érvényes: {date}. Ne továbbítsa. Ha nem Ön kérte, hagyja figyelmen kívül.","","",""
+"sup.mailInvite","Hello {name},
+
+You are registered for {event}. You can now sign up for: {item}
+
+{link}
+
+Nothing is reserved until you press Confirm. The link works until {date}. Do not forward it.","Hei {name},
+
+Olet ilmoittautunut tapahtumaan {event}. Nyt voit ilmoittautua myös: {item}
+
+{link}
+
+Paikkaa ei varata ennen kuin painat Vahvista. Linkki on voimassa {date} asti. Älä välitä sitä eteenpäin.","Hej {name},
+
+Du är anmäld till {event}. Nu kan du även anmäla dig till: {item}
+
+{link}
+
+Ingen plats reserveras innan du trycker på Bekräfta. Länken gäller till {date}. Vidarebefordra den inte.","Hei {name},
+
+Du er påmeldt {event}. Nå kan du også melde deg på: {item}
+
+{link}
+
+Ingen plass reserveres før du trykker Bekreft. Lenken gjelder til {date}. Ikke videresend den.","Hej {name},
+
+Du er tilmeldt {event}. Nu kan du også tilmelde dig: {item}
+
+{link}
+
+Ingen plads reserveres, før du trykker Bekræft. Linket virker til {date}. Videresend det ikke.","Halló {name},
+
+Þú ert skráð(ur) á {event}. Nú geturðu einnig skráð þig á: {item}
+
+{link}
+
+Ekkert sæti er tekið frá fyrr en þú ýtir á Staðfesta. Hlekkurinn gildir til {date}. Ekki áframsenda hann.","Tere {name},
+
+Oled registreerunud üritusele {event}. Nüüd saad registreeruda ka: {item}
+
+{link}
+
+Kohta ei broneerita enne, kui vajutad Kinnita. Link kehtib kuni {date}. Ära edasta seda.","Sveiki, {name}!
+
+Tu esi reģistrējies pasākumam {event}. Tagad vari pieteikties arī: {item}
+
+{link}
+
+Vieta netiek rezervēta, kamēr nenospied Apstiprināt. Saite derīga līdz {date}. Nepārsūti to.","Sveiki, {name},
+
+Esate užsiregistravę į {event}. Dabar galite registruotis ir į: {item}
+
+{link}
+
+Vieta nerezervuojama, kol nepaspaudžiate Patvirtinti. Nuoroda galioja iki {date}. Nepersiųskite jos.","Witaj {name},
+
+Masz zgłoszenie na {event}. Możesz teraz zapisać się także na: {item}
+
+{link}
+
+Miejsce nie jest rezerwowane, dopóki nie naciśniesz Potwierdź. Link działa do {date}. Nie przekazuj go dalej.","Hallo {name},
+
+du bist für {event} angemeldet. Jetzt kannst du dich auch anmelden für: {item}
+
+{link}
+
+Ein Platz wird erst reserviert, wenn du Bestätigen drückst. Der Link gilt bis {date}. Leite ihn nicht weiter.","Hola {name},
+
+Estás inscrito en {event}. Ahora también puedes apuntarte a: {item}
+
+{link}
+
+No se reserva nada hasta que pulses Confirmar. El enlace funciona hasta {date}. No lo reenvíes.","Olá {name},
+
+Está inscrito em {event}. Agora também se pode inscrever em: {item}
+
+{link}
+
+Nada fica reservado antes de premir Confirmar. A ligação funciona até {date}. Não a reencaminhe.","Ciao {name},
+
+sei iscritto a {event}. Ora puoi iscriverti anche a: {item}
+
+{link}
+
+Nulla è riservato finché non premi Conferma. Il link funziona fino al {date}. Non inoltrarlo.","Bonjour {name},
+
+Vous êtes inscrit à {event}. Vous pouvez maintenant aussi vous inscrire à : {item}
+
+{link}
+
+Rien n’est réservé tant que vous n’appuyez pas sur Confirmer. Le lien fonctionne jusqu’au {date}. Ne le transférez pas.","Hallo {name},
+
+Je bent aangemeld voor {event}. Je kunt je nu ook aanmelden voor: {item}
+
+{link}
+
+Er wordt niets gereserveerd totdat je op Bevestigen drukt. De link werkt tot {date}. Stuur hem niet door.","Γεια σας {name},
+
+Έχετε εγγραφεί στην εκδήλωση {event}. Τώρα μπορείτε να δηλώσετε και: {item}
+
+{link}
+
+Δεν κρατείται θέση πριν πατήσετε Επιβεβαίωση. Ο σύνδεσμος ισχύει έως {date}. Μην τον προωθήσετε.","Вітаємо, {name}!
+
+Ви зареєстровані на {event}. Тепер можна записатися також на: {item}
+
+{link}
+
+Місце не резервується, доки ви не натиснете Підтвердити. Посилання діє до {date}. Не пересилайте його.","Dobrý den, {name},
+
+jste přihlášeni na {event}. Nyní se můžete přihlásit také na: {item}
+
+{link}
+
+Místo se nerezervuje, dokud nestisknete Potvrdit. Odkaz platí do {date}. Nepřeposílejte ho.","Kedves {name}!
+
+Ön jelentkezett a(z) {event} rendezvényre. Mostantól erre is jelentkezhet: {item}
+
+{link}
+
+A hely csak a Megerősítés megnyomása után foglalódik le. A link eddig érvényes: {date}. Ne továbbítsa.","","",""
+"sup.mailDoneSubject","{event}: sign-up confirmed","{event}: ilmoittautuminen vahvistettu","{event}: anmälan bekräftad","{event}: påmelding bekreftet","{event}: tilmelding bekræftet","{event}: skráning staðfest","{event}: registreering kinnitatud","{event}: pieteikums apstiprināts","{event}: registracija patvirtinta","{event}: zapis potwierdzony","{event}: Anmeldung bestätigt","{event}: inscripción confirmada","{event}: inscrição confirmada","{event}: iscrizione confermata","{event} : inscription confirmée","{event}: aanmelding bevestigd","{event}: η εγγραφή επιβεβαιώθηκε","{event}: запис підтверджено","{event}: přihlášení potvrzeno","{event}: jelentkezés megerősítve","","",""
+"sup.mailDone","Hello {name},
+
+Your sign-ups are now:
+{list}
+
+{total}","Hei {name},
+
+Ohjelmavalintasi ovat nyt:
+{list}
+
+{total}","Hej {name},
+
+Dina programval är nu:
+{list}
+
+{total}","Hei {name},
+
+Programvalgene dine er nå:
+{list}
+
+{total}","Hej {name},
+
+Dine programvalg er nu:
+{list}
+
+{total}","Halló {name},
+
+Dagskrárvalið þitt er nú:
+{list}
+
+{total}","Tere {name},
+
+Sinu programmivalikud on nüüd:
+{list}
+
+{total}","Sveiki, {name}!
+
+Tava programmas izvēle tagad:
+{list}
+
+{total}","Sveiki, {name},
+
+Dabartiniai jūsų programos pasirinkimai:
+{list}
+
+{total}","Witaj {name},
+
+Twoje zapisy to teraz:
+{list}
+
+{total}","Hallo {name},
+
+deine Programmwahl ist jetzt:
+{list}
+
+{total}","Hola {name},
+
+Tu selección ahora es:
+{list}
+
+{total}","Olá {name},
+
+As suas escolhas são agora:
+{list}
+
+{total}","Ciao {name},
+
+le tue scelte sono ora:
+{list}
+
+{total}","Bonjour {name},
+
+Vos choix sont désormais :
+{list}
+
+{total}","Hallo {name},
+
+Je programmakeuzes zijn nu:
+{list}
+
+{total}","Γεια σας {name},
+
+Οι επιλογές σας είναι τώρα:
+{list}
+
+{total}","Вітаємо, {name}!
+
+Ваш вибір тепер такий:
+{list}
+
+{total}","Dobrý den, {name},
+
+váš výběr je nyní:
+{list}
+
+{total}","Kedves {name}!
+
+Jelenlegi programválasztása:
+{list}
+
+{total}","","",""

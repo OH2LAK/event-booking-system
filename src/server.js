@@ -13,6 +13,8 @@ const frontpageRoutes = require('./frontpageRoutes');
 const frontPage = require('./frontpagePage');
 const schedule = require('./schedule');
 const schedulePage = require('./schedulePage');
+const signup = require('./signup');
+const signupPage = require('./signupPage');
 const reportRoutes = require('./reportRoutes');
 const { getSettings } = require('./settings');
 const eventConfig = require('./eventConfig');
@@ -104,9 +106,8 @@ app.get('/privacy', (req, res) => {
   res.type('html').send(privacy.noticePage(lang, i18n.switcher(lang, req)).replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR));
 });
 async function programmeFor(req) {
-  const settings = await getSettings();
   const lang = i18n.pickLang(req);
-  return { lang, items: await schedule.publicItems(lang, frontPage.registrationOpen(settings)) };
+  return { lang, items: await schedule.publicItems(lang) };
 }
 app.get('/program', async (req, res, next) => {
   try {
@@ -124,6 +125,54 @@ app.get('/program.ics', async (req, res, next) => {
     const { lang, items } = await programmeFor(req);
     res.set('Content-Disposition', 'attachment; filename="programme.ics"');
     res.type('text/calendar').send(schedule.ics(items, { host: String(req.hostname || 'event').replace(/[^A-Za-z0-9.-]/g, ''), name: i18n.ev(lang, 'EVENT_NAME') }));
+  } catch (e) { next(e); }
+});
+// ---- programme sign-up after registering (see signup.js) ----
+const signupHeaders = res => res.set({ 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
+const signupHtml = (res, lang, html) => {
+  html = html.replace(/--accent:\s*#b45309/g, '--accent:' + CONFIG.ACCENT_COLOR);
+  if (lang === 'tlh') html = html.replace('</body>', '<script src="/piqad.js"></script></body>');
+  res.type('html').send(html);
+};
+const signupTries = new Map(); // link requests per address: 5 in 15 minutes
+function tooManyRequests(ip) {
+  const now = Date.now();
+  const list = (signupTries.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
+  list.push(now);
+  signupTries.set(ip, list);
+  if (signupTries.size > 5000) signupTries.clear();
+  return list.length > 5;
+}
+app.get('/signup', async (req, res, next) => {
+  try {
+    signupHeaders(res);
+    if (!eventConfig.isConfigured()) return res.type('html').send(notConfiguredPage());
+    const lang = i18n.pickLang(req);
+    signupHtml(res, lang, signupPage.requestPage(lang, i18n.switcher(lang, req), frontPage.registrationOpen(await getSettings())));
+  } catch (e) { next(e); }
+});
+app.post('/signup/request', async (req, res, next) => {
+  try {
+    signupHeaders(res);
+    if (!eventConfig.isConfigured()) return res.status(404).json({ success: false });
+    if (tooManyRequests(req.ip)) return res.status(429).json({ success: false, error: 'Too many requests. Try again later.' });
+    res.json(await signup.requestLinks((req.body || {}).email));
+  } catch (e) { next(e); }
+});
+app.get('/signup/:token', async (req, res, next) => {
+  try {
+    signupHeaders(res);
+    if (!eventConfig.isConfigured()) return res.type('html').send(notConfiguredPage());
+    const lang = i18n.pickLang(req);
+    const data = await signup.view(req.params.token, lang);
+    if (!data) res.status(404);
+    signupHtml(res, lang, data ? signupPage.choosePage(lang, i18n.switcher(lang, req), data) : signupPage.invalidPage(lang, i18n.switcher(lang, req)));
+  } catch (e) { next(e); }
+});
+app.post('/signup/:token', async (req, res, next) => {
+  try {
+    signupHeaders(res);
+    res.json(await signup.change(req.params.token, (req.body || {}).items, i18n.pickLang(req)));
   } catch (e) { next(e); }
 });
 app.get('/healthz', async (req, res) => {
@@ -146,7 +195,7 @@ const PUBLIC = {
 // Admin methods: a leading unused first argument is ignored; the session cookie is the credential.
 // Methods that need the setup role (they change how the event is configured or can destroy data).
 // Everything else in ADMIN is available to both roles.
-const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'getSchedule', 'saveSchedule', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
+const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'getSchedule', 'saveSchedule', 'inviteToProgramme', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
   'saveRoomCatalog', 'saveStructure', 'getAddons', 'saveAddons', 'getTranslations', 'saveTranslations', 'getShutdownPreview', 'shutdownEvent', 'recalcAllPrices',
   'getApiOverview', 'createApiKey', 'revokeApiKey', 'createWebhook', 'updateWebhook', 'deleteWebhook', 'testWebhook', 'getWebhookDeliveries']);
 // Registration settings that the admin role may change; every other setting (prices, inventory) needs the setup role.
@@ -173,6 +222,7 @@ const ADMIN = {
   saveAddons: (list, kind) => addons.save(list, kind),
   getSchedule: () => schedule.overview(),
   saveSchedule: list => schedule.save(list),
+  inviteToProgramme: (addonId, dryRun) => signup.invite(addonId, dryRun !== false),
   getFrontPage: () => frontpage.overview(),
   saveHighlights: list => frontpage.saveItems('highlight', list),
   saveGallery: list => frontpage.saveItems('gallery', list),

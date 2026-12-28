@@ -21,7 +21,7 @@ function buildSchedulePage(lang, switcher, items) {
       if (i.left === 0) places = `<span class="pill full">${t('sch.full')}</span>`;
       else {
         if (i.left !== null) places = `<span class="pill">${t('sch.left', { n: i.left })}</span>`;
-        if (i.canBook) places += ` <a class="book" href="/book${qs}">${t('sch.book')}</a>`;
+        if (i.canBook) places += ` <a class="book" href="/signup${qs}">${t('sch.book')}</a>`;
       }
     } else if (i.seats) places = `<span class="pill">${t('sch.seats', { n: i.seats })}</span>`;
     return `<li class="item"><div class="time">${esc(i.starts)}${i.ends ? `<small>${esc(i.ends)}</small>` : ''}</div>
@@ -40,6 +40,7 @@ ${switcher || ''}
 <header class="header"><div class="header-badge">${t('sch.title')}</div><h1 class="event-name">${esc(name)}</h1>
 <div class="sub">${esc([i18n.ev(lang, 'DATES_TEXT'), i18n.ev(lang, 'LOCATION')].filter(Boolean).join(' · '))}</div></header>
 ${items.length ? `<p class="ics"><a href="/program.ics${qs}">📅 ${t('sch.ics')}</a></p>${body}` : `<p class="empty">${t('sch.empty')}</p>`}
+${items.some(i => i.signUp) ? `<p class="ics"><a href="/signup${qs}">${t('sup.manage')}</a></p>` : ''}
 </div></body></html>`;
 }
 

@@ -50,6 +50,7 @@
       + '<label style="' + LBL + '">Sign-up through an extra<select class="f-addon" style="' + INP + '">' + options + '</select></label>'
       + field('Room size, for information', 'f-seats', x.seats || '', 'type="number" min="0" max="99999"' + (x.addonId ? ' disabled' : '')) + '</div>'
       + '<div style="display:flex;gap:0.6rem;align-items:center;font-size:0.85rem;margin-top:0.4rem"><label><input type="checkbox" class="f-en"' + (x.enabled === false ? '' : ' checked') + '> Shown</label>'
+      + (x.id && x.addonId && x.enabled !== false ? '<button type="button" data-act="invite">Send invitation to registered guests</button>' : '')
       + '<button type="button" data-act="copy">Copy</button><button type="button" data-act="del" style="color:#f85149">Delete</button></div></div>';
   }
 
@@ -80,11 +81,25 @@
     root.onclick = function (e) {
       var b = e.target.closest ? e.target.closest('button[data-act]') : null; if (!b) return;
       var i = parseInt(b.closest('.sch-row').getAttribute('data-i'), 10);
+      if (b.getAttribute('data-act') === 'invite') return invite(items[i].addonId);
       items = collect();
       if (b.getAttribute('data-act') === 'del') items.splice(i, 1);
       else items.splice(i + 1, 0, Object.assign({}, items[i], { id: 0 }));
       render();
     };
+  }
+
+  // Ask how many would get it, confirm, then send. Uses the saved programme.
+  function invite(addonId) {
+    var fail = function (e) { say(e.message, false); };
+    rpc.run.withSuccessHandler(function (r) {
+      if (!r || !r.success) return say((r && r.error) || 'Failed', false);
+      if (!r.count) return say('Everyone registered has already signed up.', true);
+      if (!window.confirm('Send an invitation email to ' + r.count + ' registration(s) that have not signed up?' + (r.left === null ? '' : ' Places left: ' + r.left + '.'))) return;
+      rpc.run.withSuccessHandler(function (s) {
+        say(s && s.success ? '✓ Sending ' + s.count + ' invitation(s)' : (s && s.error) || 'Failed', !!(s && s.success));
+      }).withFailureHandler(fail).inviteToProgramme(addonId, false);
+    }).withFailureHandler(fail).inviteToProgramme(addonId, true);
   }
 
   window.initSchedule = function () {

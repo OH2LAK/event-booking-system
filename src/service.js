@@ -433,7 +433,7 @@ async function updateBooking(bookingRef, fields, sendEmail) {
     catch (e) { return { success: false, error: e.code === '23505' ? 'Callsign already has an active booking' : e.message }; }
 
     if (clean.PaymentStatus !== undefined) {
-      await client.query("UPDATE bookings SET paid_at = CASE WHEN payment_status = 'PAID' THEN COALESCE(paid_at, now()) ELSE NULL END WHERE booking_ref = $1", [bookingRef]);
+      await client.query("UPDATE bookings SET paid_at = CASE WHEN payment_status = 'PAID' THEN COALESCE(paid_at, now()) ELSE NULL END, paid_total = CASE WHEN payment_status = 'PAID' THEN total_price ELSE NULL END WHERE booking_ref = $1", [bookingRef]);
     }
     // The admin may change the chosen extras (no capacity check: the organizer decides)
     let addonChange = false;

@@ -139,4 +139,18 @@ ${header()}
   .empty{text-align:center;color:var(--muted)}
 `;
 
-module.exports = { booking, publicList, closed, plain, programme };
+// Programme sign-up: ask for a link, choose and confirm
+const signup = () => `${programme()}
+  .card{background:#fff;border-radius:20px;border-top:7px solid #0fb5ae;box-shadow:0 8px 24px rgba(16,48,58,.09);padding:1.1rem 1.3rem;margin-bottom:1rem}
+  .card h2{margin:.1rem 0 .5rem;text-transform:none;font-size:1.2rem} .card h2::after{display:none}
+  .reminder{background:#fff3c4;color:#3b2d00;border-radius:14px;padding:.6rem .9rem;font-weight:700}
+  label{display:block;font-weight:800;margin:.6rem 0 .25rem}
+  input,select{font:inherit;border:2px solid var(--border);border-radius:12px;padding:.55rem .7rem;background:#fff;color:var(--text)}
+  input{width:100%} select{margin-left:auto;min-width:5rem}
+  button,.btn{display:inline-block;margin-top:.9rem;padding:.7rem 1.6rem;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:900;text-decoration:none;cursor:pointer}
+  button:disabled{opacity:.6}
+  .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+  .who{font-weight:800;color:var(--muted);text-align:center} .total{font-weight:900;font-size:1.15rem} #msg{font-weight:800}
+`;
+
+module.exports = { booking, publicList, closed, plain, programme, signup };
