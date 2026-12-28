@@ -2,13 +2,51 @@
 // The fictional demo event and its fake bookings, used by `npm run seed-demo` and by the public demo mode (src/demo.js).
 // Needs an empty database with the schema applied. All names are fictional, callsigns start with DEMO, emails use
 // example.com, and no email is sent.
+const fs = require('fs');
+const path = require('path');
 const eventConfig = require('./eventConfig');
+const frontpage = require('./frontpage');
 const structure = require('./structure');
 const currency = require('./currency');
 const service = require('./service');
 const addons = require('./addons');
 
 const person = (n, call, country) => ({ callsign: call, name: n, email: call.toLowerCase() + '@example.com', country, phone: '' });
+
+// Uploads one of the illustrations in demo-assets/ the same way an organizer's picture is stored
+async function picture(name) {
+  const r = await frontpage.storeImage(fs.readFileSync(path.join(__dirname, 'demo-assets', name + '.png')));
+  if (r.error) throw new Error(`${name}: ${r.error}`);
+  return r.id;
+}
+
+// Front page: highlight cards, gallery and partners. All companies are fictional.
+async function seedFrontPage() {
+  const check = r => { if (!r.success) throw new Error(r.error); };
+  const highlights = [
+    ['field-station', 'Field station and antenna demos', 'Portable HF and VHF stations on the lawn. Bring your own radio or try ours.', 'Fri-Sat'],
+    ['talks', 'Talks and workshops', 'Propagation, remote stations, digital voice and data modes over HF and VHF.', 'Saturday'],
+    ['flea-market', 'Flea market', 'Buy, sell and swap radios, parts and measurement gear. Book a table or do a trunk sale.', 'Saturday 9-15'],
+    ['banquet', 'Saturday banquet', 'Three-course dinner and a relaxed evening with friends old and new.', 'Saturday 19:00'],
+  ];
+  const cards = [];
+  for (const [img, title, body, when] of highlights) cards.push({ title, body, when, imageId: await picture(img) });
+  check(await frontpage.saveItems('highlight', cards));
+  const gallery = [];
+  for (const [img, title] of [['sunset', 'Evening at the antenna field'], ['field-station', 'Field station camp'], ['flea-market', 'Flea market stalls'], ['talks', 'Lecture hall'], ['banquet', 'Banquet evening']]) {
+    gallery.push({ title, imageId: await picture(img) });
+  }
+  check(await frontpage.saveItems('gallery', gallery));
+  const partners = [
+    ['gold', 'Example Antenna Works', 'logo-antenna', 'Antennas and masts for every band.'],
+    ['silver', 'Sampletown Radio Shop', 'logo-shop', 'Your local radio dealer.'],
+    ['standard', 'Mock Coax Co', 'logo-coax', ''],
+    ['standard', 'Demo Solar Power', 'logo-solar', ''],
+  ];
+  for (const [tier, name, logo, blurb] of partners) {
+    check(await frontpage.savePartner({ tier, name, blurb, url: 'https://example.com', imageId: await picture(logo), status: 'approved' }));
+  }
+}
 
 async function seed() {
   // The retention clock needs a date in the future, so a long-running demo never shows an overdue warning.
@@ -22,6 +60,10 @@ async function seed() {
       CHECKIN_TIME: 'Check-in from 15:00 on Thursday or Friday', CHECKOUT_TIME: 'Check-out by 12:00 on Sunday',
       REPLY_TO_EMAIL: 'organizer@example.com', EMAIL_SENDER_NAME: 'Example Radio Club', ACCENT_COLOR: '#0f766e',
       HOME_URL: 'https://example.com', HOME_LABEL: 'example.com',
+      TAGLINE: 'A long weekend of radio, antennas and good company',
+      WELCOME_TEXT: 'Welcome to the Example Radio Meeting! Three days of talks, demonstrations and a flea market for radio amateurs and friends.\n\nThis is a fictional event: try booking a room, a flea market table or an advertising slot.',
+      // a hybrid event: accommodation, day visitors and vendor spaces at the same time
+      EVENT_PROFILE: 'custom', MOD_ROOMS: 'yes', MOD_CAMPING: 'yes', MOD_DAYVISITOR: 'yes', MOD_VENDORS: 'yes',
       CONTROLLER_NAME: 'Example Radio Club', PRIVACY_CONTACT_EMAIL: 'privacy@example.com', EVENT_END_DATE: endDate, RETENTION_DAYS: '30',
       LANGUAGES: 'en,fi,sv,no,da,is,et,lv,lt,pl,de,es,pt,it,fr,nl,el,uk,cs,hu', DEFAULT_LANGUAGE: 'en', CURRENCY: 'EUR', CURRENCIES: 'USD,SEK,NOK,DKK,GBP',
     });
@@ -38,6 +80,9 @@ async function seed() {
     const ad = await addons.save([
       { id: 'banquet', name: 'Saturday banquet dinner', description: 'Three-course dinner with the other guests', price: 45, max_qty: 2, capacity: 60, closes: '', enabled: true },
       { id: 'tour', name: 'Sunday guided tour', description: 'Visit to the local radio museum, 2 hours', price: 15, max_qty: 4, capacity: 30, closes: '', enabled: true },
+      { id: 'table', kind: 'vendor', space_type: 'table', name: 'Flea market table', description: 'Table 1.8 m in the sports hall', price: 20, max_qty: 4, capacity: 30, day_key: 'd2', starts: '09:00', ends: '15:00', size: '1.8 x 0.8 m', power: '230 V', location: 'Sports hall', pricing: 'item', unit: 'table', prompt: 'What will you sell?', prompt_required: true, enabled: true },
+      { id: 'trunk', kind: 'vendor', space_type: 'trunk', name: 'Trunk sale', description: 'Sell from your car in the parking area', price: 10, max_qty: 1, capacity: 20, day_key: 'd2', starts: '09:00', ends: '13:00', location: 'Parking area', pricing: 'item', enabled: true },
+      { id: 'advert', kind: 'vendor', space_type: 'advert', name: 'Advertising slot', description: 'Your logo and link on the event front page', price: 100, max_qty: 1, capacity: 10, pricing: 'item', enabled: true },
     ]);
     if (!ad.success) throw new Error(ad.error);
     // fixed example rates (manual, so the demo never needs a network connection)
@@ -61,6 +106,8 @@ async function seed() {
     await book(person('Ivan Example', 'DEMO09', 'LV'), { type: 'dayvisitor', visitorDays: [FRI] });
     await book(person('Judy Demo', 'DEMO10', 'FI'), { type: 'dayvisitor', visitorDays: [FRI, SAT], fullBoard: true });
     const k = await book(person('Karl Mock', 'DEMO11', 'DE'), { type: 'room', roomId: '2S' });
+    await book(person('Liam Sample', 'DEMO12', 'FI'), { type: 'vendor', addons: [{ id: 'table', qty: 2, note: 'Used transceivers and antenna parts' }], tickets: ['Mia Helper'] });
+    await seedFrontPage();
     await service.updateBooking(d1.bookingRef, { RoomNumber: '101', Status: 'CHECKED_IN' }, false);
     await service.updateBooking(d2.bookingRef, { RoomNumber: '102' }, false);
     await service.updateBooking(k.bookingRef, { Status: 'CANCELLED' }, false);

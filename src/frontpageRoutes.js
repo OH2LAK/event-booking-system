@@ -7,18 +7,19 @@ const auth = require('./auth');
 const i18n = require('./i18n');
 const eventConfig = require('./eventConfig');
 const frontpage = require('./frontpage');
+const demo = require('./demo');
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const rawImage = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '1600kb' });
 
-// Public, cacheable: a picture id never changes its content
+// Public, cacheable: a picture id never changes its content (except in the demo, where a reset reuses the ids)
 const media = express.Router();
 media.get('/media/:id', async (req, res, next) => {
   try {
     const img = await frontpage.getImage(req.params.id);
     if (!img) return res.status(404).type('text/plain').send('Not found');
     res.set({
-      'Content-Type': img.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=31536000, immutable',
+      'Content-Type': img.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': demo.enabled ? 'no-cache' : 'public, max-age=31536000, immutable',
       'Content-Security-Policy': "default-src 'none'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin',
     });
     res.send(img.data);
