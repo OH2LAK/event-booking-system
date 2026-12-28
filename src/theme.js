@@ -16,7 +16,7 @@ const base = () => `
   a:focus-visible,button:focus-visible{outline:4px solid #ffc43d;outline-offset:3px}
 `;
 
-const booking = () => `${base()}
+const header = () => `
   .header{position:relative;overflow:hidden;color:#fff;border:none;border-radius:28px;padding:2rem 1.25rem 1.75rem;margin-bottom:1.5rem;
     background:linear-gradient(135deg,#0fb5ae 0%,#3aa7ff 55%,#7c5cff 100%);--muted:rgba(255,255,255,.95);--border:rgba(255,255,255,.55)}
   .header::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#ffc43d;top:-110px;right:-60px}
@@ -26,7 +26,9 @@ const booking = () => `${base()}
   .header h1.event-name{font-size:clamp(1.7rem,6vw,2.8rem);line-height:1.1;font-weight:900;margin:.8rem 0 .5rem;overflow-wrap:anywhere;text-shadow:0 3px 14px rgba(0,0,0,.18)}
   .header .sub{color:#fff;font-weight:700;font-size:1.15rem;text-shadow:0 2px 10px rgba(0,0,0,.18)}
   .date-pill{color:#fff;border:none;background:rgba(255,255,255,.24);border-radius:999px}
+`;
 
+const booking = () => `${base()}${header()}
   .avail-bar,.card,.choice-card{border-radius:20px;box-shadow:0 8px 24px rgba(16,48,58,.09)}
   .avail-bar{border:none;border-top:7px solid #0fb5ae}
   .avail-bar h3{font-weight:800}
@@ -75,4 +77,43 @@ const booking = () => `${base()}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
-module.exports = { booking };
+// "Who's coming?"
+const publicList = () => `${base()}${header()}
+  .count-bar,.guest-card{border:none;border-radius:20px;box-shadow:0 8px 24px rgba(16,48,58,.09)}
+  .count-bar{border-top:7px solid #0fb5ae}
+  .count-num{font-weight:900}
+  .guest-card{border-top:5px solid #0fb5ae;transition:transform .12s}
+  .guest-card:nth-child(5n+2){border-color:var(--accent)} .guest-card:nth-child(5n+3){border-color:#ffc43d}
+  .guest-card:nth-child(5n+4){border-color:#7c5cff} .guest-card:nth-child(5n){border-color:#3aa7ff}
+  .guest-card:hover{transform:translateY(-3px)}
+  .guest-callsign{font-weight:900}
+  .guest-type{font-weight:700}
+  .refresh-btn{border:2px solid var(--border);border-radius:999px;font-weight:800}
+  @media(max-width:600px){.header{border-radius:20px;padding:1.25rem .75rem;margin-bottom:1rem}.guest-card{border-radius:14px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+`;
+
+// Registration closed
+const closed = () => `${base()}
+  body{flex-direction:column}
+  .box{margin:auto 0}
+  @media(max-width:520px){.box{padding-left:1rem;padding-right:1rem}.box .lang-switch{white-space:normal!important}}
+  #demo-banner{align-self:stretch;margin:-2rem -2rem 0}
+  .box{border:none;border-top:10px solid #0fb5ae;border-radius:28px;box-shadow:0 12px 34px rgba(16,48,58,.12)}
+  .badge{display:inline-block;background:#f2fbf9;border-radius:999px;padding:.3rem 1rem;font-weight:800;color:var(--accent2)}
+  h1{font-size:1.9rem;font-weight:900;line-height:1.15;margin-bottom:.9rem;overflow-wrap:anywhere}
+  .contact{border:none;border-radius:999px;font-weight:800}
+`;
+
+// Privacy notice and "not set up yet": plain text pages
+const plain = () => `${base()}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text)}
+  .card,.box{background:#fff;border:none;border-top:10px solid #0fb5ae;border-radius:24px;box-shadow:0 8px 24px rgba(16,48,58,.09)}
+  h1{font-weight:900;font-size:1.7rem;line-height:1.2}
+  h2{color:var(--text);font-weight:900;font-size:1.15rem}
+  h2::after{content:"";display:block;width:44px;height:5px;border-radius:9px;margin-top:.3rem;background:linear-gradient(90deg,#0fb5ae,#ffc43d,var(--accent))}
+  a{color:var(--accent2)}
+  .back{font-weight:800;text-decoration:none}
+`;
+
+module.exports = { booking, publicList, closed, plain };

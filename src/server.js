@@ -51,7 +51,7 @@ const secureCookies = (process.env.PUBLIC_URL || '').startsWith('https://');
 function notConfiguredPage() {
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">'
     + '<title>Booking not available yet</title><style>body{font-family:system-ui,sans-serif;background:#f0f2f5;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}'
-    + '.box{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:2rem;max-width:420px;text-align:center}</style></head>'
+    + '.box{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:2rem;max-width:420px;text-align:center}</style><style>' + require('./theme').plain() + '</style></head>'
     + '<body><div class="box"><h1 style="font-size:1.2rem">Booking is not open yet</h1>'
     + '<p style="color:#57606a">This booking site has not been set up. Please check back later.</p></div></body></html>';
 }

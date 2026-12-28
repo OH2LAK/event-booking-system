@@ -109,6 +109,7 @@ function buildRegistrationClosedPage(settings, lang, sw) {
   .contact{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:1rem 1.5rem;font-family:var(--mono);font-size:1rem;color:var(--accent2)}
   .closes{margin-top:1.25rem;font-size:0.85rem;color:var(--muted);font-family:var(--mono)}
 </style>
+<style>${theme.closed()}</style>
 </head>
 <body>
 <div class="box">
@@ -116,7 +117,8 @@ function buildRegistrationClosedPage(settings, lang, sw) {
   <div class="logos">
     ${logos('height:55px;width:auto;', 'height:45px;width:auto;')}
   </div>
-  <div class="badge">${EV('EVENT_NAME')} · ${esc(CONFIG.ORGANIZER_SHORT)} · ${esc(CONFIG.LOCATION_SHORT)}</div>
+  <div class="badge">${esc(CONFIG.ORGANIZER_SHORT)} · ${esc(CONFIG.LOCATION_SHORT)}</div>
+  <h1>${EV('EVENT_NAME')}</h1>
   <div class="closed-icon">🔒</div>
   <div class="msg">${te('form.closedMsg')}</div>
   ${settings.CLOSED_MESSAGE ? `<div style="margin-bottom:1rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.9rem 1.25rem;font-size:0.95rem;line-height:1.6;text-align:left">${settings.CLOSED_MESSAGE}</div>` : ''}
@@ -1321,13 +1323,15 @@ function buildPublicPage(lang, sw) {
     .guest-name{font-size:0.75rem}
   }
 </style>
+<style>${theme.publicList()}</style>
 </head>
 <body>
 <div class="container">
   ${sw}
   <div class="header">
     <div class="header-badge">${te('pub.participants')}</div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+    <h1 class="event-name">${EV('EVENT_NAME')}</h1>
+    <div class="logos" style="display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-bottom:1rem;flex-wrap:wrap;">
       ${logos('max-height:100px;width:auto;', 'max-height:80px;width:auto;')}
     </div>
     <div class="sub">${EV('ORGANIZER')}<br>${EV('LOCATION')}</div>
@@ -1392,8 +1396,8 @@ function loadGuests() {
           badge = '<div class="guest-type hotel">' + T('js.hotel') + '</div>';
         }
         return '<div class="guest-card">'
-          + '<div class="guest-callsign">' + g.callsign + '</div>'
-          + '<div class="guest-name">' + g.firstName + '</div>'
+          + '<div class="guest-callsign">' + String(g.callsign).replace(/[&<>"]/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>'
+          + '<div class="guest-name">' + String(g.firstName).replace(/[&<>"]/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>'
           + badge
           + '</div>';
       }).join('');

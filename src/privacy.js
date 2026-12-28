@@ -104,7 +104,7 @@ function noticePage(lang, sw) {
     + '<style>:root{--accent:#b45309}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f0f2f5;margin:0;color:#1f2328;line-height:1.55}'
     + '.wrap{max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem}.card{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:1.5rem 1.75rem}'
     + 'h1{font-size:1.4rem;margin:0 0 .25rem}h2{font-size:1.05rem;margin:1.4rem 0 .35rem;color:var(--accent)}p,li{font-size:.95rem}a{color:var(--accent)}'
-    + `.back{display:inline-block;margin-bottom:1rem;font-size:.9rem}</style></head><body><div class="wrap">${sw || ''}<a class="back" href="/${i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : ''}">${esc(i18n.t(lang, 'priv.back'))}</a>`
+    + `.back{display:inline-block;margin-bottom:1rem;font-size:.9rem}</style><style>${require('./theme').plain()}</style></head><body><div class="wrap">${sw || ''}<a class="back" href="/${i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : ''}">${esc(i18n.t(lang, 'priv.back'))}</a>`
     + `<div class="card"><h1>${esc(i18n.t(lang, 'priv.title'))}</h1><div style="color:#57606a;font-size:.9rem">${esc(i18n.ev(lang, 'EVENT_NAME'))} · ${esc(controllerName())}</div>`
     + noticeBody(lang) + '</div></div></body></html>';
 }
