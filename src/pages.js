@@ -1898,6 +1898,14 @@ function buildAdminPage(settings, mode) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+// Dark or light theme: the saved choice, otherwise the operating system setting. Set before the page is drawn.
+(function(){var t;try{t=localStorage.getItem('adminTheme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t)})();
+function toggleTheme(){var d=document.documentElement,t=d.getAttribute('data-theme')==='light'?'dark':'light';
+d.setAttribute('data-theme',t);try{localStorage.setItem('adminTheme',t)}catch(e){}}
+</script>
 <script src="/rpc-shim.js"></script>
 <script>window.CUR = ${i18n.safeJson(currency.publicInfo())};</script>
 <script src="/admin-event.js"></script>
@@ -1924,7 +1932,20 @@ function buildAdminPage(settings, mode) {
     --accent:#f0a500;--accent2:#58a6ff;--text:#e6edf3;--muted:#8b949e;
     --danger:#f85149;--success:#3fb950;
     --mono:'Share Tech Mono',monospace;--sans:'Barlow',sans-serif;
+    color-scheme:dark;
   }
+  :root[data-theme=light]{
+    --bg:#f4fbfa;--surface:#ffffff;--border:#cfe0df;
+    --accent:#0f766e;--accent2:#1565c0;--text:#12343b;--muted:#55707a;
+    --danger:#c62828;--success:#1a7f37;--warn:#8a5a00;
+    color-scheme:light;
+  }
+  .theme-row{display:flex;justify-content:flex-end;margin:-1.25rem 0 0.5rem}
+  #demo-banner+.theme-row{margin-top:0.5rem}
+  .theme-btn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:0.3rem 0.8rem;font-size:0.8rem;cursor:pointer;font-family:var(--sans)}
+  .theme-btn:hover{border-color:var(--accent2)}
+  .theme-btn .to-dark,[data-theme=light] .theme-btn .to-light{display:none}
+  [data-theme=light] .theme-btn .to-dark{display:inline}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;padding:2rem 1rem}
   h1{font-size:1.4rem;margin-bottom:0.25rem}
@@ -2035,6 +2056,12 @@ function buildAdminPage(settings, mode) {
   .btn-save{padding:0.5rem 1.25rem;background:var(--accent);color:#000;border:none;font-weight:700;cursor:pointer;border-radius:3px;font-family:var(--sans)}
   .btn-save:hover{background:#ffc107}
   .divider{border:none;border-top:1px solid var(--border);margin:1rem 0}
+  [data-theme=light] .btn,[data-theme=light] .btn-save,[data-theme=light] .btn-settings-save,[data-theme=light] .st-leaf.active,[data-theme=light] .chip.on{color:#fff}
+  [data-theme=light] .btn:hover,[data-theme=light] .btn-save:hover,[data-theme=light] .btn-settings-save:hover{background:#0c5f59}
+  [data-theme=light] td{border-bottom-color:var(--border)}
+  [data-theme=light] .toggle-slider{background:#b4c6c8}
+  [data-theme=light] .toggle input:checked + .toggle-slider{background:var(--success)}
+  [data-theme=light] .tag.solo{color:#6d28d9}
   @media(max-width:700px){
     body{font-size:14px}
     .stats{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.6rem}
@@ -2053,6 +2080,7 @@ function buildAdminPage(settings, mode) {
 </style>
 </head>
 <body>
+<div class="theme-row"><button type="button" class="theme-btn" onclick="toggleTheme()"><span class="to-light">☀️ Light theme</span><span class="to-dark">🌙 Dark theme</span></button></div>
 
 <div id="login-box"></div>
 
@@ -2372,7 +2400,10 @@ function loadPanel() {
   rpc.run
     .withSuccessHandler(function(html) {
       if (!html) { alert('Panel load failed'); return; }
+      var banner = document.getElementById('demo-banner'), themeRow = document.querySelector('.theme-row');
       document.body.innerHTML = html;
+      if (themeRow) document.body.prepend(themeRow);
+      if (banner && !document.getElementById('demo-banner')) document.body.prepend(banner);
       if (window.initAccount) window.initAccount();
       if (PAGE_MODE === 'setup') {
         if (window.initSetupTree) window.initSetupTree();

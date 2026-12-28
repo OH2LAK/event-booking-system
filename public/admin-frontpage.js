@@ -7,7 +7,7 @@
   function $(id) { return document.getElementById(id); }
   function all(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
   function thumb(id, size) { return id ? '<img src="/media/' + id + '" alt="" style="width:' + size + ';height:' + (size === '100%' ? 'auto' : size) + ';object-fit:cover;border-radius:6px;display:block">' : '<div style="width:' + size + ';height:3.5rem;border:2px dashed #d1d5db;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:0.75rem">no picture</div>'; }
-  function say(el, text, ok) { el.style.color = ok ? '#3fb950' : '#f85149'; el.textContent = text; }
+  function say(el, text, ok) { el.style.color = ok ? 'var(--success,#3fb950)' : 'var(--danger,#f85149)'; el.textContent = text; }
   var CARD = 'background:var(--surface,#fff);border:1.5px solid var(--border,#d0d7de);border-radius:6px;padding:0.75rem 1rem;margin:1rem 0';
 
   // file picker that uploads and tells which row it belongs to
@@ -25,13 +25,13 @@
     var rows = data.highlights.map(function (h, i) {
       return '<div class="fp-row" data-i="' + i + '" data-id="' + (h.id || '') + '" data-img="' + (h.imageId || 0) + '" style="display:grid;grid-template-columns:6rem 1fr;gap:0.6rem;border:1px solid var(--border,#d0d7de);border-radius:6px;padding:0.6rem;margin:0.6rem 0">'
         + '<div>' + thumb(h.imageId, '6rem') + '<button type="button" data-act="img" style="' + BTN + 'background:var(--accent2,#1d6fa5);margin-top:0.4rem;font-size:0.75rem;padding:0.3rem 0.6rem">Picture…</button>'
-        + (h.imageId ? ' <button type="button" data-act="noimg" style="background:none;border:0;color:#f85149;cursor:pointer;font-size:0.75rem">remove</button>' : '') + '</div>'
+        + (h.imageId ? ' <button type="button" data-act="noimg" style="background:none;border:0;color:var(--danger,#f85149);cursor:pointer;font-size:0.75rem">remove</button>' : '') + '</div>'
         + '<div style="display:grid;grid-template-columns:1fr 10rem;gap:0.4rem">'
         + '<input class="f-title" maxlength="120" placeholder="Title, e.g. The Magician" value="' + esc(h.title) + '" style="' + INP + '">'
         + '<input class="f-when" maxlength="60" placeholder="When, e.g. Sat 14:00" value="' + esc(h.when) + '" style="' + INP + '">'
         + '<textarea class="f-body" rows="2" maxlength="600" placeholder="A few words about it" style="' + INP + 'grid-column:1/3">' + esc(h.body) + '</textarea>'
         + '<div style="grid-column:1/3;display:flex;gap:0.6rem;align-items:center;font-size:0.85rem"><label><input type="checkbox" class="f-en"' + (h.enabled === false ? '' : ' checked') + '> Shown</label>'
-        + '<button type="button" data-act="up">↑</button><button type="button" data-act="down">↓</button><button type="button" data-act="del" style="color:#f85149">Delete</button></div></div></div>';
+        + '<button type="button" data-act="up">↑</button><button type="button" data-act="down">↓</button><button type="button" data-act="del" style="color:var(--danger,#f85149)">Delete</button></div></div></div>';
     }).join('');
     return '<details class="fp-card" style="' + CARD + '"><summary style="cursor:pointer;font-weight:700;font-size:1rem">✨ Highlights</summary>'
       + '<p style="font-size:0.85rem;color:var(--muted,#57606a);margin:0.6rem 0">Cards on the front page: the magician, the bearded lady, the flea market, a talk. Each has a picture, a title, an optional time and a short text. Translate them in the Translations section.</p>'
@@ -80,7 +80,7 @@
     var items = data.gallery.map(function (g, i) {
       return '<div class="fp-g" data-i="' + i + '" data-id="' + (g.id || '') + '" data-img="' + g.imageId + '" style="width:9.5rem">' + thumb(g.imageId, '100%')
         + '<input class="g-cap" maxlength="120" placeholder="Caption (optional)" value="' + esc(g.title) + '" style="' + INP + 'margin-top:0.3rem;font-size:0.8rem">'
-        + '<div style="font-size:0.85rem"><button type="button" data-act="up">←</button><button type="button" data-act="down">→</button><button type="button" data-act="del" style="color:#f85149">Delete</button></div></div>';
+        + '<div style="font-size:0.85rem"><button type="button" data-act="up">←</button><button type="button" data-act="down">→</button><button type="button" data-act="del" style="color:var(--danger,#f85149)">Delete</button></div></div>';
     }).join('');
     return '<details class="fp-card" style="' + CARD + '"><summary style="cursor:pointer;font-weight:700;font-size:1rem">🖼️ Gallery</summary>'
       + '<p style="font-size:0.85rem;color:var(--muted,#57606a);margin:0.6rem 0">Pictures shown in a grid on the front page; a click opens the picture large. Use pictures you have the right to publish, and be careful with pictures of recognisable people.</p>'
@@ -137,7 +137,7 @@
         + '<div style="grid-column:1/3;font-size:0.8rem;color:var(--muted,#57606a)">'
         + (p.source === 'booking' ? '🎟️ Advertising slot of booking <strong>' + esc(p.bookingRef) + '</strong>' + (p.submitted ? '' : ' — the vendor has not filled it in yet') + '<br>Vendor page: <code style="word-break:break-all">' + esc(link) + '</code><br>' : '')
         + '<button type="button" data-act="save" style="' + BTN + 'background:var(--accent,#b45309)">Save</button> '
-        + '<button type="button" data-act="del" style="background:none;border:0;color:#f85149;cursor:pointer">Delete</button> <span class="p-msg"></span></div></div></div>';
+        + '<button type="button" data-act="del" style="background:none;border:0;color:var(--danger,#f85149);cursor:pointer">Delete</button> <span class="p-msg"></span></div></div></div>';
     }).join('');
     var pending = data.partners.filter(function (p) { return p.status === 'pending' && p.submitted; }).length;
     return '<details class="fp-card" style="' + CARD + '"><summary style="cursor:pointer;font-weight:700;font-size:1rem">🤝 Partners and advertisements' + (pending ? ' <span style="color:#d4a72c">— ' + pending + ' waiting for approval</span>' : '') + '</summary>'

@@ -16,7 +16,7 @@
   function load(lang) {
     var m = el('tr-msg'); if (m) { m.style.color = 'var(--muted,#57606a)'; m.textContent = 'Loading...'; }
     run('getTranslations', [lang || LANG || ''], function (d) {
-      if (!d || !d.success) { if (m) { m.style.color = '#f85149'; m.textContent = (d && d.error) || 'Failed'; } return; }
+      if (!d || !d.success) { if (m) { m.style.color = 'var(--danger,#f85149)'; m.textContent = (d && d.error) || 'Failed'; } return; }
       DATA = d; LANG = d.lang; render();
     });
   }
@@ -42,8 +42,8 @@
       + '<select id="tr-lang" style="padding:0.35rem;border:1.5px solid #d1d5db;border-radius:3px">'
       + d.languages.map(function (l) { return '<option value="' + l.code + '"' + (l.code === d.lang ? ' selected' : '') + '>' + esc(l.name) + (d.enabled.indexOf(l.code) < 0 ? ' (not enabled)' : '') + (l.code === d.defaultLang ? ' (default)' : '') + '</option>'; }).join('')
       + '</select>'
-      + '<button type="button" id="tr-tab-content" style="padding:0.3rem 0.7rem;border:1.5px solid #d1d5db;border-radius:3px;background:' + (TAB === 'content' ? '#e0e7ff' : '#fff') + ';cursor:pointer">Event content</button>'
-      + '<button type="button" id="tr-tab-ui" style="padding:0.3rem 0.7rem;border:1.5px solid #d1d5db;border-radius:3px;background:' + (TAB === 'ui' ? '#e0e7ff' : '#fff') + ';cursor:pointer">Interface texts' + (d.missing ? ' (' + d.missing + ' missing)' : '') + '</button>'
+      + '<button type="button" id="tr-tab-content" style="padding:0.3rem 0.7rem;border:1.5px solid #d1d5db;border-radius:3px;color:inherit;background:' + (TAB === 'content' ? 'var(--border,#e0e7ff)' : 'var(--surface,#fff)') + ';cursor:pointer">Event content</button>'
+      + '<button type="button" id="tr-tab-ui" style="padding:0.3rem 0.7rem;border:1.5px solid #d1d5db;border-radius:3px;color:inherit;background:' + (TAB === 'ui' ? 'var(--border,#e0e7ff)' : 'var(--surface,#fff)') + ';cursor:pointer">Interface texts' + (d.missing ? ' (' + d.missing + ' missing)' : '') + '</button>'
       + '<input id="tr-filter" type="search" placeholder="Filter..." value="' + esc(FILTER) + '" style="padding:0.35rem;border:1.5px solid #d1d5db;border-radius:3px;margin-left:auto"></div>';
     var f = FILTER.toLowerCase();
     if (TAB === 'content') {
@@ -93,13 +93,13 @@
       if (en[k] !== undefined && KEPT[k].trim() && ph(en[k]) !== ph(KEPT[k])) bad.push(k);
       map[k] = KEPT[k]; n++;
     });
-    if (bad.length) { msg.style.color = '#f85149'; msg.textContent = 'The {placeholders} differ from the English text in: ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? ' ...' : ''); return; }
+    if (bad.length) { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = 'The {placeholders} differ from the English text in: ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? ' ...' : ''); return; }
     if (!n) { msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Nothing changed.'; return; }
     msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Saving...';
     run('saveTranslations', [LANG, map], function (r) {
-      if (!r || !r.success) { msg.style.color = '#f85149'; msg.textContent = (r && r.error) || 'Failed'; return; }
+      if (!r || !r.success) { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = (r && r.error) || 'Failed'; return; }
       KEPT = {}; host.dataset.open = '1'; load(LANG);
-      setTimeout(function () { var m = el('tr-msg'); if (m) { m.style.color = '#3fb950'; m.textContent = '✓ Saved (' + n + ' text(s)). Reload a booking page to see them.'; } }, 400);
+      setTimeout(function () { var m = el('tr-msg'); if (m) { m.style.color = 'var(--success,#3fb950)'; m.textContent = '✓ Saved (' + n + ' text(s)). Reload a booking page to see them.'; } }, 400);
     });
   }
 

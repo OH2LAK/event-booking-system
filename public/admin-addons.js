@@ -64,10 +64,10 @@
     msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Saving...';
     rpc.run
       .withSuccessHandler(function (r) {
-        if (r && r.success) { msg.style.color = '#3fb950'; msg.textContent = '✓ Saved. Reloading...'; setTimeout(function () { location.reload(); }, 600); }
-        else { msg.style.color = '#f85149'; msg.textContent = (r && r.error) || 'Save failed'; }
+        if (r && r.success) { msg.style.color = 'var(--success,#3fb950)'; msg.textContent = '✓ Saved. Reloading...'; setTimeout(function () { location.reload(); }, 600); }
+        else { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = (r && r.error) || 'Save failed'; }
       })
-      .withFailureHandler(function (e) { msg.style.color = '#f85149'; msg.textContent = 'Error: ' + e.message; })
+      .withFailureHandler(function (e) { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = 'Error: ' + e.message; })
       .saveAddons(readForm(), 'extra');
   }
 

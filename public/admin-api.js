@@ -12,7 +12,7 @@
     var h = rpc.run.withSuccessHandler(function (r) { ok(r); }).withFailureHandler(function (e) { msg('Error: ' + e.message, true); });
     h[method].apply(h, args);
   }
-  function msg(t, bad) { var m = host.querySelector('#api-msg'); if (m) { m.style.color = bad ? '#f85149' : '#3fb950'; m.textContent = t; } }
+  function msg(t, bad) { var m = host.querySelector('#api-msg'); if (m) { m.style.color = bad ? 'var(--danger,#f85149)' : 'var(--success,#3fb950)'; m.textContent = t; } }
   function open() { var d = host.querySelector('details'); if (d) d.open = true; }
   function reload() { run('getApiOverview', [], function (d) { if (d && d.success) { state = d; render(); open(); } }); }
 
@@ -28,7 +28,7 @@
       + '<summary style="cursor:pointer;font-weight:700;font-size:1rem">🔌 API and webhooks (connect other systems)</summary>'
       + '<p style="margin:0.75rem 0;color:var(--muted,#57606a);font-size:0.85rem">Other systems (accounting, a club register, your own website) can read counts and bookings, export data and make bookings through the API, '
       + 'and get a signed message (webhook) when a booking changes. Documentation: <code>docs/API.md</code> in the project, and the machine-readable description at <a href="/api/v1/openapi.json" target="_blank">/api/v1/openapi.json</a>.</p>'
-      + '<p style="margin:0.5rem 0;font-size:0.85rem"><strong>Status:</strong> ' + (s.enabled ? '<span style="color:#3fb950">API is ON</span>' : '<span style="color:#f85149">API is OFF</span> — switch it on in <em>Event setup</em> (group Integrations) before keys can be used.')
+      + '<p style="margin:0.5rem 0;font-size:0.85rem"><strong>Status:</strong> ' + (s.enabled ? '<span style="color:var(--success,#3fb950)">API is ON</span>' : '<span style="color:var(--danger,#f85149)">API is OFF</span> — switch it on in <em>Event setup</em> (group Integrations) before keys can be used.')
       + ' Address: <code>' + esc(s.baseUrl) + '</code></p><div id="api-msg" style="margin:0.4rem 0;font-size:0.85rem"></div>' + secretBox();
 
     // ---- keys ----
@@ -54,7 +54,7 @@
     html += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.82rem"><thead><tr style="text-align:left"><th>Name</th><th>Address</th><th>Events</th><th>Data</th><th>Last result</th><th>Waiting</th><th></th></tr></thead><tbody>';
     if (!w.hooks.length) html += '<tr><td colspan="7" style="padding:0.4rem;color:var(--muted,#57606a)">No webhooks yet.</td></tr>';
     w.hooks.forEach(function (h) {
-      html += '<tr style="' + (h.enabled ? '' : 'opacity:0.55') + '"><td>' + esc(h.name) + (h.enabled ? '' : ' (off)') + '</td><td style="word-break:break-all">' + esc(h.url) + '</td><td>' + esc(h.events.join(', ')) + '</td><td>' + esc(h.payload) + '</td><td>' + esc(h.lastStatus || '-') + (h.failures ? ' <span style="color:#f85149">(' + h.failures + ' failed in a row)</span>' : '') + '</td><td>' + h.pending + '</td><td style="white-space:nowrap">'
+      html += '<tr style="' + (h.enabled ? '' : 'opacity:0.55') + '"><td>' + esc(h.name) + (h.enabled ? '' : ' (off)') + '</td><td style="word-break:break-all">' + esc(h.url) + '</td><td>' + esc(h.events.join(', ')) + '</td><td>' + esc(h.payload) + '</td><td>' + esc(h.lastStatus || '-') + (h.failures ? ' <span style="color:var(--danger,#f85149)">(' + h.failures + ' failed in a row)</span>' : '') + '</td><td>' + h.pending + '</td><td style="white-space:nowrap">'
         + '<button type="button" data-test="' + h.id + '" style="' + btn2 + '">Send test</button> <button type="button" data-toggle="' + h.id + '" style="' + btn2 + '">' + (h.enabled ? 'Turn off' : 'Turn on') + '</button> '
         + '<button type="button" data-rotate="' + h.id + '" style="' + btn2 + '">New secret</button> <button type="button" data-log="' + h.id + '" style="' + btn2 + '">Log</button> <button type="button" data-delhook="' + h.id + '" style="' + btn2 + '">Delete</button></td></tr>';
     });

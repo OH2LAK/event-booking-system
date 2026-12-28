@@ -28,12 +28,12 @@
     } else if (f.type === 'image') {
       input = '<input type="hidden" id="' + id + '" value="' + esc(v) + '"><div id="ev-img-' + f.key + '" style="margin-bottom:0.4rem">' + imgPreview(v) + '</div>'
         + '<button type="button" class="ev-img-pick" data-key="' + f.key + '" style="padding:0.35rem 0.9rem;border:0;border-radius:4px;background:var(--accent2,#1d6fa5);color:#fff;font-weight:600;cursor:pointer">Choose picture…</button> '
-        + '<button type="button" class="ev-img-clear" data-key="' + f.key + '" style="background:none;border:0;color:#f85149;cursor:pointer">Remove</button> <span class="ev-img-msg" style="font-size:0.8rem"></span>';
+        + '<button type="button" class="ev-img-clear" data-key="' + f.key + '" style="background:none;border:0;color:var(--danger,#f85149);cursor:pointer">Remove</button> <span class="ev-img-msg" style="font-size:0.8rem"></span>';
     } else if (f.type === 'pdf') {
       input = '<input type="hidden" id="' + id + '" value="' + esc(v) + '"><div style="margin-bottom:0.4rem;font-size:0.8rem" id="ev-pdf-' + f.key + '">'
         + (v ? '<a href="/safety-plan.pdf" target="_blank" rel="noopener">Open the current PDF</a>' : 'No file') + '</div>'
         + '<button type="button" class="ev-pdf-pick" data-key="' + f.key + '" style="padding:0.35rem 0.9rem;border:0;border-radius:4px;background:var(--accent2,#1d6fa5);color:#fff;font-weight:600;cursor:pointer">Choose PDF…</button> '
-        + '<button type="button" class="ev-pdf-clear" data-key="' + f.key + '" style="background:none;border:0;color:#f85149;cursor:pointer">Remove</button> <span class="ev-pdf-msg" style="font-size:0.8rem"></span>';
+        + '<button type="button" class="ev-pdf-clear" data-key="' + f.key + '" style="background:none;border:0;color:var(--danger,#f85149);cursor:pointer">Remove</button> <span class="ev-pdf-msg" style="font-size:0.8rem"></span>';
     } else if (f.type === 'color') input = '<input type="color" id="' + id + '" value="' + esc(v) + '" style="height:2.2rem;width:4rem;padding:0;border:1.5px solid #d1d5db;border-radius:3px">';
     else input = '<input type="' + ({ email: 'email', date: 'date', number: 'number' }[f.type] || 'text') + '"' + (f.type === 'number' ? ' min="0" max="365"' : '') + ' id="' + id + '" maxlength="' + f.max + '" value="' + esc(v) + '" style="' + INPUT + '">';
     if (f.type === 'currency') input += '<div class="chips" id="ev-quick-CURRENCY">' + (data.quickCurrencies || []).map(function (c) { return '<button type="button" class="chip" data-code="' + c + '">' + c + '</button>'; }).join('') + '</div>';
@@ -50,8 +50,8 @@
     var groups = {};
     data.fields.forEach(function (f) { (groups[f.group] = groups[f.group] || []).push(f); });
     if (host) {
-      host.innerHTML = data.configured ? '' : '<div style="background:var(--surface,#fff);border:1.5px solid #f85149;border-radius:6px;padding:0.75rem 1rem;margin:1rem 0">'
-        + '<strong style="color:#f85149">Required before the booking page opens</strong>'
+      host.innerHTML = data.configured ? '' : '<div style="background:var(--surface,#fff);border:1.5px solid var(--danger,#f85149);border-radius:6px;padding:0.75rem 1rem;margin:1rem 0">'
+        + '<strong style="color:var(--danger,#f85149)">Required before the booking page opens</strong>'
         + '<p style="margin:0.5rem 0 0;color:var(--muted,#57606a);font-size:0.9rem">Welcome! Start with the country, then fill in the details of your event and press <strong>Save</strong>. '
         + 'Until then visitors see a "booking is not open yet" page. You can change everything later; rooms, prices and the other sections are in the tree on the left.</p></div>';
     }
@@ -91,8 +91,8 @@
         f.onchange = function () {
           msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Uploading...';
           window.EbsMedia.upload(f.files[0], { maxW: 1920, maxH: 1080 }, function (err, id) {
-            if (err) { msg.style.color = '#f85149'; msg.textContent = err; return; }
-            setVal(key, String(id)); show(key); msg.style.color = '#3fb950'; msg.textContent = 'Uploaded. Press Save to keep it.';
+            if (err) { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = err; return; }
+            setVal(key, String(id)); show(key); msg.style.color = 'var(--success,#3fb950)'; msg.textContent = 'Uploaded. Press Save to keep it.';
           });
         };
         f.click();
@@ -110,7 +110,7 @@
         var f = document.createElement('input'); f.type = 'file'; f.accept = 'application/pdf';
         f.onchange = function () {
           var file = f.files[0];
-          function fail(t) { msg.style.color = '#f85149'; msg.textContent = t; }
+          function fail(t) { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = t; }
           if (!file) return;
           if (file.size > 5 * 1024 * 1024) return fail('The file is too large (maximum 5 MB)');
           msg.style.color = 'var(--muted,#57606a)'; msg.textContent = 'Uploading...';
@@ -118,7 +118,7 @@
             .then(function (r) { return r.json(); })
             .then(function (r) {
               if (!r.success) return fail(r.error || 'Upload failed');
-              setVal(key, String(r.id)); show(key, file.name); msg.style.color = '#3fb950'; msg.textContent = 'Uploaded. Press Save to keep it.';
+              setVal(key, String(r.id)); show(key, file.name); msg.style.color = 'var(--success,#3fb950)'; msg.textContent = 'Uploaded. Press Save to keep it.';
             })
             .catch(function () { fail('Upload failed'); });
         };
@@ -242,11 +242,11 @@
           state.savedCurrency = cur; state.confirmed = ''; state.data.configured = true; state.country = values.COUNTRY || '';
           if (host) host.innerHTML = '';
           if (window.setupTreeRefresh) window.setupTreeRefresh({ configured: true });
-          msg.style.color = '#3fb950';
+          msg.style.color = 'var(--success,#3fb950)';
           msg.textContent = changed ? '✓ Saved. Reload this page so every price shows the new currency.' : '✓ Saved. Reload the booking page to see the changes.';
-        } else { msg.style.color = '#f85149'; msg.textContent = (r && r.error) || 'Save failed'; }
+        } else { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = (r && r.error) || 'Save failed'; }
       })
-      .withFailureHandler(function (e) { msg.style.color = '#f85149'; msg.textContent = 'Error: ' + e.message; })
+      .withFailureHandler(function (e) { msg.style.color = 'var(--danger,#f85149)'; msg.textContent = 'Error: ' + e.message; })
       .saveEventConfig(values);
   }
 

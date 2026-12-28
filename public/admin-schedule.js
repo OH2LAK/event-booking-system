@@ -7,7 +7,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $(id) { return document.getElementById(id); }
   function rows() { return Array.prototype.slice.call(document.querySelectorAll('#schedule-card .sch-row')); }
-  function say(text, ok) { var el = $('sch-msg'); if (el) { el.style.color = ok ? '#3fb950' : '#f85149'; el.textContent = text; } }
+  function say(text, ok) { var el = $('sch-msg'); if (el) { el.style.color = ok ? 'var(--success,#3fb950)' : 'var(--danger,#f85149)'; el.textContent = text; } }
 
   function collect() {
     return rows().map(function (r) {
@@ -52,7 +52,7 @@
       + '<div style="display:flex;gap:0.6rem;align-items:center;font-size:0.85rem;margin-top:0.4rem"><label><input type="checkbox" class="f-en"' + (x.enabled === false ? '' : ' checked') + '> Shown</label>'
       + '<label><input type="checkbox" class="f-feat"' + (x.featured ? ' checked' : '') + '> ⭐ Highlight on front page</label>'
       + (x.id && x.addonId && x.enabled !== false ? '<button type="button" data-act="invite">Send invitation to registered guests</button>' : '')
-      + '<button type="button" data-act="copy">Copy</button><button type="button" data-act="del" style="color:#f85149">Delete</button></div></div>';
+      + '<button type="button" data-act="copy">Copy</button><button type="button" data-act="del" style="color:var(--danger,#f85149)">Delete</button></div></div>';
   }
 
   function render() {

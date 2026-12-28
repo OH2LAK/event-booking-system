@@ -7,6 +7,8 @@ For event organizers. There are two areas, and everyone who uses them has their 
 | Booking admin | `<site>/?admin=1` | Booking admin (or Event setup) | Everyone who handles bookings: registration settings, bookings table, edits, CSV. The report and check-in tool at `<site>/report` uses the same sign-in. |
 | Event setup | `<site>/?setup=1` | Event setup | One or two people who configure the event: event details, currencies, structure, room types, prices, room inventory, translations, API, admin users, data protection and event shutdown. |
 
+**Dark or light theme.** The button at the top right of booking admin and event setup switches the colours. The choice is remembered in that browser; before you choose, it follows the setting of your computer or phone.
+
 A booking admin account cannot change the event setup, so it can be given to the whole team. An event setup account also opens the booking admin.
 
 ## 1. Signing in and two-factor authentication
