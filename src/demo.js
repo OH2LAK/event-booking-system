@@ -61,8 +61,10 @@ function middleware(req, res, next) {
   }
   lastActivity = Date.now();
   if (req.method === 'POST') {
-    const n = (hits.get(req.ip) || 0) + 1;
-    hits.set(req.ip, n);
+    // The demo is reachable only through cloudflared, so this header is set by Cloudflare and cannot be spoofed
+    const ip = req.get('cf-connecting-ip') || req.ip;
+    const n = (hits.get(ip) || 0) + 1;
+    hits.set(ip, n);
     if (n > opt.perMinute) return res.status(429).json({ error: 'Too many requests, slow down a little' });
     const m = /^\/api\/rpc\/([A-Za-z]+)$/.exec(req.path);
     if ((m && WRITE.test(m[1])) || req.path.startsWith('/report')) markDirty();
