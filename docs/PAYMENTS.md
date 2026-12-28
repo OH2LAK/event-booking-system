@@ -54,6 +54,14 @@ A webhook call is never trusted as such. It only names a payment, whose state is
 
 Vipps MobilePay payments are captured immediately after approval.
 
+## How API keys are protected
+
+- API keys and secrets are encrypted in the database with AES-256-GCM. The encryption key is derived from the instance's `SESSION_SECRET`. The admin pages never show a saved key in full.
+- This protects a leaked database or backup, as long as `SESSION_SECRET` is not leaked with it.
+- It does not protect against anyone who controls the server: they can read both the database and `SESSION_SECRET`. In a hosted instance this includes the hosting provider.
+- Use restricted keys where the service offers them (for example a Stripe restricted key), and revoke the key at the service when the event is over or if you suspect a leak.
+- If `SESSION_SECRET` changes, the saved keys can no longer be read: connect the services again. Payment links already sent stop working.
+
 ## How it works
 
 - Every booking has a personal, signed payment link `/pay/<id>.<signature>`, sent in the confirmation email and shown after booking.
