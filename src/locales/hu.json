@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Biztonsági terv megnyitása (PDF)",
   "fp.safetyLink": "Biztonsági terv az interneten",
   "fp.phone": "Telefon",
-  "fp.email": "E-mail"
+  "fp.email": "E-mail",
+  "fp.website": "Weboldal"
 }

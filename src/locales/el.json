@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Άνοιγμα σχεδίου ασφαλείας (PDF)",
   "fp.safetyLink": "Σχέδιο ασφαλείας στο διαδίκτυο",
   "fp.phone": "Τηλέφωνο",
-  "fp.email": "Email"
+  "fp.email": "Email",
+  "fp.website": "Ιστότοπος"
 }

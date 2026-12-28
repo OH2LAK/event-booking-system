@@ -113,10 +113,10 @@ Set it up in **Front page** on the setup page:
 
 ## 1e. Talk-in, contacts and safety plan (setup page, Front page)
 
-- **Radio talk-in:** switch "Hand-held radio on the front page" on and write the talk-in frequency; the frequency for reaching the organizers is optional. Switching it off hides both.
-- **Organizer contacts:** phone, email and free text, shown on `/contact`.
+- **Radio talk-in:** switch "Hand-held radio on the front page" on and write the talk-in frequency; the frequency for reaching the organizers is optional. Switching it off hides both. On wide screens the radio floats beside the front page title; on narrow screens it is shown below the date and place cards.
+- **Organizer contacts:** phone, email, organizer website and free text, shown on `/contact`.
 - **Safety plan:** upload a PDF (max 5 MB), give a link, or write the key information. The front page button opens the document directly, or `/safety` if there is text or both a PDF and a link.
-- Everything here is public. PDF upload is switched off in the demo.
+- Everything here is public. PDF upload is switched off in the demo, which comes with an example site map.
 
 ## 1d. Programme (setup page, Event > Programme)
 What happens, when and where. Guests see the shown entries at `/program`, grouped by day, with an "Add to your calendar" download; the front page gets a button when there is at least one entry.

@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Atidaryti saugos planą (PDF)",
   "fp.safetyLink": "Saugos planas internete",
   "fp.phone": "Telefonas",
-  "fp.email": "El. paštas"
+  "fp.email": "El. paštas",
+  "fp.website": "Svetainė"
 }

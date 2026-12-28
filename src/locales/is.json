@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Opna öryggisáætlun (PDF)",
   "fp.safetyLink": "Öryggisáætlun á netinu",
   "fp.phone": "Sími",
-  "fp.email": "Netfang"
+  "fp.email": "Netfang",
+  "fp.website": "Vefsíða"
 }

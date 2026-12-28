@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Åbn sikkerhedsplanen (PDF)",
   "fp.safetyLink": "Sikkerhedsplanen på nettet",
   "fp.phone": "Telefon",
-  "fp.email": "E-mail"
+  "fp.email": "E-mail",
+  "fp.website": "Websted"
 }

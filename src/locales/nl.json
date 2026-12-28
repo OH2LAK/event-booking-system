@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Veiligheidsplan openen (PDF)",
   "fp.safetyLink": "Veiligheidsplan online",
   "fp.phone": "Telefoon",
-  "fp.email": "E-mail"
+  "fp.email": "E-mail",
+  "fp.website": "Website"
 }

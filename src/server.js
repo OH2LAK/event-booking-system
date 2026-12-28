@@ -144,7 +144,8 @@ app.get('/safety-plan.pdf', async (req, res, next) => {
   try {
     const pdf = eventConfig.isConfigured() ? await frontpage.getPdf(CONFIG.SAFETY_FILE) : null;
     if (!pdf) return res.status(404).type('text/plain').send('Not found');
-    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="safety-plan.pdf"' });
+    res.removeHeader('Content-Security-Policy'); // the demo policy (object-src 'none') can stop the browser's PDF viewer
+    res.set({ 'Content-Type': 'application/pdf', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline; filename="safety-plan.pdf"' });
     res.send(pdf);
   } catch (e) { next(e); }
 });

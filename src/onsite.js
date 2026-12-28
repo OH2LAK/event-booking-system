@@ -15,10 +15,11 @@ function info(lang) {
   const talkin = radioOn ? ev('TALKIN_TEXT') : '', staff = radioOn ? ev('STAFF_FREQ') : '';
   const phone = CONFIG.CONTACT_PHONE || '', extra = ev('CONTACT_INFO');
   const email = CONFIG.CONTACT_EMAIL || CONFIG.REPLY_TO_EMAIL || '';
+  const web = safeUrl(CONFIG.CONTACT_URL);
   const file = parseInt(CONFIG.SAFETY_FILE, 10) || 0, url = safeUrl(CONFIG.SAFETY_URL), text = ev('SAFETY_TEXT');
   return {
     radio: talkin || staff ? { talkin, staff } : null,
-    contacts: phone || extra || email ? { phone, email, extra } : null,
+    contacts: phone || extra || email || web ? { phone, email, web, extra } : null,
     safety: file || url || text ? { file, url, text } : null,
   };
 }
@@ -43,24 +44,39 @@ const CSS = `
 .help{display:flex;flex-direction:column;gap:1rem;width:min(330px,100%)}
 .help a{display:flex;gap:.9rem;align-items:center;background:var(--card);border-radius:20px;border-left:9px solid var(--teal);padding:1rem 1.2rem;text-decoration:none;font-weight:900;font-size:1.15rem;box-shadow:0 8px 24px rgba(16,48,58,.11)}
 .help a:nth-child(2){border-color:var(--coral)}.help a span{font-size:1.8rem}.help a:hover{transform:translateY(-2px)}
+.radio.side{display:none}
+@media (min-width:1180px){
+  .radio.side{display:block;position:absolute;z-index:3;width:250px;margin:0;left:max(1.6rem,calc(50% - 800px));top:calc(50% - 145px);text-align:left;color:var(--ink);animation:hover 6s ease-in-out infinite}
+  .radio.side .lcd{font-size:.82rem}.radio.side .lcd .freq{font-size:1.45rem}
+  .hero.has-radio>.wrap{max-width:min(1080px,calc(100% - 600px))}
+  .radio.below,.onsite.radio-only{display:none}
+  .onsite.has-radio .help{flex-direction:row;width:min(700px,100%)}.onsite.has-radio .help a{flex:1}
+}
+@keyframes hover{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(.5deg)}}
+@media (prefers-reduced-motion:reduce){.radio.side{animation:none!important}}
 `;
 
 // The first thing that looks like a frequency is shown large
 const bigFreq = s => lines(s).replace(/\d{1,5}[.,]\d{2,6}(?:\s?[MGk]Hz)?/i, m => `<span class="freq">${m}</span>`);
 
+function radio(lang, data, extraClass) {
+  const t = k => esc(i18n.t(lang, k));
+  const r = data.radio;
+  return r ? `<div class="radio ${extraClass}"><i class="ant"></i><i class="knob k1"></i><i class="knob k2"></i><i class="ptt"></i><i class="led"></i><div class="spk"></div>
+    <div class="lcd">${r.talkin ? `<div><small>📡 ${t('fp.talkin')}</small>${bigFreq(r.talkin)}</div>` : ''}${r.staff ? `<div${r.talkin ? ' class="sec"' : ''}><small>${t('fp.staffFreq')}</small>${lines(r.staff)}</div>` : ''}</div>
+    <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>` : '';
+}
+
 function block(lang, data) {
   const t = k => esc(i18n.t(lang, k));
   const q = i18n.qsLang(lang) ? '?' + i18n.qsLang(lang) : '';
-  const r = data.radio;
-  const radio = r ? `<div class="radio"><i class="ant"></i><i class="knob k1"></i><i class="knob k2"></i><i class="ptt"></i><i class="led"></i><div class="spk"></div>
-    <div class="lcd">${r.talkin ? `<div><small>📡 ${t('fp.talkin')}</small>${bigFreq(r.talkin)}</div>` : ''}${r.staff ? `<div${r.talkin ? ' class="sec"' : ''}><small>${t('fp.staffFreq')}</small>${lines(r.staff)}</div>` : ''}</div>
-    <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>` : '';
+  const held = radio(lang, data, 'below');
   const s = data.safety;
   // Only a document or only a link: go straight to it
   const direct = s && !s.text && !(s.file && s.url) ? (s.file ? '/safety-plan.pdf' : s.url) : '';
   const help = (data.contacts ? `<a href="/contact${q}"><span aria-hidden="true">☎️</span>${t('fp.contacts')}</a>` : '')
     + (s ? `<a href="${esc(direct || '/safety' + q)}"${direct ? ' target="_blank" rel="noopener"' : ''}><span aria-hidden="true">⛑️</span>${t('fp.safety')}</a>` : '');
-  return radio || help ? `<div class="wrap onsite" id="onsite">${radio}${help ? `<div class="help">${help}</div>` : ''}</div>` : '';
+  return held || help ? `<div class="wrap onsite${held ? ' has-radio' : ''}${help ? '' : ' radio-only'}" id="onsite">${held}${help ? `<div class="help">${help}</div>` : ''}</div>` : '';
 }
 
 // ---- /contact and /safety ----
@@ -82,6 +98,7 @@ function contactPage(lang, switcher, c) {
 <h2>${esc(i18n.ev(lang, 'ORGANIZER'))}</h2>
 ${c.phone ? `<p>${t('fp.phone')}<br><a class="big" href="tel:${esc(c.phone.replace(/[^+0-9]/g, ''))}">${esc(c.phone)}</a></p>` : ''}
 ${c.email ? `<p>${t('fp.email')}<br><a class="big" href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>` : ''}
+${c.web ? `<p>${t('fp.website')}<br><a class="big" href="${esc(c.web)}" target="_blank" rel="noopener">${esc(c.web.replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a></p>` : ''}
 ${c.extra ? `<p>${lines(c.extra)}</p>` : ''}</div>`);
 }
 
@@ -93,4 +110,4 @@ ${s.file ? `<p><a class="btn" href="/safety-plan.pdf" target="_blank" rel="noope
 ${s.url ? `<p><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">${t('fp.safetyLink')}</a></p>` : ''}</div>`);
 }
 
-module.exports = { info, block, CSS, contactPage, safetyPage };
+module.exports = { info, block, radio, CSS, contactPage, safetyPage };

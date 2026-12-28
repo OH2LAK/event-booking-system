@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Atvērt drošības plānu (PDF)",
   "fp.safetyLink": "Drošības plāns tīmeklī",
   "fp.phone": "Tālrunis",
-  "fp.email": "E-pasts"
+  "fp.email": "E-pasts",
+  "fp.website": "Tīmekļa vietne"
 }

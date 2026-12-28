@@ -27,6 +27,7 @@ const FIELDS = [
   { group: 'Radio talk-in', key: 'STAFF_FREQ', label: 'Frequency to reach the organizers (optional)', type: 'textarea', max: 150 },
   { group: 'Organizer contacts', key: 'CONTACT_PHONE', label: 'Phone', type: 'text', max: 40, help: 'Public: everyone can see the contacts page.' },
   { group: 'Organizer contacts', key: 'CONTACT_EMAIL', label: 'Public contact email', type: 'email', max: 150, help: 'Empty = the organizer email under "Contact and email".' },
+  { group: 'Organizer contacts', key: 'CONTACT_URL', label: 'Organizer website', type: 'url', max: 300, help: 'Shown as a link on the contacts page. Empty = no link.' },
   { group: 'Organizer contacts', key: 'CONTACT_INFO', label: 'Other contacts and information', type: 'textarea', max: 800, help: 'For example names and roles, more phone numbers, where the info desk is.' },
   { group: 'Safety plan', key: 'SAFETY_FILE', label: 'Safety plan (PDF)', type: 'pdf', max: 10, help: 'At most 5 MB. Public: leave out personal details that visitors should not see.' },
   { group: 'Safety plan', key: 'SAFETY_URL', label: 'Safety plan link (URL)', type: 'url', max: 300, help: 'Use this if the plan is published elsewhere.' },

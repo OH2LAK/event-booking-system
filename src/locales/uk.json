@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Відкрити план безпеки (PDF)",
   "fp.safetyLink": "План безпеки онлайн",
   "fp.phone": "Телефон",
-  "fp.email": "Email"
+  "fp.email": "Email",
+  "fp.website": "Вебсайт"
 }

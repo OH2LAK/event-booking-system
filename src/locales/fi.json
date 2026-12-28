@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Avaa pelastussuunnitelma (PDF)",
   "fp.safetyLink": "Pelastussuunnitelma verkossa",
   "fp.phone": "Puhelin",
-  "fp.email": "Sähköposti"
+  "fp.email": "Sähköposti",
+  "fp.website": "Verkkosivu"
 }

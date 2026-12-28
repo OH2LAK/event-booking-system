@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Sicherheitskonzept öffnen (PDF)",
   "fp.safetyLink": "Sicherheitskonzept online",
   "fp.phone": "Telefon",
-  "fp.email": "E-Mail"
+  "fp.email": "E-Mail",
+  "fp.website": "Website"
 }

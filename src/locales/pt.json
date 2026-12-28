@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Abrir o plano de segurança (PDF)",
   "fp.safetyLink": "Plano de segurança online",
   "fp.phone": "Telefone",
-  "fp.email": "Email"
+  "fp.email": "Email",
+  "fp.website": "Sítio web"
 }

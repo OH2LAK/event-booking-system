@@ -394,5 +394,6 @@
   "fp.safetyPdf": "Ava ohutusplaan (PDF)",
   "fp.safetyLink": "Ohutusplaan veebis",
   "fp.phone": "Telefon",
-  "fp.email": "E-post"
+  "fp.email": "E-post",
+  "fp.website": "Veebileht"
 }
