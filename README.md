@@ -5,7 +5,7 @@ spot, a tent, a day pass, or, at a hamfest or fair, a flea market table, trunk s
 availability and get a priced confirmation by email. Organizers run everything from a browser:
 no spreadsheets, no code, no third-party service.
 
-![Booking form](docs/screenshots/guest/booking-form.png)
+![Front page of the demo event](docs/screenshots/guest/front-page.png)
 
 Built for club weekends, hamfests and fairs, conferences, camps, retreats and meetups: anything where people sign up,
 stay somewhere or reserve a space, and pay a fee. One Docker command starts it, and the whole event (name, dates, rooms, prices, languages, branding) is set up in a

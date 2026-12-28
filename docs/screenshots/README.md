@@ -1,13 +1,13 @@
 # Screenshot tour
 
 A visual walk-through of the event booking system. Everything shown is fictional demo data
-(`npm run seed-demo`): the event "Example Radio Meeting 2027", callsigns `DEMO01`..`DEMO10` and `example.com` addresses.
+(`npm run seed-demo`): the event "Example Radio Meeting 2027", callsigns `DEMO01`..`DEMO12` and `example.com` addresses.
 
 The system has three parts, each with its own address and audience:
 
 | Part | Address | Who uses it | Password |
 |---|---|---|---|
-| [Guest pages](#1-guest-pages) | `/` and `/?public=1` | Event participants | none |
+| [Guest pages](#1-guest-pages) | `/`, `/book`, `/program`, `/contact` | Event participants | none |
 | [Booking admin](#2-booking-admin) | `/?admin=1` | Everyone who handles bookings | `ADMIN_PASSWORD` |
 | [Event setup](#3-event-setup) | `/?setup=1` | The one or two people who configure the event | `SETUP_PASSWORD` |
 
@@ -20,17 +20,40 @@ The admin password cannot change the event setup, so it can be given to the whol
 
 What participants see. Guests can switch between the enabled languages at the top of every page.
 
-### Booking form (`/`)
+### Front page (`/`)
+
+![Front page](guest/front-page.png)
+
+The event's own page: title, date and place, buttons for registration, the participant list and the programme. The
+hand-held radio shows the talk-in frequency and the frequency of the organizers, and the box on the right lists the
+highlighted programme entries. Further down are the organizer contacts, the safety plan, highlights, gallery, exhibitors
+and partners.
+
+### Booking form (`/book`)
 
 ![Booking form](guest/booking-form.png)
 
-The front page. **Room availability** shows how many of each accommodation type are still free (a type that is fully
-booked is greyed out). Below are the four things a guest can do: **Book accommodation** (a room or a camper van spot,
-with tents and single beds when enabled), **Join a booking** (add yourself to an already booked room with the booking
-reference), **Day visitor** (attend one or more event days without a stay) and **Who's coming?**. The header, colours and
-texts come from [Event setup](#3-event-setup). The announcement banner, if one is set in the booking admin, appears at the top.
+**Room availability** shows how many of each accommodation type are still free (a type that is fully booked is greyed
+out). Below are the things a guest can do: **Book accommodation**, **Join a booking** (with the booking reference), **Day
+visitor**, **Vendor registration** and **Who's coming?**.
 
-### Who's coming? (`/?public=1`)
+### Programme (`/program`)
+
+![Programme](guest/programme.png)
+
+The entries grouped by day, with a calendar download and a subscription that picks up later changes. Items with limited
+places show the places left and a sign-up button.
+
+### Organizer contacts and safety plan
+
+![Organizer contacts](guest/contacts.png)
+
+![Example safety plan site map](guest/safety-map.png)
+
+Contacts are on `/contact`. The safety plan is a PDF, a link or key information; the map above is the fictional example
+that comes with the demo.
+
+### Who's coming? (`/book?public=1`)
 
 ![Who's coming](guest/whos-coming.png)
 
@@ -81,18 +104,33 @@ Cancelled bookings stay in the list with strike-through so nothing disappears by
 
 ## 3. Event setup
 
-For the person who configures the event, normally once. Open `/?setup=1` with the setup password. Prices and room types
-can be changed here without a code change, and everything is stored in the database.
+For the person who configures the event. Open `/?setup=1` with the setup account. All settings are in one tree on the
+left; pick a section, change it and save. Everything is stored in the database, without code changes.
 
 ### Event details
 
 ![Event details](setup/event-details.png)
 
-Identifies the event: names, organizer and venue, dates and check-in/out texts, **enabled languages** and the default
-language, the **native currency** and optional extra display currencies, contact and sender email addresses, the data
-controller and retention period for [GDPR](../GDPR.md), and branding (logos, accent colour, home page link). These values
-are used on the booking pages, in emails, the privacy notice and the reports. Until the event setup is saved, visitors only
-see a "not open yet" page.
+**What and where**: country and currency, event and organizer names, venue, and which modules the event uses (rooms,
+camping, day attendance, vendor spaces). Until the event setup is saved, visitors only see a "not open yet" page.
+
+### Programme
+
+![Programme editor](setup/programme.png)
+
+The programme entries, sign-up through an extra, the highlighting on the front page and the event time zone.
+
+### Talk-in, contacts and safety
+
+![Talk-in, contacts and safety](setup/front-page-settings.png)
+
+The front page radio, the organizer contacts and the safety plan.
+
+### Vendor spaces
+
+![Vendor spaces](setup/vendor-spaces.png)
+
+Flea market tables, trunk sales, booths and advertising slots, each with price, time, capacity and sign-up deadline.
 
 ### Currencies
 
