@@ -82,8 +82,7 @@ skip the last command and fill in the event details on the setup page. Before pu
 
 A public sandbox runs at https://demo.hamradio-events.com and the project website is at https://hamradio-events.com.
 Visitors can book, change prices or delete the whole event: the demo rebuilds itself every night and after a quiet period.
-The code for both is in this repository: `DEMO_MODE=1` ([demo/](demo/README.md), `src/demo.js`) and the static website
-([site/](site/README.md)).
+Demo mode is switched on with `DEMO_MODE=1` (`src/demo.js`).
 
 ## How it fits together
 

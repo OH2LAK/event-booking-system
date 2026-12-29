@@ -2,7 +2,7 @@
 // One-shot setup of a new instance: applies the database schema and stores the event details.
 //   DATABASE_URL=postgres://... node src/tools/init-event.js '{"EVENT_NAME":"...","EVENT_SHORT":"...","ORGANIZER":"..."}'
 //   echo '{...}' | node src/tools/init-event.js
-// Used by the hosting platform (platform/) to pre-fill a new event before the app starts. The values go through the same
+// Used by a hosting service to pre-fill a new event before the app starts. The values go through the same
 // validation as the Event setup page. Refuses to overwrite an existing event unless --force is given.
 // Prints one JSON line ({"success":true} or {"success":false,"error":"..."}) and exits 0 on success, 1 otherwise.
 const fs = require('fs');

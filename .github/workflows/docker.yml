@@ -1,6 +1,5 @@
 # Builds the container image and publishes it to the GitHub Container Registry:
 #   ghcr.io/oh2lak/event-booking-system:latest (main) and :<tag> (version tags such as v1.2.0)
-# The hosting platform (platform/) pulls this image for every event instance.
 name: image
 on:
   push:

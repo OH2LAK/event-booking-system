@@ -3,10 +3,6 @@
 .env
 .git
 .github
-demo
 docs
-infra
 node_modules
-platform
-site
 tests
