@@ -200,7 +200,8 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
   .options{display:flex;flex-direction:column;gap:0.5rem}
   .radio-option,.check-option{display:flex;align-items:flex-start;gap:0.75rem;padding:0.75rem 1rem;border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:border-color .12s,background .12s;background:var(--bg)}
   .radio-option:hover,.check-option:hover{border-color:var(--accent2);background:rgba(29,111,165,.04)}
-  .radio-option input,.check-option input{margin-top:3px;flex-shrink:0;width:16px;height:16px}
+  .radio-option input[type=radio],.check-option input[type=checkbox]{margin-top:3px;flex-shrink:0;width:16px;height:16px}
+  .check-option input[type=text]{width:100%;box-sizing:border-box;font-size:16px}
   .radio-option .opt-label,.check-option .opt-label{font-weight:600;font-size:0.95rem}
   .radio-option .opt-sub,.check-option .opt-sub{font-size:0.82rem;color:var(--muted);margin-top:0.15rem}
   .radio-option.selected,.check-option.selected{border-color:var(--accent);background:rgba(180,83,9,.04)}
