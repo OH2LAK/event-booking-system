@@ -1,0 +1,11 @@
+name: Other feedback
+description: Anything else
+title: "Feedback: "
+labels: [feedback]
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: "Your message"
+    validations:
+      required: true

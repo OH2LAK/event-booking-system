@@ -59,6 +59,9 @@ const BAD = 'Some rude words';
   const up = await fetch(BASE + '/api/media', { method: 'POST', headers: { cookie, 'Content-Type': 'image/png' }, body: Buffer.from('89504e470d0a1a0a', 'hex') });
   check('picture upload refused', up.status === 400 && /demo/.test((await up.json()).error), up.status);
 
+  const fb = await (await fetch(BASE + '/feedback')).text();
+  check('feedback page served with all four kinds', ['translation', 'feature', 'bug', 'other'].every(k => fb.includes(`id="f-${k}"`)), fb.slice(0, 200));
+
   console.log(failed ? failed + ' check(s) FAILED' : 'all checks passed');
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

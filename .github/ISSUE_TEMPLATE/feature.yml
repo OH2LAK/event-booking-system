@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea or a missing feature
+title: "Idea: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: "What would you like to be able to do?"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: "What kind of event is it for?"

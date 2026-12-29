@@ -50,6 +50,8 @@ app.use((req, res, next) => {
   next();
 });
 app.use(demo.middleware);
+// Feedback page of the public demo: builds a prefilled GitHub issue or email in the browser, stores nothing
+if (demo.enabled) app.get('/feedback', (req, res) => res.type('html').send(require('./feedbackPage').render(require('./i18n').pickLang(req))));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use(frontpageRoutes.media);
 // Everything below serves personal data or admin functions: never cache it in browsers or shared proxies

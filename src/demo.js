@@ -41,6 +41,7 @@ function bannerHtml() {
     + 'Your own texts and pictures are switched off, and names you type in a booking are replaced. No email is sent. '
     + 'Booking admin: <a href="/?admin=1" style="color:#92400e">/?admin=1</a> (<code>admin@demo.invalid</code> / <code>' + esc(admin) + '</code>) &middot; '
     + 'Event setup: <a href="/?setup=1" style="color:#92400e">/?setup=1</a> (<code>setup@demo.invalid</code> / <code>' + esc(setup) + '</code>) &middot; '
+    + '<a href="/feedback" style="color:#92400e;font-weight:700">Give feedback</a> &middot; '
     + '<a href="https://github.com/OH2LAK/event-booking-system" style="color:#92400e">Source code</a></div>';
 }
 
