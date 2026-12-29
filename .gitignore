@@ -13,3 +13,4 @@ infra/*.tfstate*
 infra/*.tfvars
 site/.wrangler/
 infra/*_override.tf
+infra/*.plan
