@@ -517,5 +517,9 @@
   "priv.payments": "Si pagas en línea, pagas al organizador mediante un servicio de pago elegido por él (por ejemplo, Stripe o PayPal). El servicio recibe tus datos de pago y los trata según su propia política de privacidad; este sistema nunca ve los datos de tu tarjeta o cuenta. Guardamos el importe, la hora y el identificador de la transacción del servicio. La página de pago puede cargar un script del servicio, que puede instalar cookies.",
   "err.language": "Usa un nombre e indicativo sin lenguaje ofensivo.",
   "fp.report": "Denunciar contenido inapropiado",
-  "demo.feedback": "¿Has visto un error? Avísanos"
+  "demo.feedback": "¿Has visto un error? Avísanos",
+  "demo.fb.translation": "Error de traducción",
+  "demo.fb.bug": "Algo no funciona",
+  "demo.fb.feature": "Petición o idea",
+  "demo.fb.other": "Otra cosa"
 }

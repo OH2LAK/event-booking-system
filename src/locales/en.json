@@ -517,5 +517,9 @@
   "priv.payments": "If you pay online, you pay the organizer through a payment service chosen by the organizer (for example Stripe, PayPal or Vipps MobilePay). The service receives your payment details and processes them under its own privacy notice; this system never sees your card or bank account details. We store the amount, the time and the service's transaction identifier. The payment page may load the service's script, which may set cookies.",
   "err.language": "Please use a name and callsign without offensive language.",
   "fp.report": "Report inappropriate content",
-  "demo.feedback": "Found a problem? Tell us"
+  "demo.feedback": "Found a problem? Tell us",
+  "demo.fb.translation": "Wrong translation",
+  "demo.fb.bug": "Something is broken",
+  "demo.fb.feature": "Feature request or idea",
+  "demo.fb.other": "Something else"
 }

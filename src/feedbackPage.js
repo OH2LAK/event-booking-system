@@ -74,6 +74,10 @@ var from='',seen='';try{var u=new URL(document.referrer);if(u.origin===location.
 // the language of the page the visitor came from wins over the browser's
 if(seen)[].forEach.call(document.querySelectorAll('select[data-field=language] option'),function(o){if(o.value.slice(-seen.length-2)==='('+seen+')')o.selected=true});
 [].forEach.call(document.querySelectorAll('[data-page]'),function(i){i.value=from});
+// the button in the corner says which kind: /feedback?kind=bug
+var wanted=new URLSearchParams(location.search).get('kind');
+[].forEach.call(document.querySelectorAll('input[name=kind]'),function(r){if(r.value===wanted)r.checked=true});
+[].forEach.call(document.forms,function(f){f.hidden=f.id!=='f-'+document.querySelector('input[name=kind]:checked').value});
 function form(){return document.getElementById('f-'+document.querySelector('input[name=kind]:checked').value)}
 [].forEach.call(document.querySelectorAll('input[name=kind]'),function(r){r.addEventListener('change',function(){
   [].forEach.call(document.forms,function(f){f.hidden=f!==form()});document.getElementById('msg').textContent=''})});

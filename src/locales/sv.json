@@ -517,5 +517,9 @@
   "priv.payments": "Om du betalar online betalar du till arrangören via en betaltjänst som arrangören har valt (till exempel Stripe eller PayPal). Tjänsten får dina betalningsuppgifter och behandlar dem enligt sin egen integritetspolicy; det här systemet ser aldrig dina kort- eller kontouppgifter. Vi sparar belopp, tidpunkt och tjänstens transaktions-id. Betalningssidan kan läsa in tjänstens skript, som kan sätta kakor.",
   "err.language": "Använd ett namn och en anropssignal utan stötande språk.",
   "fp.report": "Anmäl olämpligt innehåll",
-  "demo.feedback": "Hittat ett fel? Berätta för oss"
+  "demo.feedback": "Hittat ett fel? Berätta för oss",
+  "demo.fb.translation": "Fel i översättningen",
+  "demo.fb.bug": "Något fungerar inte",
+  "demo.fb.feature": "Önskemål eller idé",
+  "demo.fb.other": "Något annat"
 }

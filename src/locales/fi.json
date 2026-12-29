@@ -517,5 +517,9 @@
   "priv.payments": "Jos maksat verkossa, maksat järjestäjälle järjestäjän valitseman maksupalvelun (esimerkiksi Stripe tai PayPal) kautta. Palvelu saa maksutietosi ja käsittelee ne oman tietosuojaselosteensa mukaisesti; tämä järjestelmä ei koskaan näe korttisi tai tilisi tietoja. Tallennamme summan, ajankohdan ja palvelun maksutunnisteen. Maksusivu voi ladata palvelun komentosarjan, joka voi asettaa evästeitä.",
   "err.language": "Käytä nimeä ja kutsumerkkiä, joissa ei ole loukkaavaa kieltä.",
   "fp.report": "Ilmoita asiattomasta sisällöstä",
-  "demo.feedback": "Löysitkö virheen? Kerro meille"
+  "demo.feedback": "Löysitkö virheen? Kerro meille",
+  "demo.fb.translation": "Käännösvirhe",
+  "demo.fb.bug": "Jokin ei toimi",
+  "demo.fb.feature": "Toive tai idea",
+  "demo.fb.other": "Muu asia"
 }

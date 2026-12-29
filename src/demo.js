@@ -43,14 +43,24 @@ function bannerHtml() {
     + ' &nbsp;|&nbsp; <a href="https://github.com/OH2LAK/event-booking-system" style="color:#92400e">Source code</a></div></div>';
 }
 
-// The way to report a problem: a button that stays in the corner of every page, in the visitor's language.
-// It opens in a new tab so that the page with the problem stays in front of the visitor. Not on paper.
+// The way to report a problem: a button that stays in the corner of every page, in the visitor's language. It opens a
+// short menu of what can be reported. Each choice opens the feedback page in a new tab, so the page with the problem stays
+// in front of the visitor. Not on paper.
+const FEEDBACK_CHOICES = [['translation', '\uD83C\uDF10'], ['bug', '\uD83D\uDC1E'], ['feature', '\uD83D\uDCA1'], ['other', '\uD83D\uDCAC']];
 function feedbackButtonHtml(lang) {
-  return '<style>#demo-feedback{position:fixed;right:1rem;bottom:1rem;z-index:50;display:flex;align-items:center;gap:.5rem;max-width:calc(100vw - 2rem);'
-    + 'background:#c2410c;color:#fff;border:2px solid #fff;border-radius:999px;padding:.7rem 1.1rem;font:700 15px/1.3 system-ui,sans-serif;text-decoration:none;'
-    + 'box-shadow:0 4px 14px rgba(0,0,0,.35)}#demo-feedback:hover,#demo-feedback:focus-visible{background:#9a3412;outline:3px solid #fdba74}'
+  const t = k => esc(i18n.t(lang, k));
+  const items = FEEDBACK_CHOICES.map(([kind, icon]) => '<a href="/feedback?kind=' + kind + '" target="_blank" rel="noopener" onclick="this.closest(\'details\').open=false">'
+    + '<span aria-hidden="true">' + icon + '</span>' + t('demo.fb.' + kind) + '</a>').join('');
+  return '<style>#demo-feedback{position:fixed;right:1rem;bottom:1rem;z-index:50;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:.5rem;'
+    + 'max-width:calc(100vw - 2rem);font:700 15px/1.3 system-ui,sans-serif}'
+    + '#demo-feedback summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.5rem;background:#c2410c;color:#fff;border:2px solid #fff;'
+    + 'border-radius:999px;padding:.7rem 1.1rem;box-shadow:0 4px 14px rgba(0,0,0,.35)}#demo-feedback summary::-webkit-details-marker{display:none}'
+    + '#demo-feedback summary:hover,#demo-feedback summary:focus-visible{background:#9a3412;outline:3px solid #fdba74}'
+    + '#demo-feedback div{background:#fff;border:2px solid #fdba74;border-radius:16px;padding:.35rem;box-shadow:0 6px 20px rgba(0,0,0,.3);margin-bottom:.5rem}'
+    + '#demo-feedback div a{display:flex;gap:.6rem;align-items:center;padding:.6rem .8rem;border-radius:10px;color:#1f2937;text-decoration:none;font-weight:600}'
+    + '#demo-feedback div a:hover,#demo-feedback div a:focus-visible{background:#ffedd5}'
     + '@media(max-width:600px){body{padding-bottom:4.5rem}}@media print{#demo-feedback{display:none}}</style>'
-    + '<a id="demo-feedback" href="/feedback" target="_blank" rel="noopener"><span aria-hidden="true">\uD83D\uDC1E</span>' + esc(i18n.t(lang, 'demo.feedback')) + '</a>';
+    + '<details id="demo-feedback"><summary><span aria-hidden="true">\uD83D\uDC1E</span>' + t('demo.feedback') + '</summary><div>' + items + '</div></details>';
 }
 
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "

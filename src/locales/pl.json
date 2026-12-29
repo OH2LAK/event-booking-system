@@ -517,5 +517,9 @@
   "priv.payments": "Płacąc online, płacisz organizatorowi za pośrednictwem wybranej przez niego usługi płatniczej (np. Stripe lub PayPal). Usługa otrzymuje Twoje dane płatnicze i przetwarza je zgodnie z własną polityką prywatności; ten system nigdy nie widzi danych Twojej karty ani konta. Przechowujemy kwotę, czas i identyfikator transakcji usługi. Strona płatności może wczytać skrypt usługi, który może zapisywać pliki cookie.",
   "err.language": "Użyj imienia i znaku wywoławczego bez obraźliwych słów.",
   "fp.report": "Zgłoś nieodpowiednie treści",
-  "demo.feedback": "Widzisz błąd? Daj nam znać"
+  "demo.feedback": "Widzisz błąd? Daj nam znać",
+  "demo.fb.translation": "Błąd w tłumaczeniu",
+  "demo.fb.bug": "Coś nie działa",
+  "demo.fb.feature": "Propozycja lub pomysł",
+  "demo.fb.other": "Coś innego"
 }

@@ -517,5 +517,9 @@
   "priv.payments": "Ja maksājat tiešsaistē, jūs maksājat organizatoram ar viņa izvēlētu maksājumu pakalpojumu (piemēram, Stripe vai PayPal). Pakalpojums saņem jūsu maksājuma datus un apstrādā tos saskaņā ar savu privātuma paziņojumu; šī sistēma nekad neredz jūsu kartes vai konta datus. Mēs saglabājam summu, laiku un pakalpojuma darījuma identifikatoru. Maksājuma lapa var ielādēt pakalpojuma skriptu, kas var iestatīt sīkdatnes.",
   "err.language": "Lūdzu, izmantojiet vārdu un izsaukuma signālu bez aizskarošas valodas.",
   "fp.report": "Ziņot par nepiedienīgu saturu",
-  "demo.feedback": "Atradāt kļūdu? Pastāstiet mums"
+  "demo.feedback": "Atradāt kļūdu? Pastāstiet mums",
+  "demo.fb.translation": "Tulkojuma kļūda",
+  "demo.fb.bug": "Kaut kas nedarbojas",
+  "demo.fb.feature": "Vēlējums vai ideja",
+  "demo.fb.other": "Cits"
 }

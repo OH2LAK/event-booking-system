@@ -517,5 +517,9 @@
   "priv.payments": "Hvis du betaler på nett, betaler du arrangøren gjennom en betalingstjeneste arrangøren har valgt (for eksempel Stripe eller PayPal). Tjenesten mottar betalingsopplysningene dine og behandler dem etter sin egen personvernerklæring; dette systemet ser aldri kort- eller kontoopplysningene dine. Vi lagrer beløp, tidspunkt og tjenestens transaksjons-ID. Betalingssiden kan laste tjenestens skript, som kan sette informasjonskapsler.",
   "err.language": "Bruk navn og kallesignal uten støtende språk.",
   "fp.report": "Rapporter upassende innhold",
-  "demo.feedback": "Funnet en feil? Si fra"
+  "demo.feedback": "Funnet en feil? Si fra",
+  "demo.fb.translation": "Feil i oversettelsen",
+  "demo.fb.bug": "Noe virker ikke",
+  "demo.fb.feature": "Ønske eller idé",
+  "demo.fb.other": "Noe annet"
 }
