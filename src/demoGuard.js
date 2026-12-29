@@ -2,7 +2,8 @@
 // Public demo only: visitors cannot publish their own words or pictures. The demo's passwords are public, so anything
 // typed into it could be read by the next visitor.
 //  - setup and settings: a text is accepted only when it is already part of the demo (or is a number, date, colour, code)
-//  - bookings: a made-up name is stored in place of what was typed; other free text is dropped
+//  - bookings: a made-up name is stored in place of what was typed, and a placeholder for what a vendor sells (the form may
+//    require it); other free text is dropped
 const fs = require('fs');
 const path = require('path');
 const db = require('./db');
@@ -63,13 +64,17 @@ function allFine(v) {
 
 // A call sign with at most three letters after the digit, or one the demo already has
 const CALLSIGN = /^[A-Z]{1,2}\d[A-Z]{1,3}$/i;
+// A booking reference made from such a call sign: a visitor joins a room that was booked after the texts were collected
+const BOOKING_REF = /^([A-Z]{1,2}\d[A-Z]{1,3}|N0CALL)-\d{1,6}$/;
 function replacement(key, value) {
   if (/call.?sign/i.test(key)) return CALLSIGN.test(value.trim()) ? value.trim().toUpperCase() : 'N0CALL';
   if (/name/i.test(key)) return 'Demo Guest';
   if (/e?mail/i.test(key)) return 'guest@demo.invalid';
+  if (key === 'note') return value.trim().length >= 2 ? 'Demo text' : ''; // a sales space may require this text
   return '';
 }
 function scrub(v, key) {
+  if (key === 'roomRef' && typeof v === 'string' && BOOKING_REF.test(v)) return v;
   if (typeof v === 'string') return /call.?sign|name|mail/i.test(key) && !known.has(clean(v)) ? replacement(key, v) : (fine(v) ? v : replacement(key, v));
   if (Array.isArray(v)) return v.map(x => scrub(x, key));
   if (v && typeof v === 'object') {

@@ -56,6 +56,24 @@ const BAD = 'Some rude words';
   r = await rpc('updateBooking', null, r.bookingRef, { name: BAD, notes: BAD }, false);
   check('editing a booking keeps nothing typed either', !/rude words/i.test(JSON.stringify(await rpc('getAdminData'))), r);
 
+  // A space that asks what you sell must be bookable with any text; a placeholder is stored instead
+  const space = (await rpc('getAvailability')).addons.find(a => a.kind === 'vendor' && a.promptRequired);
+  r = await rpc('submitBooking', { name: BAD, email: 'rude@words.example', type: 'vendor', privacyAck: true, addons: [{ id: space.id, qty: 1, note: BAD }] });
+  check('a sales space with a required text can be booked', r.success, r);
+  const stored = JSON.stringify(await rpc('getAdminData'));
+  check('the sales text is replaced, not kept', stored.includes('Demo text') && !/rude/i.test(stored), stored.match(/.{0,60}rude.{0,60}/i));
+  r = await rpc('submitBooking', { name: BAD, email: 'rude@words.example', type: 'vendor', privacyAck: true, addons: [{ id: space.id, qty: 1, note: '' }] });
+  check('the required text is still required', !r.success, r);
+
+  // A room booked in the demo can be joined by the next visitor
+  const room = { id: '4S' };
+  const nights = (await rpc('getStructure')).structure.days.slice(0, -1);
+  const guest = { name: BAD, email: 'rude@words.example', country: 'Finland', privacyAck: true, nights: nights.map(n => n.key) };
+  const first = await rpc('submitBooking', Object.assign({ callsign: 'OH2AAA', type: 'room', roomId: room.id }, guest));
+  check('a room is booked', first.success, first);
+  r = await rpc('submitBooking', Object.assign({ callsign: 'OH2BBB', type: 'room', joinExisting: true, roomRef: first.bookingRef }, guest));
+  check('the new room can be joined', r.success, r);
+
   const up = await fetch(BASE + '/api/media', { method: 'POST', headers: { cookie, 'Content-Type': 'image/png' }, body: Buffer.from('89504e470d0a1a0a', 'hex') });
   check('picture upload refused', up.status === 400 && /demo/.test((await up.json()).error), up.status);
 
