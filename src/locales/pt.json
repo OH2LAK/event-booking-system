@@ -516,5 +516,6 @@
   "priv.h.payments": "Pagamentos",
   "priv.payments": "Se pagar online, paga ao organizador através de um serviço de pagamento escolhido por ele (por exemplo, Stripe ou PayPal). O serviço recebe os seus dados de pagamento e trata-os segundo a sua própria política de privacidade; este sistema nunca vê os dados do seu cartão ou conta. Guardamos o montante, a hora e o identificador da transação do serviço. A página de pagamento pode carregar um script do serviço, que pode definir cookies.",
   "err.language": "Use um nome e indicativo sem linguagem ofensiva.",
-  "fp.report": "Denunciar conteúdo impróprio"
+  "fp.report": "Denunciar conteúdo impróprio",
+  "demo.feedback": "Encontrou um erro? Avise-nos"
 }

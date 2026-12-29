@@ -516,5 +516,6 @@
   "priv.h.payments": "Betalingen",
   "priv.payments": "Als je online betaalt, betaal je de organisator via een door de organisator gekozen betaaldienst (bijvoorbeeld Stripe of PayPal). De dienst ontvangt je betaalgegevens en verwerkt die volgens zijn eigen privacyverklaring; dit systeem ziet je kaart- of rekeninggegevens nooit. We bewaren het bedrag, het tijdstip en de transactie-ID van de dienst. De betaalpagina kan een script van de dienst laden, dat cookies kan plaatsen.",
   "err.language": "Gebruik een naam en roepletters zonder aanstootgevende taal.",
-  "fp.report": "Ongepaste inhoud melden"
+  "fp.report": "Ongepaste inhoud melden",
+  "demo.feedback": "Fout gevonden? Meld het ons"
 }

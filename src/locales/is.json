@@ -516,5 +516,6 @@
   "priv.h.payments": "Greiðslur",
   "priv.payments": "Ef þú greiðir á netinu greiðir þú skipuleggjanda í gegnum greiðsluþjónustu sem hann hefur valið (til dæmis Stripe eða PayPal). Þjónustan fær greiðsluupplýsingar þínar og vinnur þær samkvæmt eigin persónuverndarstefnu; þetta kerfi sér aldrei korta- eða reikningsupplýsingar þínar. Við geymum upphæð, tímasetningu og færsluauðkenni þjónustunnar. Greiðslusíðan getur hlaðið skriftu þjónustunnar sem getur sett vafrakökur.",
   "err.language": "Notaðu nafn og kallmerki án móðgandi orðbragðs.",
-  "fp.report": "Tilkynna óviðeigandi efni"
+  "fp.report": "Tilkynna óviðeigandi efni",
+  "demo.feedback": "Fannstu villu? Láttu okkur vita"
 }

@@ -516,5 +516,6 @@
   "priv.h.payments": "Platby",
   "priv.payments": "Pokud platíte online, platíte pořadateli prostřednictvím platební služby, kterou si zvolil (například Stripe nebo PayPal). Služba obdrží vaše platební údaje a zpracovává je podle vlastních zásad ochrany soukromí; tento systém nikdy nevidí údaje o vaší kartě ani účtu. Ukládáme částku, čas a identifikátor transakce služby. Platební stránka může načíst skript služby, který může nastavit soubory cookie.",
   "err.language": "Použijte jméno a volací znak bez urážlivých výrazů.",
-  "fp.report": "Nahlásit nevhodný obsah"
+  "fp.report": "Nahlásit nevhodný obsah",
+  "demo.feedback": "Našli jste chybu? Dejte nám vědět"
 }

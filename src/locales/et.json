@@ -516,5 +516,6 @@
   "priv.h.payments": "Maksed",
   "priv.payments": "Veebis makstes maksad korraldajale tema valitud makseteenuse kaudu (näiteks Stripe või PayPal). Teenus saab sinu makseandmed ja töötleb neid oma privaatsusteate alusel; see süsteem ei näe kunagi sinu kaardi- ega kontoandmeid. Salvestame summa, aja ja teenuse tehingutunnuse. Makseleht võib laadida teenuse skripti, mis võib seada küpsiseid.",
   "err.language": "Palun kasuta nime ja kutsungit ilma solvava keeleta.",
-  "fp.report": "Teata sobimatust sisust"
+  "fp.report": "Teata sobimatust sisust",
+  "demo.feedback": "Leidsid vea? Anna teada"
 }

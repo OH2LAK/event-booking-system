@@ -516,5 +516,6 @@
   "priv.h.payments": "Zahlungen",
   "priv.payments": "Wenn du online bezahlst, zahlst du über einen vom Veranstalter gewählten Zahlungsdienst (zum Beispiel Stripe oder PayPal) an den Veranstalter. Der Dienst erhält deine Zahlungsdaten und verarbeitet sie nach seiner eigenen Datenschutzerklärung; dieses System sieht deine Karten- oder Kontodaten nie. Wir speichern Betrag, Zeitpunkt und Transaktionskennung des Dienstes. Die Zahlungsseite kann ein Skript des Dienstes laden, das Cookies setzen kann.",
   "err.language": "Bitte verwende einen Namen und ein Rufzeichen ohne anstößige Sprache.",
-  "fp.report": "Unangemessene Inhalte melden"
+  "fp.report": "Unangemessene Inhalte melden",
+  "demo.feedback": "Fehler gefunden? Sag es uns"
 }

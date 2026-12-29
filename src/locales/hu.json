@@ -516,5 +516,6 @@
   "priv.h.payments": "Fizetések",
   "priv.payments": "Ha online fizet, a szervező által választott fizetési szolgáltatón (például Stripe vagy PayPal) keresztül fizet a szervezőnek. A szolgáltató megkapja a fizetési adatait, és saját adatvédelmi tájékoztatója szerint kezeli őket; ez a rendszer soha nem látja a kártya- vagy számlaadatait. Az összeget, az időpontot és a szolgáltató tranzakcióazonosítóját tároljuk. A fizetési oldal betöltheti a szolgáltató szkriptjét, amely sütiket helyezhet el.",
   "err.language": "Kérjük, sértő kifejezésektől mentes nevet és hívójelet adj meg.",
-  "fp.report": "Nem megfelelő tartalom jelentése"
+  "fp.report": "Nem megfelelő tartalom jelentése",
+  "demo.feedback": "Hibát találtál? Szólj nekünk"
 }

@@ -35,14 +35,22 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 function bannerHtml() {
   const admin = process.env.ADMIN_PASSWORD || '', setup = process.env.SETUP_PASSWORD || admin;
-  return '<div id="demo-banner" style="position:sticky;top:0;z-index:99999;background:#fde68a;color:#1f2937;border-bottom:2px solid #d97706;'
-    + 'padding:0.45rem 0.8rem;font:13px/1.4 system-ui,sans-serif;text-align:center">'
-    + '<strong>Public demo.</strong> Break things freely: everything is wiped automatically (nightly and when nobody is using it). '
-    + 'Your own texts and pictures are switched off, and names you type in a booking are replaced. No email is sent. '
-    + 'Booking admin: <a href="/?admin=1" style="color:#92400e">/?admin=1</a> (<code>admin@demo.invalid</code> / <code>' + esc(admin) + '</code>) &middot; '
-    + 'Event setup: <a href="/?setup=1" style="color:#92400e">/?setup=1</a> (<code>setup@demo.invalid</code> / <code>' + esc(setup) + '</code>) &middot; '
-    + '<a href="/feedback" style="color:#92400e;font-weight:700">Give feedback</a> &middot; '
-    + '<a href="https://github.com/OH2LAK/event-booking-system" style="color:#92400e">Source code</a></div>';
+  const login = (href, label, user, pass) => '<a href="' + href + '" style="color:#92400e;font-weight:700">' + label + '</a> <code>' + user + '</code> / <code>' + esc(pass) + '</code>';
+  return '<div id="demo-banner" style="position:sticky;top:0;z-index:40;background:#fde68a;color:#1f2937;border-bottom:2px solid #d97706;'
+    + 'padding:0.4rem 0.8rem;font:13px/1.5 system-ui,sans-serif;text-align:center">'
+    + '<div><strong>Public demo.</strong> Try anything: it is wiped automatically, nothing you type is published and no email is sent.</div>'
+    + '<div>' + login('/?admin=1', 'Booking admin', 'admin@demo.invalid', admin) + ' &nbsp;|&nbsp; ' + login('/?setup=1', 'Event setup', 'setup@demo.invalid', setup)
+    + ' &nbsp;|&nbsp; <a href="https://github.com/OH2LAK/event-booking-system" style="color:#92400e">Source code</a></div></div>';
+}
+
+// The way to report a problem: a button that stays in the corner of every page, in the visitor's language.
+// It opens in a new tab so that the page with the problem stays in front of the visitor. Not on paper.
+function feedbackButtonHtml(lang) {
+  return '<style>#demo-feedback{position:fixed;right:1rem;bottom:1rem;z-index:50;display:flex;align-items:center;gap:.5rem;max-width:calc(100vw - 2rem);'
+    + 'background:#c2410c;color:#fff;border:2px solid #fff;border-radius:999px;padding:.7rem 1.1rem;font:700 15px/1.3 system-ui,sans-serif;text-decoration:none;'
+    + 'box-shadow:0 4px 14px rgba(0,0,0,.35)}#demo-feedback:hover,#demo-feedback:focus-visible{background:#9a3412;outline:3px solid #fdba74}'
+    + '@media(max-width:600px){body{padding-bottom:4.5rem}}@media print{#demo-feedback{display:none}}</style>'
+    + '<a id="demo-feedback" href="/feedback" target="_blank" rel="noopener"><span aria-hidden="true">\uD83D\uDC1E</span>' + esc(i18n.t(lang, 'demo.feedback')) + '</a>';
 }
 
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -73,7 +81,7 @@ function middleware(req, res, next) {
   const send = res.send.bind(res);
   res.send = body => {
     if (typeof body === 'string' && /text\/html/i.test(String(res.get('Content-Type') || '')) && /<body[^>]*>/i.test(body)) {
-      body = body.replace(/<body[^>]*>/i, m => m + bannerHtml());
+      body = body.replace(/<body[^>]*>/i, m => m + bannerHtml() + (req.path === '/feedback' ? '' : feedbackButtonHtml(i18n.pickLang(req))));
     }
     return send(body);
   };
