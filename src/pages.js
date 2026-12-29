@@ -3,6 +3,7 @@
 const theme = require('./theme');
 const { CONFIG, VERSION } = require('./config');
 const privacy = require('./privacy');
+const moderation = require('./moderation');
 const i18n = require('./i18n');
 const payments = require('./payments');
 const currency = require('./currency');
@@ -541,7 +542,8 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
 
   <div class="footer">
     ${EV('EVENT_NAME')} &nbsp;·&nbsp; ${esc(CONFIG.ORGANIZER_SHORT)} &nbsp;·&nbsp; ${EV('DATES_TEXT')}
-    <div style="margin-top:0.6rem"><a href="${esc(CONFIG.HOME_URL)}" style="${homeStyle()}color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border);font-size:0.85rem">← ${EV('HOME_LABEL')}</a></div>
+    <div style="margin-top:0.6rem"><a href="${esc(CONFIG.HOME_URL)}" style="${homeStyle()}color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border);font-size:0.85rem">← ${EV('HOME_LABEL')}</a></div>${moderation.reportUrl() ? `
+    <div style="margin-top:0.6rem"><a href="${esc(moderation.reportUrl())}" style="color:var(--muted)">${te('fp.report')}</a></div>` : ''}
   </div>
 </div>
 
@@ -1769,6 +1771,10 @@ function getAdminPanelHtml() {
       <label style="margin:0">Publish consent <span style="font-size:0.78rem;color:var(--muted)">(appears on Who's coming?)</span></label>
     </div>
     <div class="modal-field" style="flex-direction:row;align-items:center;gap:0.5rem;margin-top:0.5rem">
+      <input type="checkbox" id="edit-flagged" style="width:auto;margin:0">
+      <label style="margin:0">Hidden from public lists <span style="font-size:0.78rem;color:var(--muted)">(set by the language filter; untick to show)</span></label>
+    </div>
+    <div class="modal-field" style="flex-direction:row;align-items:center;gap:0.5rem;margin-top:0.5rem">
       <input type="checkbox" id="edit-isorganizer" style="width:auto;margin:0">
       <label style="margin:0">👷 Staff <span style="font-size:0.78rem;color:#7c3aed">(shows organizer badge on Who's coming?)</span></label>
     </div>
@@ -2694,7 +2700,8 @@ function renderAdmin(data) {
         var pc = r['PublishConsent'] === 'YES'
           ? '<span style="color:var(--success);font-weight:600;font-size:0.78rem">\u2713 pub</span>'
           : '<span style="color:var(--danger);font-weight:600;font-size:0.78rem">\u2717 pub</span>';
-        return '<td><span class="tag status-'+st+'" style="display:block;margin-bottom:2px">'+st+'</span>' + pc + '</td>';
+        var fl = r['Flagged'] === 'YES' ? '<br><span style="color:var(--danger);font-weight:700;font-size:0.78rem" title="Hidden from public lists until you untick it in the booking">\\u26A0 check name</span>' : '';
+        return '<td><span class="tag status-'+st+'" style="display:block;margin-bottom:2px">'+st+'</span>' + pc + fl + '</td>';
       }
       let v = r[h] !== undefined ? r[h] : '';
       if (h==='FullBoard') v = v==='YES' ? '✓' : '';
@@ -2830,6 +2837,7 @@ function openEdit(ref) {
   document.getElementById('edit-nights-row').style.display = (CONFIG_ADMIN.STRUCTURE.accommodation === 'per_night' && (row.Type === 'room' || row.Type === 'singlebed')) ? '' : 'none';
   document.getElementById('edit-soloroom').checked   = row.SoloRoom   === 'YES';
   document.getElementById('edit-publish').checked    = row.PublishConsent === 'YES';
+  document.getElementById('edit-flagged').checked    = row.Flagged === 'YES';
   document.querySelectorAll('input[name="edit-vd"]').forEach(function(cb){ cb.checked = (row.VisitorDays||'').split(',').indexOf(cb.value) >= 0; });
   document.getElementById('edit-dayvisitor-days-row').style.display = row.Type === 'dayvisitor' ? '' : 'none';
   document.getElementById('edit-isorganizer').checked = row.IsOrganizer === 'YES';
@@ -2941,6 +2949,7 @@ function saveEdit() {
     ExtraNights:   Array.prototype.map.call(document.querySelectorAll('input[name="edit-xn"]:checked'), function(c){return c.value;}).join(','),
     SoloRoom:      document.getElementById('edit-soloroom').checked  ? 'YES' : 'NO',
     PublishConsent: document.getElementById('edit-publish').checked   ? 'YES' : 'NO',
+    Flagged:       document.getElementById('edit-flagged').checked    ? 'YES' : 'NO',
     VisitorDays:   Array.prototype.map.call(document.querySelectorAll('input[name="edit-vd"]:checked'), function(c){return c.value;}).join(','),
     IsOrganizer:   document.getElementById('edit-isorganizer').checked ? 'YES' : 'NO',
     RoomNumber:    document.getElementById('edit-roomnum').value.trim(),

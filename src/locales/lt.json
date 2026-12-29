@@ -514,5 +514,7 @@
   "mail.receiptSubject": "Mokėjimas gautas, rezervacija {ref}",
   "mail.receiptBody": "Gavome jūsų {n} mokėjimą už rezervaciją {ref}. Ačiū!",
   "priv.h.payments": "Mokėjimai",
-  "priv.payments": "Mokėdami internetu mokate organizatoriui per jo pasirinktą mokėjimo paslaugą (pavyzdžiui, Stripe ar PayPal). Paslauga gauna jūsų mokėjimo duomenis ir tvarko juos pagal savo privatumo pranešimą; ši sistema niekada nemato jūsų kortelės ar sąskaitos duomenų. Saugome sumą, laiką ir paslaugos operacijos identifikatorių. Mokėjimo puslapis gali įkelti paslaugos scenarijų, kuris gali įrašyti slapukus."
+  "priv.payments": "Mokėdami internetu mokate organizatoriui per jo pasirinktą mokėjimo paslaugą (pavyzdžiui, Stripe ar PayPal). Paslauga gauna jūsų mokėjimo duomenis ir tvarko juos pagal savo privatumo pranešimą; ši sistema niekada nemato jūsų kortelės ar sąskaitos duomenų. Saugome sumą, laiką ir paslaugos operacijos identifikatorių. Mokėjimo puslapis gali įkelti paslaugos scenarijų, kuris gali įrašyti slapukus.",
+  "err.language": "Naudokite vardą ir šaukinį be įžeidžiančių žodžių.",
+  "fp.report": "Pranešti apie netinkamą turinį"
 }

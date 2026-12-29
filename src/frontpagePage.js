@@ -2,6 +2,7 @@
 // The event front page (/): name, dates and welcome text, highlights, pictures, exhibitors and partners.
 // Booking itself lives at /book. Server-rendered, no framework; the only script keeps the language list on one line.
 const { CONFIG } = require('./config');
+const moderation = require('./moderation');
 const i18n = require('./i18n');
 const modules = require('./modules');
 const onsite = require('./onsite');
@@ -105,7 +106,8 @@ function buildFrontPage(lang, switcher, settings, data) {
   const help = Object.assign(onsite.info(lang), { next: data.upNext });
   const ogImage = heroId ? `<meta property="og:image" content="${esc(String(CONFIG.FRIENDLY_URL || '').replace(/\/+$/, '') + media(heroId))}">` : '';
   const contact = CONFIG.REPLY_TO_EMAIL ? `<a href="mailto:${esc(CONFIG.REPLY_TO_EMAIL)}">${esc(CONFIG.REPLY_TO_EMAIL)}</a>` : '';
-  const foot = [esc(ev('ORGANIZER')), contact, `<a href="/privacy${qs}">${t('fp.privacy')}</a>`, home].filter(Boolean).join(' &nbsp;·&nbsp; ');
+  const foot = [esc(ev('ORGANIZER')), contact, `<a href="/privacy${qs}">${t('fp.privacy')}</a>`, home,
+    moderation.reportUrl() ? `<a href="${esc(moderation.reportUrl())}">${t('fp.report')}</a>` : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
 
   return `<!DOCTYPE html><html lang="${esc(lang)}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><meta name="description" content="${esc(tagline || [ev('DATES_TEXT'), ev('LOCATION')].filter(Boolean).join(' · '))}">

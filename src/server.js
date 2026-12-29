@@ -29,6 +29,7 @@ const i18n = require('./i18n');
 const currency = require('./currency');
 const demo = require('./demo');
 const demoGuard = require('./demoGuard');
+const moderation = require('./moderation');
 const clientIp = require('./clientIp');
 const api = require('./api');
 const apiKeys = require('./apiKeys');
@@ -224,6 +225,8 @@ const PUBLIC = {
   },
 };
 // Admin methods: a leading unused first argument is ignored; the session cookie is the credential.
+// Methods whose texts end up on public pages
+const PUBLISHED = new Set(['saveEventConfig', 'saveStructure', 'saveRoomCatalog', 'saveAddons', 'saveHighlights', 'saveGallery', 'saveSchedule', 'savePartner', 'saveTranslations']);
 // Methods that need the setup role (they change how the event is configured or can destroy data).
 // Everything else in ADMIN is available to both roles.
 const SETUP_ONLY = new Set(['getFrontPage', 'saveHighlights', 'saveGallery', 'getSchedule', 'saveSchedule', 'inviteToProgramme', 'savePartner', 'deletePartner', 'getEventConfig', 'saveEventConfig', 'getCurrencies', 'saveCurrencyRates', 'fetchCurrencyRates',
@@ -325,6 +328,10 @@ app.post('/api/rpc/:method', async (req, res) => {
       const g = await demoGuard.check(method, args);
       if (g.error) return res.json({ result: { success: false, error: g.error } });
       args = g.args;
+    }
+    // Texts the organizer publishes: refuse the unambiguous cases (hosted instances, MODERATION=1)
+    if (moderation.enabled() && PUBLISHED.has(method) && auth.isAdmin(req) && moderation.blockedIn(args)) {
+      return res.json({ result: { success: false, error: 'This text contains language that is not allowed on this service.' } });
     }
     if (Object.prototype.hasOwnProperty.call(PUBLIC, method)) return res.json({ result: await PUBLIC[method](...args) });
     if (Object.prototype.hasOwnProperty.call(USERS, method)) {

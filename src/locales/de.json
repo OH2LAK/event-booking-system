@@ -514,5 +514,7 @@
   "mail.receiptSubject": "Zahlung erhalten, Buchung {ref}",
   "mail.receiptBody": "Wir haben deine Zahlung über {n} für die Buchung {ref} erhalten. Danke!",
   "priv.h.payments": "Zahlungen",
-  "priv.payments": "Wenn du online bezahlst, zahlst du über einen vom Veranstalter gewählten Zahlungsdienst (zum Beispiel Stripe oder PayPal) an den Veranstalter. Der Dienst erhält deine Zahlungsdaten und verarbeitet sie nach seiner eigenen Datenschutzerklärung; dieses System sieht deine Karten- oder Kontodaten nie. Wir speichern Betrag, Zeitpunkt und Transaktionskennung des Dienstes. Die Zahlungsseite kann ein Skript des Dienstes laden, das Cookies setzen kann."
+  "priv.payments": "Wenn du online bezahlst, zahlst du über einen vom Veranstalter gewählten Zahlungsdienst (zum Beispiel Stripe oder PayPal) an den Veranstalter. Der Dienst erhält deine Zahlungsdaten und verarbeitet sie nach seiner eigenen Datenschutzerklärung; dieses System sieht deine Karten- oder Kontodaten nie. Wir speichern Betrag, Zeitpunkt und Transaktionskennung des Dienstes. Die Zahlungsseite kann ein Skript des Dienstes laden, das Cookies setzen kann.",
+  "err.language": "Bitte verwende einen Namen und ein Rufzeichen ohne anstößige Sprache.",
+  "fp.report": "Unangemessene Inhalte melden"
 }

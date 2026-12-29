@@ -9,6 +9,7 @@ const { calculatePrice } = require('./pricing');
 const i18n = require('./i18n');
 const currency = require('./currency');
 const sms = require('./sms');
+const moderation = require('./moderation');
 const addons = require('./addons');
 const frontpage = require('./frontpage');
 const webhooks = require('./webhooks');
@@ -98,7 +99,7 @@ async function getAvailability() {
   const singleBedVisible = modules.on('ROOMS') && allSinglesFull && freeSingleBeds > 0 && singleBedSlots > 0 && singleBedBooked < singleBedSlots;
 
   const openRooms = bookings
-    .filter(b => b.type === 'room' && b.isPrimaryBooker === 'YES' && b.soloRoom !== 'YES')
+    .filter(b => b.type === 'room' && b.isPrimaryBooker === 'YES' && b.soloRoom !== 'YES' && b.flagged !== 'YES')
     .map(b => {
       const roomCfg = roomCfgOf(b.roomId);
       if (!roomCfg) return null;
@@ -114,7 +115,7 @@ async function getAvailability() {
     }).filter(Boolean);
 
   const openCampers = bookings
-    .filter(b => b.type === 'camper' && b.isPrimaryBooker === 'YES')
+    .filter(b => b.type === 'camper' && b.isPrimaryBooker === 'YES' && b.flagged !== 'YES')
     .map(b => ({
       ref: b.bookingRef, callsign: b.callsign,
       occupants: bookings.filter(bb => bb.roomRef === b.bookingRef && bb.isPrimaryBooker !== 'YES').length + 1,
@@ -144,7 +145,7 @@ async function getAvailability() {
 async function getPublicGuestList() {
   const rows = repo.active(await repo.all(db)).map(repo.toObj);
   return rows
-    .filter(b => b.publishConsent !== 'NO')
+    .filter(b => b.publishConsent !== 'NO' && b.flagged !== 'YES')
     .map(b => ({
       callsign: b.callsign || '',
       firstName: (b.name || '').split(' ')[0],
@@ -300,6 +301,10 @@ async function submitBooking(input, opts) {
     const tickets = hasSpace ? addons.cleanTickets(input.tickets) : [];
     if (tickets.length > addons.MAX_TICKETS) return reject('err.tickets', { n: addons.MAX_TICKETS }, callsign);
     data.tickets = tickets; data.addonItems = ad.items;
+    // Language filter: names that others may see (public lists, name badges)
+    const verdict = moderation.enabled() ? moderation.checkAll([callsign, name, ...tickets]) : null;
+    if (verdict === 'block') return reject('err.language', null);
+    data.flagged = verdict === 'flag';
     const priceInput_ = {
       addons: ad.items,
       type: data.type, roomId, isPrimaryBooker: isPrimary, extraNights: data.extraNights, nights: data.nights,
@@ -312,12 +317,12 @@ async function submitBooking(input, opts) {
     await client.query(
       `INSERT INTO bookings (seq, booking_ref, callsign, name, email, phone, country, type, room_id, room_ref,
          is_primary, extra_nights, nights, full_board, dietary, shirt_size, total_price, price_breakdown, status,
-         publish_consent, solo_room, visitor_days, free_text, privacy_ack_at, language, currency, display_currency, display_rate, payment_status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$22,$13,$14,$15,$16,$17,'CONFIRMED',$18,$19,$20,$21,now(),$23,$24,$25,$26,$27) RETURNING id`,
+         publish_consent, solo_room, visitor_days, free_text, privacy_ack_at, language, currency, display_currency, display_rate, payment_status, flagged)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$22,$13,$14,$15,$16,$17,'CONFIRMED',$18,$19,$20,$21,now(),$23,$24,$25,$26,$27,$28) RETURNING id`,
       [seq, bookingRef, callsign, name, email, data.phone, data.country, data.type, roomId, roomRef,
         isPrimary, data.extraNights.join(','), data.fullBoard, data.dietary, data.shirtSize, price.total, price.breakdown,
         data.publishConsent, soloRoom, data.visitorDays.join(','), data.freeText, data.nights.join(','), lang, currency.native(), data.displayCurrency, data.displayRate,
-        PAYMENT_STATUSES.includes(opts.paymentStatus) ? opts.paymentStatus : (price.total > 0 ? 'UNPAID' : 'WAIVED')]
+        PAYMENT_STATUSES.includes(opts.paymentStatus) ? opts.paymentStatus : (price.total > 0 ? 'UNPAID' : 'WAIVED'), data.flagged]
     ).then(async ins => {
       await addons.replaceForBooking(client, ins.rows[0].id, ad.items);
       adToken = await frontpage.syncAdSlot(client, ins.rows[0].id, ad.items);
@@ -346,7 +351,7 @@ async function submitBooking(input, opts) {
     await sms.send(data.phone, `${CONFIG.EVENT_SHORT}: booking ${bookingRef} confirmed. Details sent by email.`, { label: callsign, externalId: bookingRef });
   }
 
-  if (data.joinExisting && primaryRow && primaryRow.email) {
+  if (data.joinExisting && primaryRow && primaryRow.email && !data.flagged) {
     await safeEmail(callsign, () => emails.sendRoomJoinNotification(primaryRow, data, bookingRef, settings));
     const roomCfg = roomCfgOf(primaryRow.roomId);
     if (roomCfg && data.type === 'room' && existingJoiners.length + 2 >= roomCfg.persons) {

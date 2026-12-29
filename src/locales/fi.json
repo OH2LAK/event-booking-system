@@ -514,5 +514,7 @@
   "mail.receiptSubject": "Maksu vastaanotettu, varaus {ref}",
   "mail.receiptBody": "Olemme vastaanottaneet maksusi {n} varaukselle {ref}. Kiitos!",
   "priv.h.payments": "Maksut",
-  "priv.payments": "Jos maksat verkossa, maksat järjestäjälle järjestäjän valitseman maksupalvelun (esimerkiksi Stripe tai PayPal) kautta. Palvelu saa maksutietosi ja käsittelee ne oman tietosuojaselosteensa mukaisesti; tämä järjestelmä ei koskaan näe korttisi tai tilisi tietoja. Tallennamme summan, ajankohdan ja palvelun maksutunnisteen. Maksusivu voi ladata palvelun komentosarjan, joka voi asettaa evästeitä."
+  "priv.payments": "Jos maksat verkossa, maksat järjestäjälle järjestäjän valitseman maksupalvelun (esimerkiksi Stripe tai PayPal) kautta. Palvelu saa maksutietosi ja käsittelee ne oman tietosuojaselosteensa mukaisesti; tämä järjestelmä ei koskaan näe korttisi tai tilisi tietoja. Tallennamme summan, ajankohdan ja palvelun maksutunnisteen. Maksusivu voi ladata palvelun komentosarjan, joka voi asettaa evästeitä.",
+  "err.language": "Käytä nimeä ja kutsumerkkiä, joissa ei ole loukkaavaa kieltä.",
+  "fp.report": "Ilmoita asiattomasta sisällöstä"
 }

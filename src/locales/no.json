@@ -514,5 +514,7 @@
   "mail.receiptSubject": "Betaling mottatt, bestilling {ref}",
   "mail.receiptBody": "Vi har mottatt betalingen din på {n} for bestilling {ref}. Takk!",
   "priv.h.payments": "Betalinger",
-  "priv.payments": "Hvis du betaler på nett, betaler du arrangøren gjennom en betalingstjeneste arrangøren har valgt (for eksempel Stripe eller PayPal). Tjenesten mottar betalingsopplysningene dine og behandler dem etter sin egen personvernerklæring; dette systemet ser aldri kort- eller kontoopplysningene dine. Vi lagrer beløp, tidspunkt og tjenestens transaksjons-ID. Betalingssiden kan laste tjenestens skript, som kan sette informasjonskapsler."
+  "priv.payments": "Hvis du betaler på nett, betaler du arrangøren gjennom en betalingstjeneste arrangøren har valgt (for eksempel Stripe eller PayPal). Tjenesten mottar betalingsopplysningene dine og behandler dem etter sin egen personvernerklæring; dette systemet ser aldri kort- eller kontoopplysningene dine. Vi lagrer beløp, tidspunkt og tjenestens transaksjons-ID. Betalingssiden kan laste tjenestens skript, som kan sette informasjonskapsler.",
+  "err.language": "Bruk navn og kallesignal uten støtende språk.",
+  "fp.report": "Rapporter upassende innhold"
 }

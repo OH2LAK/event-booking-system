@@ -514,5 +514,7 @@
   "mail.receiptSubject": "Płatność otrzymana, rezerwacja {ref}",
   "mail.receiptBody": "Otrzymaliśmy Twoją płatność {n} za rezerwację {ref}. Dziękujemy!",
   "priv.h.payments": "Płatności",
-  "priv.payments": "Płacąc online, płacisz organizatorowi za pośrednictwem wybranej przez niego usługi płatniczej (np. Stripe lub PayPal). Usługa otrzymuje Twoje dane płatnicze i przetwarza je zgodnie z własną polityką prywatności; ten system nigdy nie widzi danych Twojej karty ani konta. Przechowujemy kwotę, czas i identyfikator transakcji usługi. Strona płatności może wczytać skrypt usługi, który może zapisywać pliki cookie."
+  "priv.payments": "Płacąc online, płacisz organizatorowi za pośrednictwem wybranej przez niego usługi płatniczej (np. Stripe lub PayPal). Usługa otrzymuje Twoje dane płatnicze i przetwarza je zgodnie z własną polityką prywatności; ten system nigdy nie widzi danych Twojej karty ani konta. Przechowujemy kwotę, czas i identyfikator transakcji usługi. Strona płatności może wczytać skrypt usługi, który może zapisywać pliki cookie.",
+  "err.language": "Użyj imienia i znaku wywoławczego bez obraźliwych słów.",
+  "fp.report": "Zgłoś nieodpowiednie treści"
 }

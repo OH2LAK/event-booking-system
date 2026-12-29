@@ -113,6 +113,8 @@ CREATE TABLE IF NOT EXISTS currency_rates (
 
 -- Payment tracking. Today payment happens at the event: the admin marks bookings as paid.
 -- (Online payment via Stripe/SumUp can set the same field later.)
+-- set by the language filter: the booking is kept off public lists until the organizer clears it
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS flagged BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'UNPAID';
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
 DO $$ BEGIN

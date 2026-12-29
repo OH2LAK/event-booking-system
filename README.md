@@ -27,8 +27,8 @@ web page.
   from the same data as the registration.
 - **Privacy is built in rather than bolted on.** Consent at booking, an opt-in public guest list, per-person export and
   erasure, retention reminders and a verified "erase everything" button for after the event.
-- **You own it.** Your server, your database, your data. Three runtime dependencies (Express, PostgreSQL driver,
-  Nodemailer), no build step, no CDNs, trackers or analytics.
+- **You own it.** Your server, your database, your data. Few runtime dependencies (Express, PostgreSQL driver,
+  Nodemailer and two word filtering libraries), no build step, no CDNs, trackers or analytics.
 
 ## Features
 
@@ -217,3 +217,13 @@ Do not commit exports or database dumps; `.gitignore` excludes `.xlsx`, `.csv` a
 
 The first version of this system ran on the Google Apps Script platform. This is a rewrite in Node.js + PostgreSQL,
 kept event-neutral so it can be used for any event.
+
+## Language filter
+
+Set `MODERATION=1` (the hosting service does this for every instance) to check names and published texts
+(`src/moderation.js`). Unambiguous swear words and slurs are refused. A name that only might be offensive is accepted,
+but the booking stays off the public lists until the organizer unticks "Hidden from public lists" in the admin view.
+No word filter catches everything: set `REPORT_URL` (`mailto:` or `https:`) to show a "Report inappropriate content"
+link on the public pages. The filter uses [obscenity](https://github.com/jo3-l/obscenity) (MIT) and the
+[List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words)
+(package `naughty-words`, CC BY 4.0).

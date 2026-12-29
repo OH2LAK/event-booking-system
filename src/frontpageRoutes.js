@@ -8,6 +8,7 @@ const i18n = require('./i18n');
 const eventConfig = require('./eventConfig');
 const frontpage = require('./frontpage');
 const demo = require('./demo');
+const moderation = require('./moderation');
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const rawImage = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '1600kb' });
@@ -109,6 +110,7 @@ router.get('/partner/:token', async (req, res, next) => {
 });
 router.post('/partner/:token', async (req, res, next) => {
   if (demo.enabled) return res.status(400).json({ success: false, error: 'Editing this page is switched off in the demo.' });
+  if (moderation.enabled() && moderation.blockedIn(req.body)) return res.status(400).json({ success: false, error: 'This text contains language that is not allowed on this service.' });
   try { res.set('Cache-Control', 'no-store'); res.json(await frontpage.submitPortal(req.params.token, req.body || {})); } catch (e) { next(e); }
 });
 router.post('/partner/:token/logo', rawImage, async (req, res, next) => {

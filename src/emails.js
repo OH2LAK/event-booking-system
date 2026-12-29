@@ -295,7 +295,7 @@ async function sendOrganizerNotification(data, bookingRef, price, settings) {
 \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
 
 New booking received:
-
+${data.flagged ? '\nPLEASE CHECK: the language filter flagged this name. It is not shown on public lists until you untick\n"Hidden from public lists" on the booking in the admin view.\n' : ''}
 BOOKING REFERENCE: ${bookingRef}
 Timestamp: ${new Date().toISOString()}
 
