@@ -347,6 +347,7 @@ CREATE TABLE IF NOT EXISTS signup_links (
 );
 -- What had been paid when a later sign-up raised the total of a PAID booking
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS paid_total NUMERIC(8,2);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS company TEXT NOT NULL DEFAULT '';   -- vendors: company or organisation name (optional)
 
 -- Partners, sponsors and advertisers shown at the bottom of the front page.
 -- source 'organizer': added by the organizer. source 'booking': created when a vendor books an advertising slot; the vendor fills in

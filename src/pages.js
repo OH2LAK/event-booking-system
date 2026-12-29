@@ -409,6 +409,10 @@ function buildBookingPageHtml_(joinRef, settings, bypassToken, lang, sw) {
           <label>${te('form.name')}</label>
           <input type="text" id="name" placeholder="${te('form.namePh')}">
         </div>
+        <div class="field" id="company-field" style="display:none">
+          <label for="company">${te('form.company')}</label>
+          <input type="text" id="company" maxlength="100" autocomplete="organization">
+        </div>
       </div>
       <div class="row2">
         <div class="field">
@@ -793,6 +797,8 @@ function syncVendorUi() {
   var any = selectedAddons().some(function(x){ return isVendorAddon(x.id); });
   var t = document.getElementById('tickets-section');
   if (t) t.classList.toggle('visible', currentAccType === 'vendor' || any);
+  var co = document.getElementById('company-field');
+  if (co) co.style.display = (currentAccType === 'vendor' || any) ? '' : 'none';
   var lab = document.getElementById('callsign-label');
   if (lab) { if (!lab.getAttribute('data-orig')) lab.setAttribute('data-orig', lab.textContent); lab.textContent = currentAccType === 'vendor' ? T('js.callsignVendor') : lab.getAttribute('data-orig'); }
 }
@@ -1148,6 +1154,8 @@ function submitForm() {
   // Entry-ticket names (one per line) go with vendor bookings and with any booking that includes a vendor space
   var tk = document.getElementById('tickets-text');
   if (tk && (isVendor || data.addons.some(function(x){ return isVendorAddon(x.id); }))) data.tickets = tk.value.split(/\\r?\\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  var co = document.getElementById('company');
+  if (co && (isVendor || data.addons.some(function(x){ return isVendorAddon(x.id); }))) data.company = co.value.trim();
   // A vendor does not need a callsign or a country; the server answers if a space or a required answer is missing
   if (!isVendor && (!data.callsign || data.callsign.length < 3)) { showError(T('js.errCallsign')); return; }
   if (!data.name)    { showError(T('js.errName')); return; }
@@ -1717,6 +1725,10 @@ function getAdminPanelHtml() {
       <div class="modal-field">
         <label>Name</label>
         <input type="text" id="edit-name">
+      </div>
+      <div class="modal-field">
+        <label>Company (vendors)</label>
+        <input type="text" id="edit-company" maxlength="100">
       </div>
     </div>
     <div class="modal-row2">
@@ -2678,7 +2690,7 @@ function renderAdmin(data) {
         var cs = r['Callsign'] || '';
         var nm = r['Name'] || '';
         var bref = r['BookingRef'] || '';
-        return '<td><span style="font-weight:700;font-family:var(--mono)">' + cs + '</span><br><span style="font-size:0.8rem;color:var(--muted)">' + nm + '</span><br><span style="font-size:0.72rem;color:var(--muted);font-family:var(--mono)">' + bref + '</span></td>';
+        return '<td><span style="font-weight:700;font-family:var(--mono)">' + cs + '</span><br><span style="font-size:0.8rem;color:var(--muted)">' + nm + (r['Company'] ? '<br><strong>' + escH(r['Company']) + '</strong>' : '') + '</span><br><span style="font-size:0.72rem;color:var(--muted);font-family:var(--mono)">' + bref + '</span></td>';
       }
       if (h === '_room') {
         var rid = r['RoomId'] || '';
@@ -2807,6 +2819,7 @@ function openEdit(ref) {
   document.getElementById('edit-ref').textContent = ref;
   document.getElementById('edit-callsign').value  = row.Callsign  || '';
   document.getElementById('edit-name').value      = row.Name      || '';
+  document.getElementById('edit-company').value   = row.Company   || '';
   document.getElementById('edit-email').value     = row.Email     || '';
   document.getElementById('edit-phone').value     = row.Phone     || '';
   document.getElementById('edit-country').value   = row.Country   || '';
@@ -2939,6 +2952,7 @@ function saveEdit() {
   const fields = {
     Callsign:      document.getElementById('edit-callsign').value.trim().toUpperCase(),
     Name:          document.getElementById('edit-name').value.trim(),
+    Company:       document.getElementById('edit-company').value.trim(),
     Email:         document.getElementById('edit-email').value.trim(),
     Phone:         document.getElementById('edit-phone').value.trim(),
     Country:       document.getElementById('edit-country').value.trim(),

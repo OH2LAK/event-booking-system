@@ -25,7 +25,7 @@ function toReportRow(row, addonMap) {
   const extras = (addonMap && addonMap[row.id]) || [];
   return {
     extras, extrasText: extras.map(a => a.name + (a.qty > 1 ? ' x' + a.qty : '') + (a.note ? ' (' + a.note + ')' : '')).join(', '), paymentStatus: o.paymentStatus,
-    bookingRef: o.bookingRef, callsign: o.callsign, name: o.name, email: o.email, phone: o.phone,
+    bookingRef: o.bookingRef, callsign: o.callsign, name: o.name, company: o.company, email: o.email, phone: o.phone,
     country: o.country, type: o.type, roomId: o.roomId, roomRef: o.roomRef,
     isPrimary: o.isPrimaryBooker === 'YES', extraNights: S.keys(o.extraNights), nights: S.pickNights(o.nights), fullBoard: o.fullBoard === 'YES',
     dietary: o.dietary, shirtSize: o.shirtSize, totalPrice: o.totalPrice, status: o.status,

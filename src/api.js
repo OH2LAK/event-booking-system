@@ -212,7 +212,7 @@ router.post('/bookings', need('bookings:write'), wrap(async (req, res) => idempo
 
 // API field name -> booking field of the admin functions
 const PATCHABLE = {
-  callsign: 'Callsign', name: 'Name', email: 'Email', phone: 'Phone', country: 'Country', type: 'Type', roomId: 'RoomId', roomRef: 'RoomRef',
+  callsign: 'Callsign', name: 'Name', company: 'Company', email: 'Email', phone: 'Phone', country: 'Country', type: 'Type', roomId: 'RoomId', roomRef: 'RoomRef',
   isPrimary: 'IsPrimaryBooker', extraNights: 'ExtraNights', nights: 'Nights', fullBoard: 'FullBoard', dietary: 'Dietary', status: 'Status',
   roomNumber: 'RoomNumber', orgComment: 'OrgComment', publishConsent: 'PublishConsent', soloRoom: 'SoloRoom', freeText: 'FreeText',
   isOrganizer: 'IsOrganizer', visitorDays: 'VisitorDays', paymentStatus: 'PaymentStatus', extras: 'Addons', tickets: 'Tickets',

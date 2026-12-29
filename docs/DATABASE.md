@@ -62,6 +62,7 @@ One row per **person**, not per room. A room with three occupants is three rows 
 | `visitor_days` | text | `''` | Comma-separated day keys from the event structure that a day visitor attends, e.g. `d1,d2`; otherwise empty. |
 | `is_organizer` | boolean | `false` | Staff/organizer; shows a badge on the public list. |
 | `free_text` | text | `''` | "Additional information" written by the booker. |
+| `company` | text | `''` | Vendors: company or organisation name (optional). |
 | `currency` | text | `'EUR'` | Native currency of the event when the booking was made (ISO 4217). `total_price` and `price_breakdown` are in it. |
 | `payment_status` | text | `'UNPAID'` | `UNPAID`, `PAID` or `WAIVED` (total is 0). Set by the organizer in the booking list, or automatically by an online payment (see [PAYMENTS.md](PAYMENTS.md)). |
 | `paid_at` | timestamptz | null | When the booking was marked `PAID`. |

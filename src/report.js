@@ -241,7 +241,7 @@ function hotelView_(rows) {
     body += '<h2>🛒 ' + T('vendors') + ' (' + vds.length + ')</h2><table>' + th_('callsign', 'contactPerson', 'spaces', 'ticketNames') + '<tbody>';
     vds.forEach(r => {
       const sp = (r.extras || []).map(a => esc_(a.name) + ' × ' + a.qty + (a.note ? ' (' + esc_(a.note) + ')' : '')).join('<br>');
-      body += '<tr><td>' + cs_(r.callsign) + '</td><td>' + r.name + '</td><td>' + sp + '</td><td>' + (r.tickets || []).map(esc_).join(', ') + '</td></tr>';
+      body += '<tr><td>' + cs_(r.callsign) + '</td><td>' + r.name + (r.company ? '<br><strong>' + esc_(r.company) + '</strong>' : '') + '</td><td>' + sp + '</td><td>' + (r.tickets || []).map(esc_).join(', ') + '</td></tr>';
     });
     body += '</tbody></table>';
   }
@@ -422,7 +422,7 @@ function summaryView_(rows) {
 function buildCsv_(rows) {
   var hdrs = ['Callsign','Name','Email','Country','Type','RoomId','RoomNo','RoomRef',
     'IsPrimary','Nights','ExtraNights','VisitorDays','FullBoard','Dietary','ShirtSize',
-    'Accommodation+Meals_'+cur.native(),'MeetingFee_'+cur.native(),'Total_'+cur.native(),'Status','BookingRef','Extras','Payment','EntryTickets'];
+    'Accommodation+Meals_'+cur.native(),'MeetingFee_'+cur.native(),'Total_'+cur.native(),'Status','BookingRef','Extras','Payment','EntryTickets','Company'];
   var lines = [hdrs.join(';')];
   rows.forEach(function(r) {
     var p = calcPrices_(r);
@@ -430,7 +430,7 @@ function buildCsv_(rows) {
       r.isPrimary?'YES':'NO', r.nights.join('+'), r.extraNights.join('+'), r.visitorDays.join('+'), r.fullBoard?'YES':'NO',
       r.dietary,r.shirtSize,
       p.hotelTotal.toFixed(0), p.meetingFee.toFixed(0), p.total.toFixed(0),
-      r.status, r.bookingRef, r.extrasText, r.paymentStatus, (r.tickets || []).join(' + '),
+      r.status, r.bookingRef, r.extrasText, r.paymentStatus, (r.tickets || []).join(' + '), r.company,
     ].map(function(v){
       v=(v||'').toString();
       if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // neutralize spreadsheet formulas

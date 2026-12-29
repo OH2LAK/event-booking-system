@@ -152,6 +152,10 @@
             "format": "date-time",
             "nullable": true
           },
+          "company": {
+            "type": "string",
+            "description": "Vendors: company or organisation name"
+          },
           "roomNumber": {
             "type": "string"
           },
@@ -326,6 +330,10 @@
             },
             "description": "Names that get an entry ticket besides the contact person (max 20; used when the booking has a vendor space)"
           },
+          "company": {
+            "type": "string",
+            "description": "Company or organisation name, stored only with a vendor space (max 100)"
+          },
           "language": {
             "type": "string",
             "description": "Language of the confirmation email"
@@ -428,6 +436,10 @@
               "NEEDS_ATTENTION",
               "CANCELLED"
             ]
+          },
+          "company": {
+            "type": "string",
+            "description": "Vendors: company or organisation name"
           },
           "roomNumber": {
             "type": "string"

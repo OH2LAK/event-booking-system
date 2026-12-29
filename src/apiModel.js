@@ -18,7 +18,7 @@ function serializeBooking(row, extras, tickets) {
   return {
     ref: o.bookingRef,
     createdAt: new Date(row.created_at).toISOString(),
-    callsign: o.callsign, name: o.name, email: o.email, phone: o.phone, country: o.country,
+    callsign: o.callsign, name: o.name, company: o.company, email: o.email, phone: o.phone, country: o.country,
     type: o.type, roomId: o.roomId, roomRef: o.roomRef, isPrimary: yes(o.isPrimaryBooker), soloRoom: yes(o.soloRoom),
     extraNights: S.keys(o.extraNights), nights: S.pickNights(o.nights), visitorDays: S.keys(o.visitorDays),
     fullBoard: yes(o.fullBoard), dietary: o.dietary, shirtSize: o.shirtSize,

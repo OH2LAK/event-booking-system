@@ -9,6 +9,7 @@ const COLS = [
   ['BookingRef', 'booking_ref', 't'],
   ['Callsign', 'callsign', 't'],
   ['Name', 'name', 't'],
+  ['Company', 'company', 't'],
   ['Email', 'email', 't'],
   ['Phone', 'phone', 't'],
   ['Country', 'country', 't'],
@@ -43,7 +44,7 @@ const BY_HEADER = Object.fromEntries(COLS.map(c => [c[0], c]));
 
 // Fields the admin may edit
 const EDITABLE = [
-  'Callsign', 'Name', 'Email', 'Phone', 'Country', 'Type', 'RoomId', 'RoomRef',
+  'Callsign', 'Name', 'Company', 'Email', 'Phone', 'Country', 'Type', 'RoomId', 'RoomRef',
   'IsPrimaryBooker', 'ExtraNights', 'Nights', 'FullBoard', 'Dietary', 'Status',
   'RoomNumber', 'OrgComment', 'PublishConsent', 'SoloRoom', 'FreeText', 'IsOrganizer', 'VisitorDays', 'PaymentStatus', 'Flagged',
 ];

@@ -140,7 +140,7 @@ async function sendConfirmationEmail(data, bookingRef, price, webAppUrl, setting
   parts.push(`${t('mail.dear', { name: data.name })}\n\n${t('mail.confirmed')}\n\n${t('mail.refLabel', { ref: bookingRef })}`);
   const genCall = data.type === 'vendor' && /^V\d+$/.test(callsign); // generated handle for a vendor without a callsign
   parts.push(sec(t('mail.secGuest')) + '\n' + kv([
-    genCall ? null : [t('mail.lCallsign'), callsign], [t('mail.lName'), data.name], [t('mail.lEmail'), data.email],
+    genCall ? null : [t('mail.lCallsign'), callsign], [t('mail.lName'), data.name], data.company ? [t('mail.lCompany'), data.company] : null, [t('mail.lEmail'), data.email],
     [t('mail.lPhone'), data.phone], [t('mail.lCountry'), data.country]]));
 
   if (data.type === 'vendor') {
@@ -303,7 +303,7 @@ Timestamp: ${new Date().toISOString()}
 GUEST DETAILS
 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 Callsign : ${callsign}
-Name     : ${data.name}
+Name     : ${data.name}${data.company ? '\nCompany  : ' + data.company : ''}
 Email    : ${data.email}
 Phone    : ${data.phone || "\u2014"}
 Country  : ${data.country || "\u2014"}

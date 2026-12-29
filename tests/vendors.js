@@ -86,6 +86,8 @@ const book = async o => (await rpc('submitBooking', person(o))).body.result;
   check('capacity is enforced (3 tables, 2 taken)', !r.success && r.code === 'err.addonFull', r);
   r = await book({ type: 'vendor', callsign: 'TESTV6', addons: [{ id: 'table', qty: 1, note: 'Kits' }, { id: 'booth', qty: 3, note: 'Demo' }, { id: 'trunk', qty: 1 }, { id: 'meal', qty: 2 }], tickets: ['Cecilia Helper'] });
   check('several spaces and an extra in one vendor booking', r.success && r.price.total === 20 + 30 + 15 * days.length + 16, r);
+  r = await book({ type: 'vendor', callsign: 'TESTV12', company: 'Example Radio Shop Oy', addons: [{ id: 'booth', qty: 1 }] });
+  check('a vendor can give a company name', r.success, r);
   const ref6 = r.bookingRef;
   r = await book({ type: 'vendor', callsign: 'TESTV7', addons: [{ id: 'booth', qty: 1 }], tickets: Array.from({ length: 21 }, (_, i) => 'Person Number ' + (i + 1)) });
   check('too many ticket names are refused', !r.success && r.code === 'err.tickets', r);

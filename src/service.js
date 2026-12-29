@@ -301,8 +301,10 @@ async function submitBooking(input, opts) {
     const tickets = hasSpace ? addons.cleanTickets(input.tickets) : [];
     if (tickets.length > addons.MAX_TICKETS) return reject('err.tickets', { n: addons.MAX_TICKETS }, callsign);
     data.tickets = tickets; data.addonItems = ad.items;
+    // Company name goes with a vendor space only; stripped like the other free texts
+    data.company = hasSpace ? str(input.company, 100) : '';
     // Language filter: names that others may see (public lists, name badges)
-    const verdict = moderation.enabled() ? moderation.checkAll([callsign, name, ...tickets]) : null;
+    const verdict = moderation.enabled() ? moderation.checkAll([callsign, name, data.company, ...tickets].filter(Boolean)) : null;
     if (verdict === 'block') return reject('err.language', null);
     data.flagged = verdict === 'flag';
     const priceInput_ = {
@@ -317,12 +319,12 @@ async function submitBooking(input, opts) {
     await client.query(
       `INSERT INTO bookings (seq, booking_ref, callsign, name, email, phone, country, type, room_id, room_ref,
          is_primary, extra_nights, nights, full_board, dietary, shirt_size, total_price, price_breakdown, status,
-         publish_consent, solo_room, visitor_days, free_text, privacy_ack_at, language, currency, display_currency, display_rate, payment_status, flagged)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$22,$13,$14,$15,$16,$17,'CONFIRMED',$18,$19,$20,$21,now(),$23,$24,$25,$26,$27,$28) RETURNING id`,
+         publish_consent, solo_room, visitor_days, free_text, privacy_ack_at, language, currency, display_currency, display_rate, payment_status, flagged, company)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$22,$13,$14,$15,$16,$17,'CONFIRMED',$18,$19,$20,$21,now(),$23,$24,$25,$26,$27,$28,$29) RETURNING id`,
       [seq, bookingRef, callsign, name, email, data.phone, data.country, data.type, roomId, roomRef,
         isPrimary, data.extraNights.join(','), data.fullBoard, data.dietary, data.shirtSize, price.total, price.breakdown,
         data.publishConsent, soloRoom, data.visitorDays.join(','), data.freeText, data.nights.join(','), lang, currency.native(), data.displayCurrency, data.displayRate,
-        PAYMENT_STATUSES.includes(opts.paymentStatus) ? opts.paymentStatus : (price.total > 0 ? 'UNPAID' : 'WAIVED'), data.flagged]
+        PAYMENT_STATUSES.includes(opts.paymentStatus) ? opts.paymentStatus : (price.total > 0 ? 'UNPAID' : 'WAIVED'), data.flagged, data.company]
     ).then(async ins => {
       await addons.replaceForBooking(client, ins.rows[0].id, ad.items);
       adToken = await frontpage.syncAdSlot(client, ins.rows[0].id, ad.items);
