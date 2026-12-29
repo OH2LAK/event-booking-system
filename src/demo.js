@@ -44,12 +44,12 @@ function bannerHtml() {
 }
 
 // The way to report a problem: a button that stays in the corner of every page, in the visitor's language. It opens a
-// short menu of what can be reported. Each choice opens the feedback page in a new tab, so the page with the problem stays
-// in front of the visitor. Not on paper.
+// short menu of what can be reported. Each choice opens the feedback page in the same tab: the browsers built into chat apps
+// do not always open a new one. Not on paper.
 const FEEDBACK_CHOICES = [['translation', '\uD83C\uDF10'], ['bug', '\uD83D\uDC1E'], ['feature', '\uD83D\uDCA1'], ['other', '\uD83D\uDCAC']];
 function feedbackButtonHtml(lang) {
   const t = k => esc(i18n.t(lang, k));
-  const items = FEEDBACK_CHOICES.map(([kind, icon]) => '<a href="/feedback?kind=' + kind + '" target="_blank" rel="noopener" onclick="this.closest(\'details\').open=false">'
+  const items = FEEDBACK_CHOICES.map(([kind, icon]) => '<a href="/feedback?kind=' + kind + '" onclick="this.closest(\'details\').open=false">'
     + '<span aria-hidden="true">' + icon + '</span>' + t('demo.fb.' + kind) + '</a>').join('');
   return '<style>#demo-feedback{position:fixed;right:1rem;bottom:1rem;z-index:50;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:.5rem;'
     + 'max-width:calc(100vw - 2rem);font:700 15px/1.3 system-ui,sans-serif}'
